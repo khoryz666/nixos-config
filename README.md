@@ -7,7 +7,7 @@ My NixOS machines and the app configs they use, in one repo.
 | `hosts/<name>/` | per-machine settings and `hardware-configuration.nix` |
 | `modules/system.nix` | system settings shared by every host |
 | `modules/home.nix` | Home Manager, links the app folders into `~/.config` |
-| `git/`, `helix/`, `nushell/`, `niri/`, `opencode/`, `wezterm/`, `waybar/`, `fuzzel/`, `swaylock/` | plain config files, themed ayu dark |
+| `git/`, `helix/`, `nushell/`, `niri/`, `opencode/`, `wezterm/`, `waybar/`, `fuzzel/`, `swaylock/`, `fcitx5/` | plain config files, themed ayu (fcitx5 uses ayu light) |
 | `nautilus/` | a Home Manager module, since Nautilus keeps settings in dconf |
 
 ## Use it

@@ -25,6 +25,13 @@ in
         "Groups/0/Items/0".Name = "keyboard-us";
         "Groups/0/Items/1".Name = "rime";
       };
+      # Candidate window theme, see ../fcitx5/ayu-light. Both slots are set so
+      # it stays light even though the desktop prefers dark.
+      settings.addons.classicui.globalSection = {
+        Theme = "ayu-light";
+        DarkTheme = "ayu-light";
+        Font = "Noto Sans CJK SC 12";
+      };
     };
   };
 
@@ -33,6 +40,7 @@ in
   home-manager.users.hongye.xdg.dataFile = {
     "fcitx5/rime/default.yaml".source = "${pkgs.rime-wanxiang}/share/rime-data/wanxiang_suggested_default.yaml";
     "fcitx5/rime/wanxiang-lts-zh-hans.gram".source = wanxiangGram;
+    "fcitx5/themes/ayu-light".source = ../fcitx5/ayu-light;
   };
 
   fonts.packages = with pkgs; [
