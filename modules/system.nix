@@ -67,16 +67,16 @@ in
   hardware.enableRedistributableFirmware = true;
   services.fwupd.enable = true;
   hardware.bluetooth.enable = true;
-  # Tray applets in waybar: wifi (nm-applet) and Bluetooth (blueman, in home.nix).
-  programs.nm-applet.enable = true;
+  # blueman-manager for Settings and Welcome; Wi-Fi and Bluetooth menus are in Noctalia's bar.
   services.blueman.enable = true;
+
+  # Desktop shell: bar, launcher, notifications, OSD, lock, idle, night light,
+  # clipboard history, polkit prompts. Started by niri; config in ../noctalia.
+  programs.noctalia.enable = true;
 
   # config-sync pushes ~/nixos-config when the user session stops (see home.nix);
   # give the user manager time for that before shutdown carries on.
   systemd.services."user@".serviceConfig.TimeoutStopSec = "180s";
-
-  # Lets the volume/brightness popup (swayosd, see home.nix) set the backlight.
-  services.udev.packages = [ pkgs.swayosd ];
 
   # Laptop power, as on Mint: power profiles and battery info.
   services.power-profiles-daemon.enable = true;
@@ -101,12 +101,10 @@ in
     git
     helix
     nautilus
-    # programs the niri default binds call
-    wezterm fuzzel waybar swaylock playerctl brightnessctl
-    # idle lock/dpms and night light, both started by niri
-    swayidle gammastep
-    # clipboard history (Mod+Ctrl+V) and the volume mixer (right-click volume in the bar)
-    cliphist pavucontrol
+    # programs the niri binds call
+    wezterm playerctl
+    # volume mixer for Settings > Sound
+    pavucontrol
     # niri starts this on demand for X11-only apps (Steam, games); no X server otherwise
     xwayland-satellite
   ];

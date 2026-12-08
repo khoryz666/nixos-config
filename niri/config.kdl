@@ -244,18 +244,11 @@ layout {
 // which may be more convenient to use.
 // See the binds section below for more spawn examples.
 
-// This line starts waybar, a commonly used bar for Wayland compositors.
-spawn-at-startup "waybar"
+// Noctalia: bar, notifications, lock, idle, night light, clipboard. See ../noctalia.
+spawn-at-startup "noctalia"
 // Random calm 4K wallpaper each login, see bin/wallpaper.sh.
 spawn-at-startup "wallpaper"
 spawn-at-startup "fcitx5" "-d" "--replace" // niri does not run XDG autostart
-// Lock after 5 min idle, panel off after 10, lock before suspend. The resume
-// step turns the panel back on; swaylock keeps running until the password.
-spawn-at-startup "swayidle" "-w" "timeout" "300" "swaylock -f" "timeout" "600" "niri msg action power-off-monitors" "resume" "niri msg action power-on-monitors" "before-sleep" "swaylock -f"
-// Night light at Mint's Kuala Lumpur coordinates (3.17, 101.7).
-spawn-at-startup "gammastep" "-l" "3.17:101.7"
-// Clipboard history for Mod+Ctrl+V.
-spawn-at-startup "wl-paste" "--watch" "cliphist" "store"
 // First-login setup (Wi-Fi, Bluetooth, GitHub); exits at once once done. See bin/welcome.sh.
 spawn-at-startup "welcome"
 
@@ -364,14 +357,14 @@ binds {
 
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Mod+T hotkey-overlay-title="Open a Terminal: wezterm" { spawn "wezterm"; }
-    Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
-    Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
+    Mod+D hotkey-overlay-title="Run an Application" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+    Super+Alt+L hotkey-overlay-title="Lock the Screen" { spawn "noctalia" "msg" "session" "lock"; }
     // Mint's shortcuts: terminal, home folder, lock.
     Ctrl+Alt+T { spawn "wezterm"; } // Open a terminal
     Mod+E hotkey-overlay-title="Files: nautilus" { spawn "nautilus"; }
-    Ctrl+Alt+L { spawn "swaylock"; } // Lock the screen
+    Ctrl+Alt+L { spawn "noctalia" "msg" "session" "lock"; } // Lock the screen
     Mod+X hotkey-overlay-title="Settings" { spawn "settings"; }
-    Mod+Ctrl+V hotkey-overlay-title="Clipboard history" { spawn-sh "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"; }
+    Mod+Ctrl+V hotkey-overlay-title="Clipboard history" { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
     // Note: the entire command goes as a single argument. It's passed verbatim to `sh -c`.
@@ -382,10 +375,10 @@ binds {
     // The allow-when-locked=true property makes them work even when the session is locked.
     // Using spawn-sh allows to pass multiple arguments together with the command.
     // "-l 1.0" limits the volume to 100%.
-    XF86AudioRaiseVolume allow-when-locked=true { spawn "swayosd-client" "--output-volume" "raise"; } // Volume up
-    XF86AudioLowerVolume allow-when-locked=true { spawn "swayosd-client" "--output-volume" "lower"; } // Volume down
-    XF86AudioMute        allow-when-locked=true { spawn "swayosd-client" "--output-volume" "mute-toggle"; } // Mute sound
-    XF86AudioMicMute     allow-when-locked=true { spawn "swayosd-client" "--input-volume" "mute-toggle"; } // Mute microphone
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-up"; } // Volume up
+    XF86AudioLowerVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-down"; } // Volume down
+    XF86AudioMute        allow-when-locked=true { spawn "noctalia" "msg" "volume-mute"; } // Mute sound
+    XF86AudioMicMute     allow-when-locked=true { spawn "noctalia" "msg" "mic-mute"; } // Mute microphone
 
     // Example media keys mapping using playerctl.
     // This will work with any MPRIS-enabled media player.
@@ -397,8 +390,8 @@ binds {
     // Example brightness key mappings for brightnessctl.
     // You can use regular spawn with multiple arguments too (to avoid going through "sh"),
     // but you need to manually put each argument in separate "" quotes.
-    XF86MonBrightnessUp allow-when-locked=true { spawn "swayosd-client" "--brightness" "raise"; } // Brightness up
-    XF86MonBrightnessDown allow-when-locked=true { spawn "swayosd-client" "--brightness" "lower"; } // Brightness down
+    XF86MonBrightnessUp allow-when-locked=true { spawn "noctalia" "msg" "brightness-up"; } // Brightness up
+    XF86MonBrightnessDown allow-when-locked=true { spawn "noctalia" "msg" "brightness-down"; } // Brightness down
 
     // Open/close the Overview: a zoomed-out view of workspaces and windows.
     // You can also move the mouse into the top-left hot corner,
@@ -632,7 +625,7 @@ binds {
 
     // The quit action will show a confirmation dialog to avoid accidental exits.
     Mod+Shift+E { quit; }
-    Ctrl+Alt+Delete hotkey-overlay-title="Power menu" { spawn "power-menu"; }
+    Ctrl+Alt+Delete hotkey-overlay-title="Power menu" { spawn "noctalia" "msg" "panel-toggle" "session"; }
 
     // Powers off the monitors. To turn them back on, do any input like
     // moving the mouse or pressing any other key.

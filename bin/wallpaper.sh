@@ -10,13 +10,13 @@ dir="${XDG_CACHE_HOME:-$HOME/.cache}/wallpaper"
 mkdir -p "$dir"
 rm -f "$dir/current" "$dir/next" # files from the one-picture version
 
-# Swap pictures without a gap: start the new swaybg, then stop the old ones.
+# Noctalia draws the wallpaper. At login it may still be starting, so retry.
 show() {
-    local old
-    mapfile -t old < <(pgrep -x swaybg || true)
-    swaybg -m fill "$@" >/dev/null 2>&1 &
-    sleep 1
-    [ "${#old[@]}" -eq 0 ] || kill "${old[@]}" 2>/dev/null || true
+    for _ in $(seq 30); do
+        noctalia msg wallpaper-set "$1" >/dev/null 2>&1 && return 0
+        sleep 1
+    done
+    return 1
 }
 
 # Cached pictures, oldest first.
@@ -34,7 +34,7 @@ show_random() {
     fi
     f=${pick[RANDOM % ${#pick[@]}]}
     echo "$f" > "$dir/shown"
-    show -i "$f"
+    show "$f"
 }
 
 # Download one new picture into the cache. Calm topics only (plain
@@ -54,8 +54,7 @@ fetch() {
 }
 
 if ! show_random; then
-    # First login: plain background until the first picture arrives.
-    show -c "#0f1419"
+    # First login: Noctalia's own wallpaper until the first picture arrives.
     fetch || exit 0
     show_random
 fi

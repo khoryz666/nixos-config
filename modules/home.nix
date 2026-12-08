@@ -28,10 +28,7 @@ in
     "opencode/commands"
     "opencode/skills"
     "wezterm/wezterm.lua"
-    "waybar/config.jsonc"
-    "waybar/style.css"
-    "fuzzel/fuzzel.ini"
-    "swaylock/config"
+    "noctalia/config.toml"
   ] (path: { source = link path; });
 
   # The links above need the checkout, so a new machine gets one straight away:
@@ -88,13 +85,8 @@ in
     })
     (pkgs.writeShellApplication {
       name = "wallpaper"; # random calm 4K wallpaper at login
-      runtimeInputs = with pkgs; [ swaybg curl jq procps findutils coreutils ];
+      runtimeInputs = with pkgs; [ curl jq findutils coreutils ]; # noctalia comes from the system
       text = builtins.readFile ../bin/wallpaper.sh;
-    })
-    (pkgs.writeShellApplication {
-      name = "power-menu";
-      runtimeInputs = with pkgs; [ fuzzel swaylock ];
-      text = builtins.readFile ../bin/power-menu.sh;
     })
   ];
   xdg.desktopEntries.settings = {
@@ -108,24 +100,6 @@ in
     comment = "Set up Wi-Fi, Bluetooth, GitHub, AI tools and apps";
     exec = "welcome --all";
     icon = "preferences-system";
-  };
-
-  # A bare compositor has none of these: password prompts for admin actions
-  # (virt-manager, mounting disks), desktop notifications, the Bluetooth applet.
-  services.polkit-gnome.enable = true;
-  services.blueman-applet.enable = true;
-  # Volume and brightness popup for the media keys (niri binds call swayosd-client).
-  services.swayosd.enable = true;
-  services.mako = {
-    enable = true;
-    settings = {
-      font = "DejaVu Sans 11";
-      background-color = "#0f1419";
-      text-color = "#bfbdb6";
-      border-color = "#e6b450";
-      border-radius = 6;
-      default-timeout = 8000;
-    };
   };
 
   # Flatpak apps installed with --user update daily; system ones in software.nix.

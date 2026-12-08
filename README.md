@@ -22,13 +22,7 @@ comes from this repo.
 |---|---|
 | [GDM](https://gitlab.gnome.org/GNOME/gdm) | graphical login screen |
 | [niri](https://github.com/YaLTeR/niri) | the desktop itself, a scrolling tiling compositor. Windows open side by side in an endless row |
-| [waybar](https://github.com/Alexays/Waybar) | top bar with workspaces, clock, tray, volume, network, Bluetooth, battery, settings and power |
-| nm-applet, blueman | Wi-Fi and Bluetooth menus in the tray |
-| mako | desktop notifications |
-| swayosd | volume and brightness popup for the media keys |
-| polkit-gnome | password prompt when an app needs admin rights |
-| swayidle, swaylock, gammastep | lock after 5 minutes, screen off after 10, night light |
-| fuzzel | app launcher, clipboard history and power menu |
+| [Noctalia](https://noctalia.dev) | the desktop shell: top bar with Wi-Fi, Bluetooth, volume and battery menus, app launcher, notifications, volume and brightness popups, lock screen (after 5 minutes idle, screen off after 10), night light, clipboard history, admin password prompts and the power menu |
 | fcitx5 with Rime | Chinese input (Wanxiang pinyin with its grammar model) |
 | PipeWire, NetworkManager, BlueZ, CUPS | sound, network, Bluetooth and printing |
 | power-profiles-daemon, upower | power modes and battery information |
@@ -52,9 +46,9 @@ build merges the host's hardware profile with the shared modules and becomes a
 NixOS generation. Every generation is a boot menu entry, so a bad change rolls
 back with a reboot.
 
-At boot, GDM starts niri. niri starts the bar, wallpaper, Welcome, Chinese input,
-idle lock and clipboard history. systemd starts the user services next to it.
-The bar and the keyboard shortcuts open Settings, the shortcut list and the
+At boot, GDM starts niri. niri starts Noctalia, the wallpaper, Welcome and
+Chinese input. systemd starts the user services next to it. Noctalia's bar opens
+the power menu; the keyboard shortcuts open Settings, the shortcut list and the
 power menu.
 
 Every day the machine fetches this repo from GitHub, rebuilds it with the newest
@@ -68,9 +62,9 @@ NixOS 26.11 packages and updates Flatpak apps. Only pushed commits reach it.
 | `modules/software.nix` | apps, dev tools, containers, VMs, Flatpak |
 | `modules/chinese.nix` | Rime input, CJK fonts, locale |
 | `modules/home.nix` | Home Manager, app configs, `bin/` scripts, user services |
-| `git/`, `helix/`, `nushell/`, `niri/`, `opencode/`, `wezterm/`, `waybar/`, `fuzzel/`, `swaylock/`, `fcitx5/` | plain config files |
+| `git/`, `helix/`, `nushell/`, `niri/`, `opencode/`, `wezterm/`, `noctalia/`, `fcitx5/` | plain config files |
 | `nautilus/` | Home Manager module (Nautilus keeps settings in dconf) |
-| `bin/` | `welcome`, `settings`, `shortcuts`, `wallpaper`, `power-menu`, `config-sync` |
+| `bin/` | `welcome`, `settings`, `shortcuts`, `wallpaper`, `config-sync` |
 | `state/` | software and GUI settings recorded by `config-sync`, reinstalled on every machine |
 | `docs/` | screenshots and the diagram above |
 

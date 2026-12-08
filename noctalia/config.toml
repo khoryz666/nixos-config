@@ -1,0 +1,28 @@
+# Noctalia: bar, launcher, notifications, OSD, lock screen, idle, night light,
+# clipboard history, polkit prompts and the power menu, in one shell.
+# Only differences from the defaults; `noctalia config export full` lists them all.
+# Changes made in Noctalia's own settings window go to ~/.local/state, not here.
+
+[shell]
+polkit_agent = true # admin password prompts (virt-manager, mounting disks); off by default
+setup_wizard_enabled = false # bin/welcome does first-login setup; theme is set below
+
+[theme]
+builtin = "Ayu"
+mode = "dark"
+
+# Lock after 5 minutes idle, screen off after 10 (lock before suspend is on by default).
+[idle.behavior.lock]
+enabled = true
+timeout = 300.0
+
+[idle.behavior.screen-off]
+enabled = true
+timeout = 600.0
+
+# Night light on the sunset/sunrise schedule for Kuala Lumpur.
+[nightlight]
+enabled = true
+
+[location]
+address = "Kuala Lumpur"
