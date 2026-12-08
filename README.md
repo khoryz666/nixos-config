@@ -35,7 +35,7 @@ comes from this repo.
 | `bin/welcome` | first-login setup for Wi-Fi, Bluetooth, GitHub and opencode |
 | `bin/settings` | control panel that opens every settings tool |
 | `bin/shortcuts` | every keyboard shortcut in one searchable list |
-| `bin/wallpaper` | a random calm 4K wallpaper from wallhaven at each login |
+| `bin/wallpaper` | a random calm 4K wallpaper at each login, from a cache of five that gains one new wallhaven picture per login |
 | Home Manager | links the app config folders in this repo into `~/.config` |
 | disko | partitions and formats the disk during install |
 | `system.autoUpgrade`, Flatpak timer | daily updates for the system, apps and Flatpak apps |

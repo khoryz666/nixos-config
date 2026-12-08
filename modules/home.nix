@@ -46,7 +46,7 @@
     })
     (pkgs.writeShellApplication {
       name = "wallpaper"; # random calm 4K wallpaper at login
-      runtimeInputs = with pkgs; [ swaybg curl jq procps ];
+      runtimeInputs = with pkgs; [ swaybg curl jq procps findutils coreutils ];
       text = builtins.readFile ../bin/wallpaper.sh;
     })
     (pkgs.writeShellApplication {
