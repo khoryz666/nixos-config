@@ -18,7 +18,6 @@ in_terminal() {
 online() { [ "$(nmcli -t networking connectivity 2>/dev/null)" = full ]; }
 has_bluetooth() { [ -n "$(ls /sys/class/bluetooth 2>/dev/null)" ]; }
 github_ok() { gh auth status --hostname github.com >/dev/null 2>&1; }
-config_ok() { [ -d "$HOME/nixos-config/.git" ]; }
 opencode_ok() { [ -s "${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json" ]; }
 claude_ok() { [ -s "$HOME/.claude/.credentials.json" ]; }
 rust_ok() { rustup toolchain list 2>/dev/null | grep -qv '^no installed'; }
@@ -31,7 +30,6 @@ tick() {
 tick online wifi "Connect to Wi-Fi"
 if has_bluetooth; then rows+=(FALSE bluetooth "Pair Bluetooth devices"); fi
 tick github_ok github "Sign in to GitHub: gh, git push over SSH"
-tick config_ok config "Get this system's configuration into ~/nixos-config"
 tick opencode_ok opencode "Sign in to an AI provider for opencode"
 tick claude_ok claude "Sign in to Claude Code"
 tick rust_ok rust "Install the Rust toolchain (rustup, stable)"
@@ -58,11 +56,8 @@ for step in $steps; do
                 continue
             fi
             # gh creates an SSH key, uploads it and signs in through the browser.
+            # The same key lets config-sync push ~/nixos-config at shutdown.
             in_terminal "gh auth login --hostname github.com --git-protocol ssh --web"
-            ;;
-        config)
-            # Needs the GitHub sign-in above; Settings > System configuration uses it.
-            in_terminal "gh repo clone khoryz666/nixos-config ~/nixos-config"
             ;;
         opencode)
             in_terminal "opencode auth login"

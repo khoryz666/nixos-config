@@ -71,6 +71,10 @@ in
   programs.nm-applet.enable = true;
   services.blueman.enable = true;
 
+  # config-sync pushes ~/nixos-config when the user session stops (see home.nix);
+  # give the user manager time for that before shutdown carries on.
+  systemd.services."user@".serviceConfig.TimeoutStopSec = "180s";
+
   # Lets the volume/brightness popup (swayosd, see home.nix) set the backlight.
   services.udev.packages = [ pkgs.swayosd ];
 

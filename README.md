@@ -39,6 +39,7 @@ comes from this repo.
 | Home Manager | links the app config folders in this repo into `~/.config` |
 | disko | partitions and formats the disk during install |
 | `system.autoUpgrade`, Flatpak timer | daily updates for the system, apps and Flatpak apps |
+| `bin/config-sync` | commits and pushes every change on this machine at shutdown |
 
 The look is ayu dark throughout. Apps are listed in `modules/software.nix`.
 
@@ -69,7 +70,8 @@ NixOS 26.11 packages and updates Flatpak apps. Only pushed commits reach it.
 | `modules/home.nix` | Home Manager, app configs, `bin/` scripts, user services |
 | `git/`, `helix/`, `nushell/`, `niri/`, `opencode/`, `wezterm/`, `waybar/`, `fuzzel/`, `swaylock/`, `fcitx5/` | plain config files |
 | `nautilus/` | Home Manager module (Nautilus keeps settings in dconf) |
-| `bin/` | `welcome`, `settings`, `shortcuts`, `wallpaper`, `power-menu` |
+| `bin/` | `welcome`, `settings`, `shortcuts`, `wallpaper`, `power-menu`, `config-sync` |
+| `state/` | software and GUI settings recorded by `config-sync`, reinstalled on every machine |
 | `docs/` | screenshots and the diagram above |
 
 ## Install
@@ -114,8 +116,8 @@ remaining setup.
 
 - Wi-Fi
 - Bluetooth devices
-- GitHub sign-in. `gh` creates an SSH key and adds it to the account
-- a copy of this repo in `~/nixos-config`
+- GitHub sign-in. `gh` creates an SSH key and adds it to the account, which
+  also lets `config-sync` push
 - opencode and Claude Code sign-in
 - the Rust toolchain
 - apps with their own accounts, such as Steam, Chrome, Telegram and Discord
@@ -140,13 +142,30 @@ wallpaper, updates and this configuration.
 
 ## Change the system
 
-Add or remove a program in `modules/software.nix`, or change a setting in any
-other file. Then open Settings, System configuration, and pick one of these.
+Every machine keeps its checkout in `~/nixos-config`. The app config files in
+`~/.config` link straight into it, so an edit by hand or by the app itself is a
+git change.
 
-- **Apply now** runs `sudo nixos-rebuild switch --flake ~/nixos-config`.
-- **Commit and push** makes every machine pick the change up at its next daily
-  update. A daily update also replaces anything applied only locally, so push
-  what you want to keep.
+- **Programs from Nix** go in `modules/software.nix`. Settings, System
+  configuration, Apply now runs `sudo nixos-rebuild switch --flake ~/nixos-config`.
+- **Flatpak apps** installed from Software, pipx apps and Rust toolchains are
+  recorded in `state/` and installed on every machine.
+- **GUI settings** stored in dconf are recorded in `state/dconf.ini` and loaded
+  once on a new machine.
+
+At shutdown or logout `config-sync` records all of this, commits it, checks
+that the system still evaluates, pulls other machines' commits and pushes. The
+next daily update brings the change to every machine. A push needs the GitHub
+sign-in from Welcome. The last result shows in Settings, System configuration,
+and a failed push shows as a notification at the next login.
+
+`config-sync` does not push in these cases, and keeps the commits locally.
+
+- The machine is offline. The next shutdown tries again.
+- The configuration no longer evaluates. The error is in `.git/sync-eval.log`.
+- This machine and GitHub changed the same lines. Merge them in `~/nixos-config`.
+- A change looks like a private key or token. Nothing is committed. This repo is
+  public.
 
 CI checks that every host still builds and every script passes shellcheck.
 

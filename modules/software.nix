@@ -68,6 +68,21 @@
     script = "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo";
   };
 
+  # Flatpak apps recorded by config-sync in ../state/flatpaks.txt (whatever was
+  # installed from Software) are installed on every machine. Removing one there
+  # does not uninstall it elsewhere.
+  systemd.services.flatpak-install = {
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" "flatpak-flathub.service" ];
+    path = [ pkgs.flatpak ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      apps=$(grep -v '^$' ${../state/flatpaks.txt} || true)
+      [ -z "$apps" ] || flatpak install --noninteractive --assumeyes flathub $apps
+    '';
+  };
+
   # Daily Flatpak app updates, the Flatpak half of automatic updates (the Nix
   # half is system.autoUpgrade in flake.nix).
   systemd.services.flatpak-update = {

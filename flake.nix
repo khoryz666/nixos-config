@@ -14,7 +14,7 @@
     };
   };
 
-  outputs = { nixpkgs, home-manager, disko, nixos-hardware, ... }:
+  outputs = { self, nixpkgs, home-manager, disko, nixos-hardware, ... }:
     let
       mkHost = host: nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
@@ -31,6 +31,8 @@
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.users.hongye = ./modules/home.nix;
+            # The commit this system is built from, for the first ~/nixos-config checkout.
+            home-manager.extraSpecialArgs.sourceRev = self.rev or self.dirtyRev or "";
 
             # Daily update: rebuild the pushed configuration with the latest
             # stable nixpkgs (the lock file is rebuilt in memory, never committed).

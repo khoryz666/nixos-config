@@ -1,31 +1,73 @@
-# Home Manager for hongye. Links files from the app folders in this repo.
+# Home Manager for hongye. Links the app config files to the checkout in
+# ~/nixos-config, not to the read-only Nix store, so every edit (by hand or by
+# the app) is a git change that config-sync commits and pushes at shutdown.
 # Single files are linked, not whole folders, because helix, nushell and
 # opencode write runtime files (grammars, history, sessions) next to them.
-{ pkgs, ... }:
+{ config, pkgs, lib, sourceRev, ... }:
+let
+  repo = "${config.home.homeDirectory}/nixos-config";
+  link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
+  config-sync = pkgs.writeShellApplication {
+    name = "config-sync"; # see ../bin/config-sync.sh; nix comes from the system
+    runtimeInputs = with pkgs; [ git openssh coreutils gnugrep gawk gnused flatpak dconf libnotify pipx rustup ];
+    text = builtins.readFile ../bin/config-sync.sh;
+  };
+in
 {
   imports = [ ../nautilus/home.nix ];
 
-  xdg.configFile = {
-    "git/config".source = ../git/config;
-    "helix/config.toml".source = ../helix/config.toml;
-    "helix/languages.toml".source = ../helix/languages.toml;
-    "nushell/config.nu".source = ../nushell/config.nu;
-    "niri/config.kdl".source = ../niri/config.kdl;
-    "opencode/opencode.json".source = ../opencode/opencode.json;
-    "opencode/cli.json".source = ../opencode/cli.json;
-    "opencode/agents".source = ../opencode/agents;
-    "opencode/commands".source = ../opencode/commands;
-    "opencode/skills".source = ../opencode/skills;
-    "wezterm/wezterm.lua".source = ../wezterm/wezterm.lua;
-    "waybar/config.jsonc".source = ../waybar/config.jsonc;
-    "waybar/style.css".source = ../waybar/style.css;
-    "fuzzel/fuzzel.ini".source = ../fuzzel/fuzzel.ini;
-    "swaylock/config".source = ../swaylock/config;
+  xdg.configFile = lib.genAttrs [
+    "git/config"
+    "helix/config.toml"
+    "helix/languages.toml"
+    "nushell/config.nu"
+    "niri/config.kdl"
+    "opencode/opencode.json"
+    "opencode/cli.json"
+    "opencode/agents"
+    "opencode/commands"
+    "opencode/skills"
+    "wezterm/wezterm.lua"
+    "waybar/config.jsonc"
+    "waybar/style.css"
+    "fuzzel/fuzzel.ini"
+    "swaylock/config"
+  ] (path: { source = link path; });
+
+  # The links above need the checkout, so a new machine gets one straight away:
+  # a copy of the repo this system was built from, without network. config-sync
+  # attaches it to the GitHub history once online (see .git/adopt there).
+  home.activation.nixosConfigCheckout = lib.hm.dag.entryBefore [ "linkGeneration" ] ''
+    if [ ! -e "${repo}" ]; then
+      run cp -r --preserve=mode ${../.} "${repo}"
+      run chmod -R u+w "${repo}"
+      run rm -rf "${repo}/.git" # some flake sources carry one; start clean
+      run ${pkgs.git}/bin/git -C "${repo}" init -q -b main
+      run ${pkgs.git}/bin/git -C "${repo}" remote add origin https://github.com/khoryz666/nixos-config.git
+      run ${pkgs.git}/bin/git -C "${repo}" config remote.origin.pushurl git@github.com:khoryz666/nixos-config.git
+      echo "${lib.removeSuffix "-dirty" sourceRev}" | run ${pkgs.coreutils}/bin/tee "${repo}/.git/adopt" >/dev/null
+    fi
+  '';
+
+  # Login: attach the checkout to GitHub, reinstall recorded tools, report a
+  # failed last push. Shutdown or logout: record, commit, check, pull, push.
+  systemd.user.services.config-sync = {
+    Unit = { Description = "Sync ~/nixos-config with GitHub"; After = [ "network-online.target" ]; };
+    Service = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${config-sync}/bin/config-sync login";
+      ExecStop = "${config-sync}/bin/config-sync push";
+      TimeoutStartSec = "30min"; # restoring a Rust toolchain can take a while
+      TimeoutStopSec = "150s"; # the user manager allows 180s, see system.nix
+    };
+    Install.WantedBy = [ "default.target" ];
   };
 
   # Scripts from ../bin, with their tools pinned so they work on a fresh install.
   home.packages = [
     pkgs.opencode
+    config-sync
     (pkgs.writeShellApplication {
       name = "welcome"; # first-login setup, started by niri
       runtimeInputs = with pkgs; [ zenity wezterm networkmanager blueman gh opencode claude-code rustup util-linux ];

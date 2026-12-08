@@ -5,7 +5,6 @@ set -euo pipefail
 
 title="Settings"
 repo="$HOME/nixos-config"
-remote="khoryz666/nixos-config"
 
 in_terminal() {
     wezterm start --always-new-process -- sh -c "$1; echo; printf 'Press Enter to close. '; read -r _"
@@ -49,23 +48,19 @@ power_mode() {
 
 configuration() {
     local pick
-    if [ ! -d "$repo/.git" ]; then
-        zenity --question --title "$title" --text "Get a copy of this system's configuration into ~/nixos-config to change it?" || return 0
-        in_terminal "gh repo clone $remote '$repo'"
-        [ -d "$repo/.git" ] || return 0
-    fi
     pick=$(zenity --list --title "System configuration" --width 560 --height 300 \
         --text "Programs, settings and shortcuts for this whole system live in ~/nixos-config.
-Change them there, then apply now or commit and push: every machine using
-this configuration picks pushed changes up at its next daily update." \
+$(cat "$repo/.git/sync-status" 2>/dev/null | sed 's/^/Last sync: /')
+Changes are committed and pushed by themselves at shutdown; every machine
+picks them up at its next daily update." \
         --column id --column Action --hide-column 1 --print-column 1 \
         edit "Open it in VSCodium" \
         apply "Apply my changes to this computer now" \
-        push "Commit and push my changes") || return 0
+        push "Commit and push now") || return 0
     case "$pick" in
         edit) codium "$repo" ;;
         apply) in_terminal "sudo nixos-rebuild switch --flake '$repo'" ;;
-        push) in_terminal "cd '$repo' && git add -A && git commit && git push" ;;
+        push) in_terminal "config-sync push && cat '$repo/.git/sync-status'" ;;
     esac
 }
 
