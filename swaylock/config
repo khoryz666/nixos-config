@@ -1,0 +1,20 @@
+# ayu dark, palette from Helix ayu_dark
+color=0f1419
+indicator-radius=80
+indicator-thickness=8
+inside-color=0f1419
+inside-clear-color=0f1419
+inside-ver-color=0f1419
+inside-wrong-color=0f1419
+ring-color=2d3640
+ring-clear-color=59c2ff
+ring-ver-color=e6b450
+ring-wrong-color=f07178
+key-hl-color=e6b450
+bs-hl-color=ff8f40
+line-color=00000000
+separator-color=00000000
+text-color=bfbdb6
+text-clear-color=59c2ff
+text-ver-color=e6b450
+text-wrong-color=f07178

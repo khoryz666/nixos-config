@@ -1,0 +1,13 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 28,
+  "modules-left": ["niri/workspaces", "niri/window"],
+  "modules-center": ["clock"],
+  "modules-right": ["tray", "pulseaudio", "network", "battery"],
+  "niri/window": { "max-length": 60 },
+  "clock": { "format": "{:%a %d %b  %H:%M}", "tooltip-format": "{calendar}" },
+  "pulseaudio": { "format": "vol {volume}%", "format-muted": "muted", "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" },
+  "network": { "format-wifi": "{essid}", "format-ethernet": "wired", "format-disconnected": "offline" },
+  "battery": { "format": "bat {capacity}%", "states": { "warning": 25, "critical": 10 } }
+}

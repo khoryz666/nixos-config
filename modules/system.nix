@@ -26,7 +26,7 @@
     helix
     nautilus
     # programs the niri default binds call
-    alacritty fuzzel waybar swaylock playerctl brightnessctl
+    wezterm fuzzel waybar swaylock playerctl brightnessctl
   ];
 
   system.stateVersion = "27.05";
