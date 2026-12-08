@@ -1,32 +1,29 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Re-exec from /tmp so this script can delete the config repo it lives in.
-if [[ ${OPENCODE_RESET_DETACHED:-0} != 1 ]]; then
-  repo=$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)
-  tmp=$(mktemp -d /tmp/opencode-reset.XXXXXX)
-  cp -- "$(readlink -f -- "$0")" "$tmp/reset.sh"
-  OPENCODE_RESET_DETACHED=1 OPENCODE_RESET_TMP="$tmp" OPENCODE_RESET_REPO="$repo" \
-    exec bash "$tmp/reset.sh" "$@"
-fi
-trap 'rm -rf -- "${OPENCODE_RESET_TMP:?}"' EXIT
-
+die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 umask 077
 
-REPO=${OPENCODE_RESET_REPO:?}
-REMOTE=git@github.com:khoryz666/opencode-config.git
+# The config lives in the opencode/ folder of the nixos-config repo. Removing
+# ~/.config/opencode never touches that folder, so this script runs in place.
+CONF=$(cd -- "$(dirname -- "$(readlink -f -- "$0")")/.." && pwd)
+REPO=$(git -C "$CONF" rev-parse --show-toplevel 2>/dev/null) || die "not in a git repo: $CONF"
+REMOTE=git@github.com:khoryz666/nixos-config.git
+# Under NixOS, Home Manager links the config from /nix/store and installs the
+# binary, so the reset relinks with Home Manager instead of curl and ln.
+NIX=0
+[[ $(readlink -f -- "$HOME/.config/opencode/opencode.json" 2>/dev/null) == /nix/store/* ]] && NIX=1
 DB=$HOME/.local/share/opencode/opencode.db
 DRY_RUN=0
 FORCE=0
 OUT=""
 
-die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 usage() {
   cat <<'EOF'
 Usage: scripts/reset.sh [--dry-run] [--out DIR] [--force]
 
 Exports every session, wipes OpenCode's binary, data, state, cache and local
-config, reinstalls OpenCode, and clones the setup repo back into place.
+config, reinstalls OpenCode, and links opencode/ from nixos-config back into place.
 
   --dry-run   Show what would happen; change nothing.
   --out DIR   Session backup directory (default: ~/opencode-session-backup/<timestamp>).
@@ -46,9 +43,8 @@ while (($#)); do
   esac
 done
 
-[[ -d $REPO/.git ]] || die "not a git repo: $REPO"
 repo_remote=$(git -C "$REPO" remote get-url origin 2>/dev/null || true)
-[[ $repo_remote == *khoryz666/opencode-config* ]] || die "origin is not $REMOTE"
+[[ $repo_remote == *khoryz666/nixos-config* ]] || die "origin is not $REMOTE"
 [[ -z ${OPENCODE_SESSION_ID:-} || $DRY_RUN == 1 ]] ||
   die "run this from a normal terminal, not from inside OpenCode"
 if ((DRY_RUN == 0)) && pgrep -x opencode -a | grep -v 'serve --service' | grep -q .; then
@@ -61,7 +57,7 @@ command -v curl >/dev/null || die "curl is required"
 command -v opencode >/dev/null || die "opencode is not installed"
 
 git -C "$REPO" fetch --quiet origin main || die "cannot fetch $REMOTE"
-[[ -z $(git -C "$REPO" status --porcelain) ]] || die "config has uncommitted changes; commit and push first"
+[[ -z $(git -C "$REPO" status --porcelain -- "$CONF") ]] || die "config has uncommitted changes; commit and push first"
 ahead=$(git -C "$REPO" rev-list --count origin/main..HEAD)
 ((ahead == 0)) || die "$ahead local commit(s) not pushed; push first"
 
@@ -87,9 +83,13 @@ backup:     $out
 would stop: opencode service, opencode-pty
 would remove: ~/.opencode, ~/.local/share/opencode, ~/.local/state/opencode,
               ~/.cache/opencode, ~/.config/opencode, /tmp/opencode*
-would install: curl -fsSL https://opencode.ai/v2/install | bash
-would clone:   $REMOTE -> ~/.config/opencode
 EOF
+  if ((NIX)); then
+    echo "would relink: systemctl restart home-manager-$USER.service"
+  else
+    echo "would install: curl -fsSL https://opencode.ai/v2/install | bash"
+    echo "would link:    $CONF -> ~/.config/opencode"
+  fi
   exit 0
 fi
 
@@ -138,7 +138,7 @@ Full exports, including transcripts. Treat this directory as private (mode 700).
 
 Restore after reinstalling and logging in:
 
-    ~/.config/opencode/scripts/restore.sh "$out"
+    $CONF/scripts/restore.sh "$out"
 
 The restore script deletes this backup after every import succeeds.
 Metadata is in \`manifest.jsonl\`.
@@ -158,12 +158,17 @@ rm -rf -- "$HOME/.opencode" \
           "$HOME/.config/opencode"
 rm -rf -- /tmp/opencode "/tmp/opencode-pty-$(id -u)"
 
-printf 'installing OpenCode...\n'
-curl -fsSL https://opencode.ai/v2/install | bash
-"$HOME/.opencode/bin/opencode" --version >/dev/null || die "install failed"
-
-printf 'cloning config...\n'
-git clone "$REMOTE" "$HOME/.config/opencode"
+if ((NIX)); then
+  printf 'relinking config with Home Manager...\n'
+  sudo systemctl restart "home-manager-$USER.service"
+  opencode --version >/dev/null || die "opencode is not on PATH after relink"
+else
+  printf 'installing OpenCode...\n'
+  curl -fsSL https://opencode.ai/v2/install | bash
+  "$HOME/.opencode/bin/opencode" --version >/dev/null || die "install failed"
+  printf 'linking config...\n'
+  ln -s -- "$CONF" "$HOME/.config/opencode"
+fi
 
 cat <<EOF
 
@@ -177,5 +182,5 @@ Next:
   /connect        (log in to your provider)
 
 Restore history (deletes the backup after import):
-  ~/.config/opencode/scripts/restore.sh "$out"
+  $CONF/scripts/restore.sh "$out"
 EOF

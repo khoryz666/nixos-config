@@ -1,26 +1,26 @@
-# opencode-config
+# opencode
 
-My global OpenCode config. The repo root is the config directory, so cloning it
-into place is the install.
+My global OpenCode config. It is the `opencode/` folder of
+[nixos-config](https://github.com/khoryz666/nixos-config).
 
 ## Install
 
+On NixOS, Home Manager installs OpenCode and links `opencode.json`, `cli.json`,
+`agents/`, `commands/` and `skills/` into `~/.config/opencode`.
+
+Elsewhere, link the whole folder. Move any existing `~/.config/opencode` away
+first:
+
 ```bash
-mkdir -p ~/.config
-git clone git@github.com:khoryz666/opencode-config.git ~/.config/opencode
+git clone git@github.com:khoryz666/nixos-config.git ~/code/nixos-config
+mv ~/.config/opencode ~/.config/opencode.backup
+ln -s ~/code/nixos-config/opencode ~/.config/opencode
 ```
 
 OpenCode reads `opencode.json`, `cli.json`, `agents/`, `commands/`, `skills/` and
 `learned/` from `~/.config/opencode`. Press `/reload` if it is already running.
 
-If `~/.config/opencode` exists, back it up first:
-
-```bash
-mv ~/.config/opencode ~/.config/opencode.backup
-git clone git@github.com:khoryz666/opencode-config.git ~/.config/opencode
-```
-
-Update with `git -C ~/.config/opencode pull`. Credentials are not in git; run
+Update with `git -C ~/code/nixos-config pull`. Credentials are not in git; run
 `opencode auth login` once. Source `env.sh` from your shell rc to get the
 versioned `EDITOR` setting:
 
@@ -43,7 +43,7 @@ skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
 | `commands/learn.md` | `/learn <task>` — one step at a time. |
 | `skills/` | Custom and vendored skills. |
 | `learned/preferences.md` | Curated preferences loaded every session. |
-| `scripts/reset.sh` | Export sessions, wipe local state, reinstall and re-clone. |
+| `scripts/reset.sh` | Export sessions, wipe local state, reinstall and relink. |
 | `scripts/restore.sh` | Import a session backup, then delete it. |
 | `THIRD_PARTY.md` | Vendored skill sources and licences. |
 
@@ -85,10 +85,11 @@ Each skill's `SKILL.md` has the detailed workflow.
 
 `scripts/reset.sh` exports every session to
 `~/opencode-session-backup/<timestamp>/` (full transcripts, mode 700), then
-removes the binary, data, state, cache, temp files and local config, reinstalls
-OpenCode and clones this repo back.
+removes the binary, data, state, cache, temp files and local config. On NixOS
+it then restarts the Home Manager service to relink the config; elsewhere it
+reinstalls OpenCode and links this folder back to `~/.config/opencode`.
 
-It refuses to run with uncommitted or unpushed config. Run it from a normal
+It refuses to run with uncommitted changes in this folder or unpushed commits. Run it from a normal
 terminal, not from inside OpenCode.
 
 - `--dry-run` — print the plan, change nothing.
@@ -98,7 +99,7 @@ terminal, not from inside OpenCode.
 Restore after logging in:
 
 ```bash
-~/.config/opencode/scripts/restore.sh ~/opencode-session-backup/<timestamp>
+~/code/nixos-config/opencode/scripts/restore.sh ~/opencode-session-backup/<timestamp>
 ```
 
 `restore.sh` imports every session into its original project directory when that

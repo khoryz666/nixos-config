@@ -1,21 +1,5 @@
 {
   "nodes": {
-    "helix-config": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796025483,
-        "narHash": "sha256-RkYajG5kyC2nRwEWZwcsb2YHa410K8E0SS4RMfiIUAY=",
-        "owner": "khoryz666",
-        "repo": "helix-config",
-        "rev": "39222481e599de3822688af622717492ca769f0a",
-        "type": "github"
-      },
-      "original": {
-        "owner": "khoryz666",
-        "repo": "helix-config",
-        "type": "github"
-      }
-    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -36,38 +20,6 @@
         "type": "github"
       }
     },
-    "nautilus-config": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796725824,
-        "narHash": "sha256-CHj8DWHPAOEUBUFtGIz6W4jYQKK5QK5abrt1EtfgMCs=",
-        "owner": "khoryz666",
-        "repo": "nautilus-config",
-        "rev": "59e919fdbe9522c962fb031ec8a967c04178458c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "khoryz666",
-        "repo": "nautilus-config",
-        "type": "github"
-      }
-    },
-    "niri-config": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796725824,
-        "narHash": "sha256-mvF4XebF7y0s72ou0q7BfqLFdE8FnCYgbQocqKMGYhg=",
-        "owner": "khoryz666",
-        "repo": "niri-config",
-        "rev": "be9c16d2b607f3b08d8d6c9b55f49a1d4264c145",
-        "type": "github"
-      },
-      "original": {
-        "owner": "khoryz666",
-        "repo": "niri-config",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796087880,
@@ -84,47 +36,10 @@
         "type": "github"
       }
     },
-    "nushell-config": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796725824,
-        "narHash": "sha256-JuFj4toYx6fpg/JxcYgSr+y2V5+cTGR4Z2ijc99OP4A=",
-        "owner": "khoryz666",
-        "repo": "nushell-config",
-        "rev": "dba2e320a78bbed58b943468e2adc389fbe50027",
-        "type": "github"
-      },
-      "original": {
-        "owner": "khoryz666",
-        "repo": "nushell-config",
-        "type": "github"
-      }
-    },
-    "opencode-config": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796725771,
-        "narHash": "sha256-aQG44rR0o8DLiZzMY98iTfs+Wwj0fC87oUfhU6iGFyc=",
-        "owner": "khoryz666",
-        "repo": "opencode-config",
-        "rev": "ce73865214502fbb1e20f2f060de4f3b1af2a6a6",
-        "type": "github"
-      },
-      "original": {
-        "owner": "khoryz666",
-        "repo": "opencode-config",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
-        "helix-config": "helix-config",
         "home-manager": "home-manager",
-        "nautilus-config": "nautilus-config",
-        "niri-config": "niri-config",
-        "nixpkgs": "nixpkgs",
-        "nushell-config": "nushell-config",
-        "opencode-config": "opencode-config"
+        "nixpkgs": "nixpkgs"
       }
     }
   },

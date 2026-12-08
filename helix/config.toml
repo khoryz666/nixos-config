@@ -5,7 +5,7 @@ line-number = "relative"
 bufferline = "multiple"
 cursorline = true
 scrolloff = 8
-text-width = 88
+text-width = 108
 color-modes = true
 true-color = true
 undercurl = true
@@ -41,7 +41,7 @@ skip-levels = 1
 layout = ["diff", "diagnostics", "spacer", "line-numbers"]
 
 [editor.lsp]
-display-inlay-hints = true
+display-inlay-hints = false
 
 [keys.normal]
 C-s = ":w"

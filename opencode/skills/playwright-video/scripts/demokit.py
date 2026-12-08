@@ -189,6 +189,8 @@ class Screencast:
 
     def _frame(self, event):
         import base64
+        if getattr(self, "stopped", False):  # a late frame after stop(): its folder is gone
+            return
         path = self.folder / f"{len(self.shots):06d}.jpg"
         path.write_bytes(base64.b64decode(event["data"]))
         self.shots.append((path, event["metadata"]["timestamp"]))
@@ -197,6 +199,7 @@ class Screencast:
     def stop(self, dst, canvas=CANVAS):
         import time
         end = time.time()
+        self.stopped = True
         self.cdp.send("Page.stopScreencast")
         frames_to_clip(self.shots, end, dst, canvas)
         shutil.rmtree(self.folder, ignore_errors=True)
