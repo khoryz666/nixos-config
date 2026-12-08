@@ -94,7 +94,7 @@ while :; do
         config "System configuration: programs and settings" \
         password "Change password" \
         shortcuts "Keyboard shortcuts (all of them, searchable)" \
-        welcome "Welcome: GitHub and opencode sign-in" \
+        welcome "Welcome: sign-ins and first-time app setup" \
         about "About this computer") || exit 0
     case "$pick" in
         wifi) in_terminal "nmtui" ;;

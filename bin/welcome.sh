@@ -20,6 +20,8 @@ has_bluetooth() { [ -n "$(ls /sys/class/bluetooth 2>/dev/null)" ]; }
 github_ok() { gh auth status --hostname github.com >/dev/null 2>&1; }
 config_ok() { [ -d "$HOME/nixos-config/.git" ]; }
 opencode_ok() { [ -s "${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json" ]; }
+claude_ok() { [ -s "$HOME/.claude/.credentials.json" ]; }
+rust_ok() { rustup toolchain list 2>/dev/null | grep -qv '^no installed'; }
 
 # tick <done-test> <id> <label>: a checklist row, ticked when the step is not done.
 rows=()
@@ -31,8 +33,11 @@ if has_bluetooth; then rows+=(FALSE bluetooth "Pair Bluetooth devices"); fi
 tick github_ok github "Sign in to GitHub: gh, git push over SSH"
 tick config_ok config "Get this system's configuration into ~/nixos-config"
 tick opencode_ok opencode "Sign in to an AI provider for opencode"
+tick claude_ok claude "Sign in to Claude Code"
+tick rust_ok rust "Install the Rust toolchain (rustup, stable)"
+rows+=(TRUE apps "Open apps that need a sign-in: Steam, Chrome, Telegram and more")
 
-steps=$(zenity --list --checklist --title "$title" --width 520 --height 400 \
+steps=$(zenity --list --checklist --title "$title" --width 560 --height 480 \
     --text "Pick what to set up now. Each step opens its own window." \
     --column "" --column id --column Step --hide-column 2 --print-column 2 --separator " " \
     "${rows[@]}") || exit 0
@@ -61,6 +66,31 @@ for step in $steps; do
             ;;
         opencode)
             in_terminal "opencode auth login"
+            ;;
+        claude)
+            # The first start walks through the theme and the sign-in.
+            in_terminal "echo 'Follow the sign-in, then type /exit.'; claude"
+            ;;
+        rust)
+            in_terminal "rustup default stable"
+            ;;
+        apps)
+            # Each app opens in its own window and stays open; sign in at any pace.
+            apps=$(zenity --list --checklist --title "$title" --width 560 --height 460 \
+                --text "These apps keep their own accounts. Pick the ones to open now.
+Steam: for Windows games, turn on Settings > Compatibility > Steam Play for all titles." \
+                --column "" --column cmd --column App --hide-column 2 --print-column 2 --separator " " \
+                TRUE steam "Steam" \
+                TRUE google-chrome-stable "Google Chrome (sync bookmarks and passwords)" \
+                TRUE Telegram "Telegram" \
+                TRUE discord "Discord" \
+                FALSE zoom "Zoom" \
+                FALSE obsidian "Obsidian (open or create a vault)" \
+                FALSE zotero "Zotero (sync library)" \
+                FALSE codium "VSCodium (sign in for settings sync)") || continue
+            for app in $apps; do
+                setsid -f "$app" >/dev/null 2>&1 || true
+            done
             ;;
     esac
 done

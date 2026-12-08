@@ -28,7 +28,7 @@
     pkgs.opencode
     (pkgs.writeShellApplication {
       name = "welcome"; # first-login setup, started by niri
-      runtimeInputs = with pkgs; [ zenity wezterm networkmanager blueman gh opencode ];
+      runtimeInputs = with pkgs; [ zenity wezterm networkmanager blueman gh opencode claude-code rustup util-linux ];
       text = builtins.readFile ../bin/welcome.sh;
     })
     (pkgs.writeShellApplication {
@@ -63,7 +63,7 @@
   };
   xdg.desktopEntries.welcome = {
     name = "Welcome";
-    comment = "Set up Wi-Fi, Bluetooth, GitHub and opencode";
+    comment = "Set up Wi-Fi, Bluetooth, GitHub, AI tools and apps";
     exec = "welcome --all";
     icon = "preferences-system";
   };

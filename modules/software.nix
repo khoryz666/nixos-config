@@ -7,6 +7,7 @@
 
     # dev tools
     rustup nodejs pipx ripgrep jre gh
+    claude-code # Claude Code CLI (`claude`); opencode comes from home.nix
     (python3.withPackages (ps: [ ps.playwright ])) # opencode's playwright skills use python
     playwright-test # `playwright` CLI for node
 

@@ -32,7 +32,7 @@ comes from this repo.
 | fcitx5 with Rime | Chinese input (Wanxiang pinyin with its grammar model) |
 | PipeWire, NetworkManager, BlueZ, CUPS | sound, network, Bluetooth and printing |
 | power-profiles-daemon, upower | power modes and battery information |
-| `bin/welcome` | first-login setup for Wi-Fi, Bluetooth, GitHub and opencode |
+| `bin/welcome` | first-login setup for Wi-Fi, Bluetooth, GitHub, opencode, Claude Code, Rust and app sign-ins |
 | `bin/settings` | control panel that opens every settings tool |
 | `bin/shortcuts` | every keyboard shortcut in one searchable list |
 | `bin/wallpaper` | a random calm 4K wallpaper at each login, from a cache of five that gains one new wallhaven picture per login |
@@ -116,7 +116,9 @@ remaining setup.
 - Bluetooth devices
 - GitHub sign-in. `gh` creates an SSH key and adds it to the account
 - a copy of this repo in `~/nixos-config`
-- opencode sign-in
+- opencode and Claude Code sign-in
+- the Rust toolchain
+- apps with their own accounts, such as Steam, Chrome, Telegram and Discord
 
 Each step opens its own window. Welcome is in the app launcher (Super+D) to run
 again later.
