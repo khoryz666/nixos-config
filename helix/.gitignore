@@ -1,0 +1,3 @@
+# helix user runtime dir and logs
+runtime/
+*.log

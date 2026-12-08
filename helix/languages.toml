@@ -1,0 +1,37 @@
+# Language servers. Helix 24.7 already defaults to these; the file pins the
+# choice so it is versioned. Formatters are left to Helix defaults so a
+# missing binary does not break saving.
+
+[language-server.pylsp]
+command = "pylsp"
+
+[language-server.nil]
+command = "nil"
+
+[language-server.typescript-language-server]
+command = "typescript-language-server"
+args = ["--stdio"]
+
+[[language]]
+name = "python"
+language-servers = ["pylsp"]
+
+[[language]]
+name = "nix"
+language-servers = ["nil"]
+
+[[language]]
+name = "javascript"
+language-servers = ["typescript-language-server"]
+
+[[language]]
+name = "jsx"
+language-servers = ["typescript-language-server"]
+
+[[language]]
+name = "typescript"
+language-servers = ["typescript-language-server"]
+
+[[language]]
+name = "tsx"
+language-servers = ["typescript-language-server"]

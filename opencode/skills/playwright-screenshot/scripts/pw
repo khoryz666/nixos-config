@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Run Python with Playwright importable: system python3, or the one behind the `playwright` CLI (pipx).
+cli="$(command -v playwright 2>/dev/null)"
+for py in python3 "$([ -n "$cli" ] && sed -n '1s/^#!//p' "$(readlink -f "$cli")")"; do
+  [ -n "$py" ] && "$py" -c 'import playwright' 2>/dev/null && exec "$py" "$@"
+done
+echo "No Python with Playwright. Install: pipx install playwright && playwright install chromium" >&2
+exit 1

@@ -1,0 +1,57 @@
+theme = "ayu_dark"
+
+[editor]
+line-number = "relative"
+bufferline = "multiple"
+cursorline = true
+scrolloff = 8
+text-width = 88
+color-modes = true
+true-color = true
+undercurl = true
+
+[editor.soft-wrap]
+enable = true
+wrap-at-text-width = true
+
+[editor.cursor-shape]
+insert = "bar"
+normal = "block"
+select = "underline"
+
+[editor.statusline]
+left = ["mode", "spacer", "spinner", "file-name", "file-modification-indicator", "version-control"]
+center = ["diagnostics"]
+right = ["workspace-diagnostics", "spacer", "selections", "spacer", "position-percentage", "spacer", "position", "spacer", "file-encoding", "spacer", "file-type"]
+separator = " "
+mode.normal = "NORMAL"
+mode.insert = "INSERT"
+mode.select = "SELECT"
+
+[editor.file-picker]
+hidden = false
+parents = false
+
+[editor.indent-guides]
+render = true
+character = "⸽"
+skip-levels = 1
+
+[editor.gutters]
+layout = ["diff", "diagnostics", "spacer", "line-numbers"]
+
+[editor.lsp]
+display-inlay-hints = true
+
+[keys.normal]
+C-s = ":w"
+C-h = "move_prev_word_end"
+C-l = "move_next_word_start"
+C-a = "select_all"
+C-c = "yank_joined_to_clipboard"
+C-v = "paste_clipboard_after"
+
+[keys.insert]
+k = { j = "normal_mode" }
+C-left = "move_prev_word_start"
+C-right = "move_next_word_end"

@@ -1,0 +1,40 @@
+name: opencode lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+defaults:
+  run:
+    working-directory: opencode
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: validate JSON
+        run: |
+          python3 -m json.tool opencode.json > /dev/null
+          python3 -m json.tool cli.json > /dev/null
+
+      - name: compile Python
+        run: python3 -m compileall -q skills
+
+      - name: check layout
+        run: |
+          test -f agents/tutor.md
+          test -f commands/learn.md
+          test -f learned/preferences.md
+          for skill in skills/*/; do
+            test -f "$skill/SKILL.md" || { echo "missing SKILL.md: $skill"; exit 1; }
+          done
+
+      - name: no Claude-only references
+        run: |
+          if grep -rnE 'claude -p|\.claude/|mcp__[Cc]laude|ANTHROPIC_API_KEY|present_files' \
+            skills --include='*.md' --include='*.py' --include='*.js' --include='*.html'; then
+            echo "Claude-only reference found"; exit 1
+          fi
