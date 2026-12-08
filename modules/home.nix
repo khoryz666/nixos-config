@@ -5,9 +5,10 @@
 {
   imports = [ ../nautilus/home.nix ];
 
-  home.packages = [ pkgs.opencode ];
+  home.packages = [ pkgs.opencode pkgs.gh ];
 
   xdg.configFile = {
+    "git/config".source = ../git/config;
     "helix/config.toml".source = ../helix/config.toml;
     "helix/languages.toml".source = ../helix/languages.toml;
     "nushell/config.nu".source = ../nushell/config.nu;
