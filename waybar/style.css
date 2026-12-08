@@ -12,7 +12,11 @@ window#waybar { background: #0f1419; color: #bfbdb6; border-bottom: 1px solid #2
 #workspaces button.urgent { color: #0f1419; background: #f07178; }
 #window { padding: 0 12px; color: #bfbdb6; }
 #clock { color: #e6b450; }
-#tray, #pulseaudio, #network, #battery { padding: 0 10px; }
+#tray, #pulseaudio, #network, #bluetooth, #battery, #custom-settings, #custom-power { padding: 0 10px; }
+#bluetooth { color: #95e6cb; }
+#bluetooth.off, #bluetooth.disabled { color: #5c6773; }
+#custom-settings { color: #e6b450; }
+#custom-power { color: #f07178; }
 #pulseaudio { color: #59c2ff; }
 #network { color: #aad94c; }
 #battery { color: #d2a6ff; }

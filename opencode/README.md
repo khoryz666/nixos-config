@@ -21,8 +21,8 @@ OpenCode reads `opencode.json`, `cli.json`, `agents/`, `commands/`, `skills/` an
 `learned/` from `~/.config/opencode`. Press `/reload` if it is already running.
 
 Update with `git -C ~/code/nixos-config pull`. Credentials are not in git; run
-`opencode auth login` once. Source `env.sh` from your shell rc to get the
-versioned `EDITOR` setting:
+`opencode auth login` once. Off NixOS, source `env.sh` from your shell rc for
+`EDITOR=hx` (NixOS sets it system-wide):
 
 ```bash
 echo '. ~/.config/opencode/env.sh' >> ~/.bashrc

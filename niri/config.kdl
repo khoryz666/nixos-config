@@ -21,6 +21,10 @@ input {
             // localectl set-x11-keymap.
         }
 
+        // Same repeat as Mint: 500 ms delay, 30 keys per second.
+        repeat-delay 500
+        repeat-rate 30
+
         // Enable numlock on startup, omitting this setting disables it.
         numlock
     }
@@ -69,41 +73,12 @@ input {
     // focus-follows-mouse max-scroll-amount="0%"
 }
 
-// You can configure outputs by their name, which you can find
-// by running `niri msg outputs` while inside a niri instance.
-// The built-in laptop monitor is usually called "eDP-1".
-// Find more information on the wiki:
-// https://niri-wm.github.io/niri/Configuration:-Outputs
-// Remember to uncomment the node by removing "/-"!
-/-output "eDP-1" {
-    // Uncomment this line to disable this output.
-    // off
-
-    // Resolution and, optionally, refresh rate of the output.
-    // The format is "<width>x<height>" or "<width>x<height>@<refresh rate>".
-    // If the refresh rate is omitted, niri will pick the highest refresh rate
-    // for the resolution.
-    // If the mode is omitted altogether or is invalid, niri will pick one automatically.
-    // Run `niri msg outputs` while inside a niri instance to list all outputs and their modes.
-    mode "1920x1080@120.030"
-
-    // You can use integer or fractional scale, for example use 1.5 for 150% scale.
-    scale 2
-
-    // Transform allows to rotate the output counter-clockwise, valid values are:
-    // normal, 90, 180, 270, flipped, flipped-90, flipped-180 and flipped-270.
-    transform "normal"
-
-    // Position of the output in the global coordinate space.
-    // This affects directional monitor actions like "focus-monitor-left", and cursor movement.
-    // The cursor can only move between directly adjacent outputs.
-    // Output scale and rotation has to be taken into account for positioning:
-    // outputs are sized in logical, or scaled, pixels.
-    // For example, a 3840×2160 output with scale 2.0 will have a logical size of 1920×1080,
-    // so to put another output directly adjacent to it on the right, set its x to 1920.
-    // If the position is unset or results in an overlap, the output is instead placed
-    // automatically.
-    position x=1280 y=0
+// Output names come from `niri msg outputs`; the laptop panel is usually
+// eDP-1. See https://niri-wm.github.io/niri/Configuration:-Outputs
+// 1.25 gives the same layout space as Mint, which ran 125% scale plus 120%
+// text; niri scales text and windows together, so 1.25 is the closer match.
+output "eDP-1" {
+    scale 1.25
 }
 
 // Settings that influence how windows are positioned and sized.
@@ -271,7 +246,18 @@ layout {
 
 // This line starts waybar, a commonly used bar for Wayland compositors.
 spawn-at-startup "waybar"
+// Random calm 4K wallpaper each login, see bin/wallpaper.sh.
+spawn-at-startup "wallpaper"
 spawn-at-startup "fcitx5" "-d" "--replace" // niri does not run XDG autostart
+// Lock after 5 min idle, panel off after 10, lock before suspend. The resume
+// step turns the panel back on; swaylock keeps running until the password.
+spawn-at-startup "swayidle" "-w" "timeout" "300" "swaylock -f" "timeout" "600" "niri msg action power-off-monitors" "resume" "niri msg action power-on-monitors" "before-sleep" "swaylock -f"
+// Night light at Mint's Kuala Lumpur coordinates (3.17, 101.7).
+spawn-at-startup "gammastep" "-l" "3.17:101.7"
+// Clipboard history for Mod+Ctrl+V.
+spawn-at-startup "wl-paste" "--watch" "cliphist" "store"
+// First-login setup (Wi-Fi, Bluetooth, GitHub); exits at once once done. See bin/welcome.sh.
+spawn-at-startup "welcome"
 
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
@@ -330,6 +316,17 @@ window-rule {
     open-floating true
 }
 
+// Dialogs and small settings windows float instead of filling a column.
+window-rule {
+    match app-id=r#"^org\.gnome\.Zenity$"#
+    match app-id=r#"^\.?blueman-manager"#
+    match app-id=r#"^(org\.pulseaudio\.)?pavucontrol$"#
+    match app-id=r#"^nm-connection-editor$"#
+    match app-id=r#"^wdisplays$"#
+    match app-id=r#"^(\.?system-config-printer|org\.gnome\.DiskUtility)"#
+    open-floating true
+}
+
 // Example: block out two password managers from screen capture.
 // (This example rule is commented out with a "/-" in front.)
 /-window-rule {
@@ -362,39 +359,45 @@ binds {
 
     // Mod-Shift-/, which is usually the same as Mod-?,
     // shows a list of important hotkeys.
-    Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+Shift+Slash hotkey-overlay-title="Show all shortcuts" { spawn "shortcuts"; }
 
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Mod+T hotkey-overlay-title="Open a Terminal: wezterm" { spawn "wezterm"; }
     Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
+    // Mint's shortcuts: terminal, home folder, lock.
+    Ctrl+Alt+T { spawn "wezterm"; } // Open a terminal
+    Mod+E hotkey-overlay-title="Files: nautilus" { spawn "nautilus"; }
+    Ctrl+Alt+L { spawn "swaylock"; } // Lock the screen
+    Mod+X hotkey-overlay-title="Settings" { spawn "settings"; }
+    Mod+Ctrl+V hotkey-overlay-title="Clipboard history" { spawn-sh "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
     // Note: the entire command goes as a single argument. It's passed verbatim to `sh -c`.
     // For example, this is a standard bind to toggle the screen reader (orca).
-    Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
+    Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; } // Screen reader on/off
 
     // Example volume keys mappings for PipeWire & WirePlumber.
     // The allow-when-locked=true property makes them work even when the session is locked.
     // Using spawn-sh allows to pass multiple arguments together with the command.
     // "-l 1.0" limits the volume to 100%.
-    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
-    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
-    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "swayosd-client" "--output-volume" "raise"; } // Volume up
+    XF86AudioLowerVolume allow-when-locked=true { spawn "swayosd-client" "--output-volume" "lower"; } // Volume down
+    XF86AudioMute        allow-when-locked=true { spawn "swayosd-client" "--output-volume" "mute-toggle"; } // Mute sound
+    XF86AudioMicMute     allow-when-locked=true { spawn "swayosd-client" "--input-volume" "mute-toggle"; } // Mute microphone
 
     // Example media keys mapping using playerctl.
     // This will work with any MPRIS-enabled media player.
-    XF86AudioPlay        allow-when-locked=true { spawn-sh "playerctl play-pause"; }
-    XF86AudioStop        allow-when-locked=true { spawn-sh "playerctl stop"; }
-    XF86AudioPrev        allow-when-locked=true { spawn-sh "playerctl previous"; }
-    XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }
+    XF86AudioPlay        allow-when-locked=true { spawn-sh "playerctl play-pause"; } // Play / pause media
+    XF86AudioStop        allow-when-locked=true { spawn-sh "playerctl stop"; } // Stop media
+    XF86AudioPrev        allow-when-locked=true { spawn-sh "playerctl previous"; } // Previous track
+    XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; } // Next track
 
     // Example brightness key mappings for brightnessctl.
     // You can use regular spawn with multiple arguments too (to avoid going through "sh"),
     // but you need to manually put each argument in separate "" quotes.
-    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "swayosd-client" "--brightness" "raise"; } // Brightness up
+    XF86MonBrightnessDown allow-when-locked=true { spawn "swayosd-client" "--brightness" "lower"; } // Brightness down
 
     // Open/close the Overview: a zoomed-out view of workspaces and windows.
     // You can also move the mouse into the top-left hot corner,
@@ -612,6 +615,7 @@ binds {
     // Mod+Shift+Space { switch-layout "prev"; }
 
     Print { screenshot; }
+    Super+Print { screenshot-screen; } // Mint's Super+Print full screenshot
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
 
@@ -627,7 +631,7 @@ binds {
 
     // The quit action will show a confirmation dialog to avoid accidental exits.
     Mod+Shift+E { quit; }
-    Ctrl+Alt+Delete { quit; }
+    Ctrl+Alt+Delete hotkey-overlay-title="Power menu" { spawn "power-menu"; }
 
     // Powers off the monitors. To turn them back on, do any input like
     // moving the mouse or pressing any other key.

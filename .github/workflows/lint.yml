@@ -1,17 +1,30 @@
-name: opencode lint
+name: lint
 
 on:
   push:
     branches: [main]
   pull_request:
 
-defaults:
-  run:
-    working-directory: opencode
-
 jobs:
-  lint:
+  # Machines auto-upgrade from main, so a config that fails to evaluate must not land.
+  nix:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck bin/ (the build runs it too, but only on the machine)
+        run: shellcheck bin/*.sh
+      - uses: cachix/install-nix-action@v31
+      - name: evaluate every host
+        run: |
+          for host in $(nix eval --raw .#nixosConfigurations --apply 'c: toString (builtins.attrNames c)'); do
+            nix eval --raw ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath"; echo
+          done
+
+  opencode:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: opencode
     steps:
       - uses: actions/checkout@v4
 

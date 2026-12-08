@@ -3,14 +3,20 @@
 # Fonts match the Linux Mint setup: Noto CJK fallback plus AR PL and WenQuanYi.
 { pkgs, ... }:
 let
-  # Wanxiang's sentence model (~400 MB). Rime loads it from the user folder.
-  # shortcut: upstream re-uploads this under the moving "LTS" tag, so a fresh
-  # machine fails the hash check after an upstream update; then run
-  # nix-prefetch-url on the URL and paste the new hash here.
-  wanxiangGram = pkgs.fetchurl {
-    url = "https://github.com/amzxyz/RIME-LMDG/releases/download/LTS/wanxiang-lts-zh-hans.gram";
-    sha256 = "1nzb5s3dd675xffnhbs422piy1nkgdc4f0zfbgjzqs5mcml5xh9z";
-  };
+  # Wanxiang's sentence model (~400 MB). Upstream re-uploads it under the same
+  # "LTS" URL, so a hash-pinned fetch breaks fresh installs; it is downloaded
+  # at login instead. Rime works without it until the download finishes.
+  # shortcut: never refreshed; delete the file to fetch the current upload.
+  gram = "wanxiang-lts-zh-hans.gram";
+  fetchGram = pkgs.writeShellScript "fetch-rime-gram" ''
+    set -eu
+    dir="$HOME/.local/share/fcitx5/rime"
+    mkdir -p "$dir"
+    ${pkgs.curl}/bin/curl -fsSL --retry 10 --retry-all-errors --retry-delay 30 \
+      -o "$dir/${gram}.part" "https://github.com/amzxyz/RIME-LMDG/releases/download/LTS/${gram}"
+    mv "$dir/${gram}.part" "$dir/${gram}"
+    ${pkgs.fcitx5}/bin/fcitx5-remote -r || true # reload Rime so it picks the model up
+  '';
 in
 {
   i18n.inputMethod = {
@@ -35,12 +41,16 @@ in
     };
   };
 
-  # Rime writes its build and learned words into this folder, so only these
-  # two files are linked. Rime rebuilds itself when fcitx5 starts.
+  # Rime writes its build, learned words and the grammar model into this
+  # folder, so only these files are linked. Rime rebuilds itself when fcitx5 starts.
   home-manager.users.hongye.xdg.dataFile = {
     "fcitx5/rime/default.yaml".source = "${pkgs.rime-wanxiang}/share/rime-data/wanxiang_suggested_default.yaml";
-    "fcitx5/rime/wanxiang-lts-zh-hans.gram".source = wanxiangGram;
     "fcitx5/themes/ayu-light".source = ../fcitx5/ayu-light;
+  };
+  home-manager.users.hongye.systemd.user.services.rime-gram = {
+    Unit = { Description = "Download the Rime grammar model"; ConditionPathExists = "!%h/.local/share/fcitx5/rime/${gram}"; };
+    Service = { Type = "oneshot"; ExecStart = "${fetchGram}"; Restart = "on-failure"; RestartSec = 300; };
+    Install.WantedBy = [ "default.target" ];
   };
 
   fonts.packages = with pkgs; [

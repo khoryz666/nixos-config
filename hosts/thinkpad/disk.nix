@@ -1,8 +1,8 @@
-# Disk layout for the libvirt VM. disko partitions, formats and mounts this at
-# install time, and it also supplies fileSystems."/" and "/boot".
+# Disk layout. disko partitions, formats and mounts this at install time, and
+# it also supplies fileSystems."/" and "/boot".
 {
   disko.devices.disk.main = {
-    device = "/dev/vda";
+    device = "/dev/nvme0n1";
     type = "disk";
     content = {
       type = "gpt";
