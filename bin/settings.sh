@@ -79,7 +79,7 @@ about() {
 }
 
 while :; do
-    pick=$(zenity --list --title "$title" --width 460 --height 560 \
+    pick=$(zenity --list --title "$title" --width 460 --height 640 \
         --text "Pick a setting." --column id --column Setting --hide-column 1 --print-column 1 \
         wifi "Wi-Fi and network" \
         bluetooth "Bluetooth" \

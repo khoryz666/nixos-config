@@ -1,3 +1,6 @@
+# No welcome banner in new terminals.
+$env.config.show_banner = false
+
 # direnv: load .envrc on every prompt (installed by nixos-config, with nix-direnv)
 $env.config.hooks.pre_prompt = ($env.config.hooks.pre_prompt? | default [] | append {||
   if (which direnv | is-empty) { return }

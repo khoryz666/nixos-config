@@ -264,7 +264,8 @@ spawn-at-startup "welcome"
 
 hotkey-overlay {
     // Uncomment this line to disable the "Important Hotkeys" pop-up at startup.
-    // skip-at-startup
+    // Welcome and Super+Shift+/ replace the startup overlay.
+    skip-at-startup
 }
 
 // Uncomment this line to ask the clients to omit their client-side decorations if possible.
@@ -318,7 +319,7 @@ window-rule {
 
 // Dialogs and small settings windows float instead of filling a column.
 window-rule {
-    match app-id=r#"^org\.gnome\.Zenity$"#
+    match app-id=r#"^zenity$"#
     match app-id=r#"^\.?blueman-manager"#
     match app-id=r#"^(org\.pulseaudio\.)?pavucontrol$"#
     match app-id=r#"^nm-connection-editor$"#

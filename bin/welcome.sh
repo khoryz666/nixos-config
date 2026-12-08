@@ -32,7 +32,7 @@ tick github_ok github "Sign in to GitHub: gh, git push over SSH"
 tick config_ok config "Get this system's configuration into ~/nixos-config"
 tick opencode_ok opencode "Sign in to an AI provider for opencode"
 
-steps=$(zenity --list --checklist --title "$title" --width 520 --height 320 \
+steps=$(zenity --list --checklist --title "$title" --width 520 --height 400 \
     --text "Pick what to set up now. Each step opens its own window." \
     --column "" --column id --column Step --hide-column 2 --print-column 2 --separator " " \
     "${rows[@]}") || exit 0

@@ -19,8 +19,9 @@ show() {
 
 if [ -s "$current" ]; then show -i "$current"; else show -c "#0f1419"; fi
 
-# Calm topics only; SFW, general category, at least 3840x2160, 16:9.
-topics=(minimalism landscape mountains sea lake fog)
+# Calm topics only (busy scenes such as forests and flower fields came up with
+# plain "landscape"); SFW, general category, at least 3840x2160, 16:9.
+topics=(minimalism minimalism+landscape minimalism+mountains minimalism+sea fog+lake mist)
 topic=${topics[RANDOM % ${#topics[@]}]}
 api="https://wallhaven.cc/api/v1/search?categories=100&purity=100&atleast=3840x2160&ratios=16x9&sorting=random&q=$topic"
 
