@@ -15,9 +15,10 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=v0.8.0";
   };
 
-  outputs = { self, nixpkgs, home-manager, disko, nixos-hardware, ... }:
+  outputs = { self, nixpkgs, home-manager, disko, nixos-hardware, nix-flatpak, ... }:
     let
       username = "hongye";
       mkHost = host: nixpkgs.lib.nixosSystem {
@@ -29,6 +30,7 @@
           ./modules/chinese.nix
           ./modules/software.nix
           disko.nixosModules.disko
+          nix-flatpak.nixosModules.nix-flatpak
           home-manager.nixosModules.home-manager
           {
             networking.hostName = host; # lets `nixos-rebuild --flake .` find it
@@ -38,16 +40,6 @@
             home-manager.users.${username} = ./modules/home.nix;
             # The commit this system is built from, for the first ~/nixos-config checkout.
             home-manager.extraSpecialArgs.sourceRev = self.rev or self.dirtyRev or "";
-
-            # Daily update from the deploy branch, which CI advances only after
-            # the configuration evaluates. flake.lock is committed, so every
-            # machine builds the same inputs.
-            system.autoUpgrade = {
-              enable = true;
-              flake = "github:khoryz666/nixos-config/deploy#${host}";
-              dates = "daily";
-              randomizedDelaySec = "45min";
-            };
           }
         ];
       };

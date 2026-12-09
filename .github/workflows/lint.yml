@@ -6,7 +6,7 @@ on:
   pull_request:
 
 jobs:
-  # Machines auto-upgrade from main, so a config that fails to evaluate must not land.
+  # The flake must evaluate before it is installed or rebuilt on a machine.
   nix:
     runs-on: ubuntu-latest
     steps:

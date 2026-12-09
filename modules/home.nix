@@ -1,16 +1,22 @@
 # Home Manager for the user. Links the app config files to the checkout in
 # ~/nixos-config, not to the read-only Nix store, so every edit (by hand or by
-# the app) is a git change that config-sync commits and pushes at shutdown.
+# the app) is a git change. Super+Shift+S commits, pushes and rebuilds.
 # Single files are linked, not whole folders, because helix, nushell and
 # opencode write runtime files (grammars, history, sessions) next to them.
 { config, pkgs, lib, sourceRev, ... }:
 let
   repo = "${config.home.homeDirectory}/nixos-config";
   link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
-  config-sync = pkgs.writeShellApplication {
-    name = "config-sync"; # see ../bin/config-sync.sh; nix comes from the system
-    runtimeInputs = with pkgs; [ git openssh coreutils util-linux gnugrep gawk gnused flatpak dconf libnotify pipx rustup ];
-    text = builtins.readFile ../bin/config-sync.sh;
+  apply = pkgs.writeShellApplication {
+    name = "apply"; # Super+Shift+S, see ../bin/apply.sh
+    runtimeInputs = with pkgs; [ git openssh gnugrep coreutils ];
+    text = builtins.readFile ../bin/apply.sh;
+  };
+  # Login: attach the checkout made below to GitHub history.
+  checkout = pkgs.writeShellApplication {
+    name = "checkout"; # see ../bin/checkout.sh
+    runtimeInputs = with pkgs; [ git openssh coreutils ];
+    text = builtins.readFile ../bin/checkout.sh;
   };
 in
 {
@@ -32,8 +38,8 @@ in
   ] (path: { source = link path; });
 
   # The links above need the checkout, so a new machine gets one straight away:
-  # a copy of the repo this system was built from, without network. config-sync
-  # attaches it to the GitHub history once online (see .git/adopt there).
+  # a copy of the repo this system was built from, without network. The login
+  # service attaches it to the GitHub history once online (see .git/adopt).
   home.activation.nixosConfigCheckout = lib.hm.dag.entryBefore [ "linkGeneration" ] ''
     if [ ! -e "${repo}" ]; then
       run cp -r --preserve=mode ${../.} "${repo}"
@@ -46,35 +52,28 @@ in
     fi
   '';
 
-  # Login: attach the checkout to GitHub, reinstall recorded tools, report a
-  # failed last push. Shutdown or logout: record, commit, check, pull, push.
-  systemd.user.services.config-sync = {
-    Unit = { Description = "Sync ~/nixos-config with GitHub"; After = [ "network-online.target" ]; };
-    Service = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      ExecStart = "${config-sync}/bin/config-sync login";
-      ExecStop = "${config-sync}/bin/config-sync push";
-      TimeoutStartSec = "30min"; # restoring a Rust toolchain can take a while
-      TimeoutStopSec = "150s"; # the user manager allows 180s, see system.nix
-    };
+  # Login: attach the checkout to GitHub history. Nothing is pushed or
+  # installed without Super+Shift+S.
+  systemd.user.services.nixos-config-checkout = {
+    Unit = { Description = "Attach ~/nixos-config to GitHub"; After = [ "network-online.target" ]; };
+    Service = { Type = "oneshot"; RemainAfterExit = true; ExecStart = "${checkout}/bin/checkout"; };
     Install.WantedBy = [ "default.target" ];
   };
 
   # Scripts from ../bin, with their tools pinned so they work on a fresh install.
   home.packages = [
     pkgs.opencode
-    config-sync
+    apply
     (pkgs.writeShellApplication {
       name = "welcome"; # first-login setup, started by niri
-      runtimeInputs = with pkgs; [ zenity wezterm networkmanager blueman gh opencode claude-code rustup util-linux ];
+      runtimeInputs = with pkgs; [ zenity wezterm networkmanager blueman gh opencode claude-code util-linux xdg-utils ];
       text = builtins.readFile ../bin/welcome.sh;
     })
     (pkgs.writeShellApplication {
       name = "settings"; # control panel, Super+X
       runtimeInputs = with pkgs; [
         zenity wezterm networkmanager blueman pavucontrol wdisplays system-config-printer
-        gnome-disk-utility power-profiles-daemon gnome-software flatpak gh git
+        gnome-disk-utility power-profiles-daemon
       ];
       text = builtins.readFile ../bin/settings.sh;
     })
@@ -100,16 +99,6 @@ in
     comment = "Set up Wi-Fi, Bluetooth, GitHub, AI tools and apps";
     exec = "welcome --all";
     icon = "preferences-system";
-  };
-
-  # Flatpak apps installed with --user update daily; system ones in software.nix.
-  systemd.user.services.flatpak-update = {
-    Unit.Description = "Update user Flatpak apps";
-    Service = { Type = "oneshot"; ExecStart = "${pkgs.flatpak}/bin/flatpak update --user --noninteractive --assumeyes"; };
-  };
-  systemd.user.timers.flatpak-update = {
-    Timer = { OnCalendar = "daily"; Persistent = true; RandomizedDelaySec = "1h"; };
-    Install.WantedBy = [ "timers.target" ];
   };
 
   # ~/Downloads, ~/Documents and friends exist from the first login.

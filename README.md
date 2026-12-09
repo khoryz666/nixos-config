@@ -26,15 +26,16 @@ comes from this repo.
 | fcitx5 with Rime | Chinese input (Wanxiang pinyin with its grammar model) |
 | PipeWire, NetworkManager, BlueZ, CUPS | sound, network, Bluetooth and printing |
 | power-profiles-daemon, upower | power modes and battery information |
-| `bin/welcome` | first-login setup for Wi-Fi, Bluetooth, GitHub, opencode, Claude Code, Rust and app sign-ins |
+| `bin/welcome` | first-login setup for Wi-Fi, Bluetooth, GitHub, opencode, Claude Code, app sign-ins and Syncthing |
 | `bin/settings` | control panel that opens every settings tool |
 | `bin/shortcuts` | every keyboard shortcut in one searchable list |
 | `bin/wallpaper` | a random calm 4K wallpaper at each login, from a cache of five that gains one new wallhaven picture per login |
-| Home Manager | links the app config folders in this repo into `~/.config` |
+| `bin/apply` | Super+Shift+S: show the diff, commit, push and rebuild |
+| Home Manager | links the app config folders in this repo into `~/.config` and carries the dconf settings |
 | disko | partitions, encrypts and formats the disk during install |
 | btrfs and snapper | compressed subvolumes and automatic hourly, daily, weekly and monthly snapshots of `/` and `/home` |
-| `system.autoUpgrade`, Flatpak timer | daily updates for the system, apps and Flatpak apps |
-| `bin/config-sync` | commits and pushes every change on this machine at shutdown |
+| nix-flatpak | Flatpak apps declared in `modules/software.nix`, installed at rebuild |
+| Syncthing | syncs `~/Documents` with the other machine, declared in `modules/software.nix` |
 
 The look is ayu dark throughout. Apps are listed in `modules/software.nix`.
 
@@ -52,24 +53,26 @@ Chinese input. systemd starts the user services next to it. Noctalia's bar opens
 the power menu; the keyboard shortcuts open Settings, the shortcut list and the
 power menu.
 
-Every day the machine fetches the `deploy` branch from GitHub and rebuilds it
-from the committed `flake.lock`. CI moves `deploy` only after the configuration
-evaluates. A weekly workflow refreshes `flake.lock`, so package updates arrive
-as reviewed commits. Flatpak apps update on their own timer. Only the `deploy`
-branch reaches a machine.
+There is no automatic update loop. A change reaches GitHub and the running
+machine only when you press Super+Shift+S. That opens a terminal showing the
+diff, asks to continue, then commits, pushes and runs `nixos-rebuild switch`.
+Old generations stay in the boot menu.
+
+Package updates are manual too. Settings > Updates runs `nix flake update`,
+rebuilds from the new `flake.lock` and updates Flatpak apps. The next
+Super+Shift+S commits that lock file with the change.
 
 | Path | What it holds |
 |---|---|
 | `flake.nix` | inputs and one `nixosConfigurations.<host>` per folder in `hosts/` |
 | `hosts/<host>/` | hardware profile and disk layout |
-| `modules/system.nix` | boot, users, desktop services, power, daily update |
-| `modules/software.nix` | apps, dev tools, containers, VMs, Flatpak |
+| `modules/system.nix` | boot, users, desktop services, power |
+| `modules/software.nix` | apps, dev tools, containers, VMs, Flatpak, Syncthing |
 | `modules/chinese.nix` | Rime input, CJK fonts, locale |
 | `modules/home.nix` | Home Manager, app configs, `bin/` scripts, user services |
 | `git/`, `helix/`, `nushell/`, `niri/`, `opencode/`, `wezterm/`, `noctalia/`, `fcitx5/` | plain config files |
 | `nautilus/` | Home Manager module (Nautilus keeps settings in dconf) |
-| `bin/` | `welcome`, `settings`, `shortcuts`, `wallpaper`, `config-sync` |
-| `state/` | software and allowlisted GNOME settings recorded by `config-sync`, reinstalled on every machine |
+| `bin/` | `welcome`, `settings`, `shortcuts`, `wallpaper`, `apply`, `checkout` |
 | `docs/` | screenshots and the diagram above |
 
 ## Install
@@ -116,13 +119,13 @@ remaining setup.
 - Wi-Fi
 - Bluetooth devices
 - GitHub sign-in. `gh` creates an SSH key and adds it to the account, which
-  also lets `config-sync` push
+  also lets Super+Shift+S push
 - opencode and Claude Code sign-in
-- the Rust toolchain
+- your files, by pairing this machine in Syncthing
 - apps with their own accounts, such as Steam, Chrome, Telegram and Discord
 
 Each step opens its own window. Welcome is in the app launcher (Super+D) to run
-again later.
+again later. Secrets are never stored in this repo; each machine signs in again.
 
 ## Daily use
 
@@ -132,6 +135,7 @@ again later.
 | Super+T | terminal |
 | Super+E | files |
 | Super+X | Settings |
+| Super+Shift+S | show the diff, commit, push and rebuild |
 | Super+Shift+/ | every shortcut, searchable |
 | Super+Ctrl+V | clipboard history |
 | Ctrl+Alt+Delete | lock, log out, restart, shut down |
@@ -145,42 +149,44 @@ Every machine keeps its checkout in `~/nixos-config`. The app config files in
 `~/.config` link straight into it, so an edit by hand or by the app itself is a
 git change.
 
-- **Programs from Nix** go in `modules/software.nix`. Settings, System
-  configuration, Apply now runs `sudo nixos-rebuild switch --flake ~/nixos-config`.
-- **Flatpak apps** installed from Software, pipx apps and Rust toolchains are
-  recorded in `state/` and installed on every machine.
-- **GUI settings** in the dconf trees allowlisted in `bin/config-sync.sh` are
-  recorded in `state/dconf.ini` and loaded once on a new machine. A full dump
-  would publish recent file paths and app accounts.
+- **Programs from Nix** go in `modules/software.nix`. Super+Shift+S applies
+  them.
+- **Flatpak apps** go in `services.flatpak.packages` in `modules/software.nix`,
+  for example `"org.mozilla.firefox"`. They install at the next rebuild and
+  update on later rebuilds.
+- **Rust** comes from a per-project dev shell, not a global toolchain. In a
+  Rust project, add a `flake.nix` with `devShells.default = pkgs.mkShell {
+  packages = [ pkgs.cargo pkgs.rustc ]; };` and an `.envrc` containing
+  `use flake`. direnv loads it when you enter the directory.
+- **GUI settings** go in Home Manager's `dconf.settings`, in `modules/home.nix`
+  or `nautilus/home.nix`. `programs.dconf.enable` in `modules/system.nix` makes
+  them load.
+- **Secrets** are not in the repo. Re-sign in through Welcome after a reinstall.
+- **Your files** are not in the repo either. Syncthing syncs `~/Documents`
+  between machines; declare it in `modules/software.nix`.
 
-At shutdown or logout `config-sync` records all of this, commits it, pulls
-other machines' commits, checks that the rebased tree still evaluates and
-pushes. CI evaluates `main`, then moves `deploy`, and the next daily update
-brings it to every machine. A push needs the GitHub sign-in from Welcome. The
-last result shows in Settings, System configuration, and a failed push shows
-as a notification at the next login.
+At Super+Shift+S the script refuses to commit a change that looks like a
+private key or token, because the repo is public. If the push fails, the commit
+stays on the machine and the rebuild still runs. A failed push is solved with
+the GitHub sign-in from Welcome.
 
-`config-sync` does not push in these cases, and keeps the commits locally.
-
-- The machine is offline. The next shutdown tries again.
-- The configuration no longer evaluates. The error is in `.git/sync-eval.log`.
-- This machine and GitHub changed the same lines. Merge them in `~/nixos-config`.
-- A change looks like a private key or token. Nothing is committed. This repo is
-  public.
-
-CI checks that every host still evaluates and every script passes shellcheck.
-In GitHub, protect `main` and `deploy` from force pushes and deletion, and keep
-the token from Welcome limited to this repository. `deploy` is the only branch
-machines run.
+Updates are manual. Settings > Updates, or System configuration > Fetch package
+updates, runs `nix flake update`, `nixos-rebuild switch` and `flatpak update`.
+CI only lints and evaluates the flake; it never pushes a commit or a branch.
 
 ## New computer
 
-1. Copy `hosts/thinkpad` to `hosts/<name>`.
-2. Swap the [nixos-hardware](https://github.com/NixOS/nixos-hardware) profile for
-   that model, or paste in the output of `nixos-generate-config --show-hardware-config`.
-3. Set the disk in `disk.nix`.
-4. Add `nixosConfigurations.<name> = mkHost "<name>";` to `flake.nix` and push.
-5. Install as above with `#<name>`.
+1. Install as above. For different hardware, copy `hosts/thinkpad` to
+   `hosts/<name>`, swap the [nixos-hardware](https://github.com/NixOS/nixos-hardware)
+   profile for that model, or paste in the output of
+   `nixos-generate-config --show-hardware-config`. Set the disk in `disk.nix`,
+   add `nixosConfigurations.<name> = mkHost "<name>";` to `flake.nix`, and
+   install with `#<name>`.
+2. Log in and run Welcome. Sign in to GitHub, the AI tools and your apps.
+3. Restore your files. Open Syncthing from Welcome, add this device on the
+   other machine, and share `~/Documents`.
+
+Nothing is reinstalled behind your back.
 
 ## Without Nix
 

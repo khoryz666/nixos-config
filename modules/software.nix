@@ -1,4 +1,5 @@
-# Software carried over from the Linux Mint machine, plus Flatpak and AppImage support.
+# Software carried over from the Linux Mint machine, plus Flatpak, Syncthing and
+# AppImage support.
 { pkgs, lib, username, ... }:
 {
   environment.systemPackages = with pkgs; [
@@ -6,7 +7,7 @@
     python3Packages.python-lsp-server typescript-language-server nil wl-clipboard
 
     # dev tools
-    rustup nodejs pipx ripgrep jre gh
+    nodejs ripgrep jre gh
     claude-code # Claude Code CLI (`claude`); opencode comes from home.nix
     (python3.withPackages (ps: [ ps.playwright ])) # opencode's playwright skills use python
     playwright-test # `playwright` CLI for node
@@ -23,9 +24,6 @@
 
     # infra
     opentofu
-
-    # Flathub app store, opened from Settings > Software
-    gnome-software
   ];
 
   # Playwright's own browser downloads do not run on NixOS; use the nixpkgs build.
@@ -59,43 +57,22 @@
   # Same as Mint's zram-tools: zstd, half of RAM, priority 100.
   zramSwap = { enable = true; algorithm = "zstd"; memoryPercent = 50; priority = 100; };
 
-  services.flatpak.enable = true;
-  # Flatpak starts with no remotes; add Flathub once the network is up.
-  systemd.services.flatpak-flathub = {
-    wantedBy = [ "multi-user.target" ];
-    wants = [ "network-online.target" ];
-    after = [ "network-online.target" ];
-    path = [ pkgs.flatpak ];
-    serviceConfig.Type = "oneshot";
-    script = "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo";
+  # Flatpak apps are declared in Nix and installed at rebuild. Add Flathub app
+  # IDs to services.flatpak.packages. Updates run from Settings > Updates.
+  services.flatpak = {
+    enable = true;
+    packages = [ ];
   };
 
-  # Flatpak apps recorded by config-sync in ../state/flatpaks.txt (whatever was
-  # installed from Software) are installed on every machine. Removing one there
-  # does not uninstall it elsewhere.
-  systemd.services.flatpak-install = {
-    wantedBy = [ "multi-user.target" ];
-    wants = [ "network-online.target" ];
-    after = [ "network-online.target" "flatpak-flathub.service" ];
-    path = [ pkgs.flatpak ];
-    serviceConfig.Type = "oneshot";
-    script = ''
-      apps=$(grep -v '^$' ${../state/flatpaks.txt} || true)
-      [ -z "$apps" ] || flatpak install --noninteractive --assumeyes flathub $apps
-    '';
+  # Files a config repo cannot carry. Syncthing syncs ~/Documents with the
+  # other machine; pair devices at http://127.0.0.1:8384 after login.
+  services.syncthing = {
+    enable = true;
+    user = username;
+    dataDir = "/home/${username}/Documents";
+    configDir = "/home/${username}/.config/syncthing";
+    openDefaultPorts = true;
   };
-
-  # Daily Flatpak app updates, the Flatpak half of automatic updates (the Nix
-  # half is system.autoUpgrade in flake.nix).
-  systemd.services.flatpak-update = {
-    wants = [ "network-online.target" ];
-    after = [ "network-online.target" "flatpak-flathub.service" ];
-    path = [ pkgs.flatpak ];
-    serviceConfig.Type = "oneshot";
-    script = "flatpak update --noninteractive --assumeyes";
-    startAt = "daily";
-  };
-  systemd.timers.flatpak-update.timerConfig = { Persistent = true; RandomizedDelaySec = "1h"; };
 
   # Printer setup backend for the Settings panel (bin/settings.sh).
   services.system-config-printer.enable = true;

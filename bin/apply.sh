@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Super+Shift+S: show what changed, commit it, push it, then build and switch
+# this machine from it. Nothing reaches GitHub or the running system otherwise.
+set -euo pipefail
+
+repo="$HOME/nixos-config"
+cd "$repo"
+host=$(cat /etc/hostname 2>/dev/null || uname -n)
+
+# Private keys and common token formats must never reach the public repo.
+leaks_secret() {
+    local hits
+    hits=$(git diff --cached -U0 | grep -cE -- '^\+.*(-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|gho_[A-Za-z0-9]{30,}|sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{40,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,})' || true)
+    [ "$hits" -gt 0 ]
+}
+
+if [ -z "$(git status --porcelain)" ]; then
+    echo "No changes in $repo."
+else
+    git add -A
+    git --no-pager diff --cached
+    git --no-pager diff --cached --stat
+    printf '\nCommit these changes, push them and rebuild? [y/N] '
+    read -r answer || answer=
+    case "${answer:-}" in y | Y) ;; *) git reset -q; echo "Stopped."; exit 0 ;; esac
+    if leaks_secret; then
+        git reset -q
+        echo "Refused: the changes look like they contain a key or token." >&2
+        exit 1
+    fi
+    git commit -q -m "config: $host $(date +%F\ %H:%M)"
+    git push -q origin main || echo "Push failed; the commit is only on this machine." >&2
+fi
+
+echo "Rebuilding..."
+sudo nixos-rebuild switch --flake "$repo#$host"

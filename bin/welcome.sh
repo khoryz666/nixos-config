@@ -20,7 +20,7 @@ has_bluetooth() { [ -n "$(ls /sys/class/bluetooth 2>/dev/null)" ]; }
 github_ok() { gh auth status --hostname github.com >/dev/null 2>&1; }
 opencode_ok() { [ -s "${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json" ]; }
 claude_ok() { [ -s "$HOME/.claude/.credentials.json" ]; }
-rust_ok() { rustup toolchain list 2>/dev/null | grep -qv '^no installed'; }
+syncthing_ok() { [ "$(grep -c '<device id=' "$HOME/.config/syncthing/config.xml" 2>/dev/null || true)" -gt 1 ]; }
 
 # tick <done-test> <id> <label>: a checklist row, ticked when the step is not done.
 rows=()
@@ -32,7 +32,7 @@ if has_bluetooth; then rows+=(FALSE bluetooth "Pair Bluetooth devices"); fi
 tick github_ok github "Sign in to GitHub: gh, git push over SSH"
 tick opencode_ok opencode "Sign in to an AI provider for opencode"
 tick claude_ok claude "Sign in to Claude Code"
-tick rust_ok rust "Install the Rust toolchain (rustup, stable)"
+tick syncthing_ok files "Restore files from your other machine (Syncthing)"
 rows+=(TRUE apps "Open apps that need a sign-in: Steam, Chrome, Telegram and more")
 
 steps=$(zenity --list --checklist --title "$title" --width 560 --height 480 \
@@ -56,8 +56,14 @@ for step in $steps; do
                 continue
             fi
             # gh creates an SSH key, uploads it and signs in through the browser.
-            # The same key lets config-sync push ~/nixos-config at shutdown.
+            # The same key lets Super+Shift+S push ~/nixos-config.
             in_terminal "gh auth login --hostname github.com --git-protocol ssh --web"
+            ;;
+        files)
+            # The Syncthing service from software.nix is already running.
+            xdg-open "http://127.0.0.1:8384/" >/dev/null 2>&1 || true
+            zenity --info --title "$title" --width 460 --text "In Syncthing, add this computer to the other machine's device list, then share the folder.
+The files arrive in ~/Documents." || true
             ;;
         opencode)
             in_terminal "opencode auth login"
@@ -65,9 +71,6 @@ for step in $steps; do
         claude)
             # The first start walks through the theme and the sign-in.
             in_terminal "echo 'Follow the sign-in, then type /exit.'; claude"
-            ;;
-        rust)
-            in_terminal "rustup default stable"
             ;;
         apps)
             # Each app opens in its own window and stays open; sign in at any pace.
@@ -98,6 +101,7 @@ Super+D  open an app
 Super+T  terminal
 Super+E  files
 Super+X  settings, updates, this system's configuration
+Super+Shift+S  save and apply: commit, push, rebuild
 Super+Shift+/  every shortcut, searchable
 Ctrl+Alt+Delete  lock, log out, restart, shut down
 

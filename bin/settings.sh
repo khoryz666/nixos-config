@@ -10,32 +10,13 @@ in_terminal() {
     wezterm start --always-new-process -- sh -c "$1; echo; printf 'Press Enter to close. '; read -r _"
 }
 
-# "Last update: <when> (<result>). Next: <when>." from the nixos-upgrade units.
-update_status() {
-    local last result next
-    last=$(systemctl show nixos-upgrade.service -p ExecMainExitTimestamp --value)
-    result=$(systemctl show nixos-upgrade.service -p Result --value)
-    next=$(systemctl show nixos-upgrade.timer -p NextElapseUSecRealtime --value)
-    echo "Last system update: ${last:-never} (${result:-unknown}). Next: ${next:-not scheduled}."
-}
-
+# Fetch new package versions and rebuild. Nothing is committed; Super+Shift+S
+# saves the new flake.lock with the next change.
 updates() {
-    local pick
-    pick=$(zenity --list --title "Updates" --width 560 --height 300 \
-        --text "$(update_status)
-Updates run by themselves every day from this repo's pinned lock file, and
-Flatpak apps right after. Each update is a boot menu entry, so an older one
-can be started from the boot menu if something breaks." \
-        --column id --column Action --hide-column 1 --print-column 1 \
-        now "Update everything now" \
-        log "Show the last update's log") || return 0
-    case "$pick" in
-        now)
-            # Starting a system service asks for the password through polkit.
-            in_terminal "echo 'Updating the system, this can take a while...'; systemctl start nixos-upgrade.service && echo 'System updated.'; flatpak update --user --noninteractive -y; systemctl start flatpak-update.service && echo 'Flatpak apps updated.'"
-            ;;
-        log) in_terminal "journalctl -u nixos-upgrade.service -n 200 --no-pager" ;;
-    esac
+    zenity --question --title "Updates" --width 520 \
+        --text "Fetch the newest package versions (nix flake update) and rebuild this machine now? This can take a while." \
+        || return 0
+    in_terminal "cd '$repo'; echo 'Fetching updates...'; nix flake update && echo; echo 'Rebuilding...'; sudo nixos-rebuild switch --flake '$repo' && echo; echo 'Updating Flatpak apps...'; sudo flatpak update --noninteractive -y; echo; echo 'Run Super+Shift+S to commit and push the new flake.lock.'"
 }
 
 power_mode() {
@@ -50,18 +31,15 @@ configuration() {
     local pick
     pick=$(zenity --list --title "System configuration" --width 560 --height 300 \
         --text "Programs, settings and shortcuts for this whole system live in ~/nixos-config.
-$(cat "$repo/.git/sync-status" 2>/dev/null | sed 's/^/Last sync: /')
-Changes are committed and pushed to main at shutdown. CI moves the tested
-commit to the deploy branch, and every machine picks it up at its next daily
-update." \
+Super+Shift+S shows the diff, commits, pushes and rebuilds." \
         --column id --column Action --hide-column 1 --print-column 1 \
         edit "Open it in VSCodium" \
-        apply "Apply my changes to this computer now" \
-        push "Commit and push now") || return 0
+        apply "Show diff, commit, push and rebuild now" \
+        update "Fetch package updates and rebuild now") || return 0
     case "$pick" in
         edit) codium "$repo" ;;
-        apply) in_terminal "sudo nixos-rebuild switch --flake '$repo'" ;;
-        push) in_terminal "config-sync push && cat '$repo/.git/sync-status'" ;;
+        apply) in_terminal "apply" ;;
+        update) updates ;;
     esac
 }
 
@@ -69,8 +47,7 @@ about() {
     zenity --info --title "About this computer" --width 480 --text "$(
         printf 'Computer name: %s\n' "$(hostname)"
         printf 'NixOS %s\n' "$(nixos-version)"
-        printf 'Kernel %s\n\n' "$(uname -r)"
-        update_status
+        printf 'Kernel %s\n' "$(uname -r)"
     )" || true
 }
 
@@ -86,7 +63,6 @@ while :; do
         power "Power mode" \
         wallpaper "New wallpaper" \
         updates "Updates" \
-        software "Software (Flathub apps)" \
         config "System configuration: programs and settings" \
         password "Change password" \
         shortcuts "Keyboard shortcuts (all of them, searchable)" \
@@ -102,7 +78,6 @@ while :; do
         power) power_mode ;;
         wallpaper) wallpaper & ;;
         updates) updates ;;
-        software) gnome-software & ;;
         config) configuration ;;
         password) in_terminal "passwd" ;;
         shortcuts) shortcuts & ;;

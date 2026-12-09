@@ -364,6 +364,8 @@ binds {
     Mod+E hotkey-overlay-title="Files: nautilus" { spawn "nautilus"; }
     Ctrl+Alt+L { spawn "noctalia" "msg" "session" "lock"; } // Lock the screen
     Mod+X hotkey-overlay-title="Settings" { spawn "settings"; }
+    // Save the config and this machine: show the diff, commit, push, rebuild.
+    Mod+Shift+S hotkey-overlay-title="Save and apply: commit, push, rebuild" { spawn-sh "wezterm start --always-new-process -- sh -c 'apply; echo; echo Press Enter to close.; read -r _'"; }
     Mod+Ctrl+V hotkey-overlay-title="Clipboard history" { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.

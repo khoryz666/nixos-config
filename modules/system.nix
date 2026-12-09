@@ -74,10 +74,6 @@ in
   # clipboard history, polkit prompts. Started by niri; config in ../noctalia.
   programs.noctalia.enable = true;
 
-  # config-sync pushes ~/nixos-config when the user session stops (see home.nix);
-  # give the user manager time for that before shutdown carries on.
-  systemd.services."user@".serviceConfig.TimeoutStopSec = "180s";
-
   # Laptop power, as on Mint: power profiles and battery info.
   services.power-profiles-daemon.enable = true;
   services.upower.enable = true;
@@ -90,8 +86,7 @@ in
   services.printing.enable = true;
   services.avahi = { enable = true; nssmdns4 = true; };
 
-  # Weekly cleanup. The daily update is system.autoUpgrade, set per host in
-  # flake.nix because its flake URL contains the host name.
+  # Weekly cleanup. Updates are manual: Super+Shift+S or Settings > Updates.
   nix.gc = { automatic = true; dates = "weekly"; options = "--delete-older-than 14d"; };
   nix.optimise.automatic = true;
 
