@@ -14,6 +14,10 @@ if [ ! -s /etc/restic/password ]; then
         echo "Passwords do not match." >&2
         exit 1
     }
+    [ -n "$first" ] || {
+        echo "The password cannot be empty." >&2
+        exit 1
+    }
     sudo install -d -m 755 /etc/restic
     sudo install -m 600 /dev/null /etc/restic/password
     printf '%s\n' "$first" | sudo tee /etc/restic/password >/dev/null
