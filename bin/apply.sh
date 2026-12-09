@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Super+Shift+S: show what changed, commit it, push it, then build and switch
-# this machine from it. Nothing reaches GitHub or the running system otherwise.
+# Super+Shift+S: show what changed, commit it, build it, push it and switch
+# this machine to it. A failed build undoes the commit, so main never gets a
+# config that does not build. Nothing reaches GitHub or the running system
+# otherwise.
 set -euo pipefail
 
 repo="$HOME/nixos-config"
@@ -14,13 +16,19 @@ leaks_secret() {
     [ "$hits" -gt 0 ]
 }
 
+build() {
+    echo "Building..."
+    nixos-rebuild build --flake "$repo#$host"
+}
+
 if [ -z "$(git status --porcelain)" ]; then
     echo "No changes in $repo."
+    build
 else
     git add -A
     git --no-pager diff --cached
     git --no-pager diff --cached --stat
-    printf '\nCommit these changes, push them and rebuild? [y/N] '
+    printf '\nCommit these changes, build them, push and switch? [y/N] '
     read -r answer || answer=
     case "${answer:-}" in y | Y) ;; *) git reset -q; echo "Stopped."; exit 0 ;; esac
     if leaks_secret; then
@@ -29,8 +37,13 @@ else
         exit 1
     fi
     git commit -q -m "config: $host $(date +%F\ %H:%M)"
+    if ! build; then
+        git reset -q --soft HEAD^
+        echo "Build failed; the commit was undone and nothing was pushed." >&2
+        exit 1
+    fi
     git push -q origin main || echo "Push failed; the commit is only on this machine." >&2
 fi
 
-echo "Rebuilding..."
+echo "Switching..."
 sudo nixos-rebuild switch --flake "$repo#$host"

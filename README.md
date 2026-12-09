@@ -2,7 +2,7 @@
 
 My whole operating system in one repo. It turns a stock NixOS install into a
 complete desktop with my programs, settings, shortcuts and themes. A new
-computer gets the same system back with two install commands and a short
+computer gets the same system back with one install command and a short
 setup dialog.
 
 ![Desktop](docs/screenshots/desktop.png)
@@ -65,12 +65,12 @@ Super+Shift+S commits that lock file with the change.
 | Path | What it holds |
 |---|---|
 | `flake.nix` | inputs and one `nixosConfigurations.<host>` per folder in `hosts/` |
-| `hosts/<host>/` | hardware profile and disk layout |
+| `hosts/<host>/` | hardware profile, disk layout and that machine's display settings |
 | `modules/system.nix` | boot, users, desktop services, power |
 | `modules/software.nix` | apps, dev tools, containers, VMs, Flatpak, Syncthing |
 | `modules/chinese.nix` | Rime input, CJK fonts, locale |
 | `modules/home.nix` | Home Manager, app configs, `bin/` scripts, user services |
-| `git/`, `helix/`, `nushell/`, `niri/`, `opencode/`, `wezterm/`, `noctalia/`, `fcitx5/` | plain config files |
+| `git/`, `helix/`, `nushell/`, `niri/`, `opencode/`, `wezterm/`, `noctalia/`, `fcitx5/`, `vscodium/` | plain config files |
 | `nautilus/` | Home Manager module (Nautilus keeps settings in dconf) |
 | `bin/` | `welcome`, `settings`, `shortcuts`, `wallpaper`, `apply`, `checkout` |
 | `docs/` | screenshots and the diagram above |
@@ -93,22 +93,19 @@ The steps below wipe the whole disk.
 4. Plug in the stick, press F12 at power on and pick it.
 5. In the live desktop, connect to Wi-Fi from the top right corner and open a
    terminal.
-6. Partition, encrypt, format and mount the disk from `hosts/thinkpad/disk.nix`.
-   disko asks for a LUKS passphrase twice and keeps it for every boot.
+6. Install in one step. disko partitions, encrypts, formats and mounts the
+   chosen disk, then builds the system onto it. It asks for a LUKS passphrase
+   twice and keeps it for every boot. Pick the disk with `--disk main`; the
+   example uses the first NVMe drive.
 
    ```sh
-   sudo nix --experimental-features 'nix-command flakes' run github:nix-community/disko/latest -- \
-     --mode destroy,format,mount --flake github:khoryz666/nixos-config#thinkpad
+   sudo nix --experimental-features 'nix-command flakes' run github:nix-community/disko/latest#disko-install -- \
+     --write-efi-boot-entries --flake github:khoryz666/nixos-config#thinkpad --disk main /dev/nvme0n1
    ```
 
-7. Install. This builds onto the new disk, not into the USB's memory, and takes
-   a while.
+   The build takes a while.
 
-   ```sh
-   sudo nixos-install --flake github:khoryz666/nixos-config#thinkpad --no-root-passwd
-   ```
-
-8. Reboot and remove the stick.
+7. Reboot and remove the stick.
 
 ## First login
 
@@ -161,14 +158,21 @@ git change.
 - **GUI settings** go in Home Manager's `dconf.settings`, in `modules/home.nix`
   or `nautilus/home.nix`. `programs.dconf.enable` in `modules/system.nix` makes
   them load.
+- **VSCodium** settings and keybindings live in `vscodium/`. Extensions go in
+  `programs.vscodium.profiles.default.extensions` in `modules/home.nix`, as
+  nixpkgs packages.
+- **Displays** that should survive logout go in `hosts/<host>/niri-output.kdl`,
+  for example `output "eDP-1" { scale 1.25; }`. Changes made in wdisplays last
+  only until logout.
 - **Secrets** are not in the repo. Re-sign in through Welcome after a reinstall.
 - **Your files** are not in the repo either. Syncthing syncs `~/Documents`
   between machines; declare it in `modules/software.nix`.
 
 At Super+Shift+S the script refuses to commit a change that looks like a
-private key or token, because the repo is public. If the push fails, the commit
-stays on the machine and the rebuild still runs. A failed push is solved with
-the GitHub sign-in from Welcome.
+private key or token, because the repo is public. It builds before it pushes,
+and a failed build undoes the commit, so `main` never gets a config that does
+not build. If the push fails, the commit stays on the machine and the rebuild
+still runs. A failed push is solved with the GitHub sign-in from Welcome.
 
 Updates are manual. Settings > Updates, or System configuration > Fetch package
 updates, runs `nix flake update`, `nixos-rebuild switch` and `flatpak update`.
@@ -179,9 +183,10 @@ CI only lints and evaluates the flake; it never pushes a commit or a branch.
 1. Install as above. For different hardware, copy `hosts/thinkpad` to
    `hosts/<name>`, swap the [nixos-hardware](https://github.com/NixOS/nixos-hardware)
    profile for that model, or paste in the output of
-   `nixos-generate-config --show-hardware-config`. Set the disk in `disk.nix`,
-   add `nixosConfigurations.<name> = mkHost "<name>";` to `flake.nix`, and
-   install with `#<name>`.
+   `nixos-generate-config --show-hardware-config`. Add
+   `nixosConfigurations.<name> = mkHost "<name>";` to `flake.nix`, put that
+   machine's display settings in `hosts/<name>/niri-output.kdl`, and install
+   with `#<name>`. The disk is chosen at install, so `disk.nix` needs no edit.
 2. Log in and run Welcome. Sign in to GitHub, the AI tools and your apps.
 3. Restore your files. Open Syncthing from Welcome, add this device on the
    other machine, and share `~/Documents`.

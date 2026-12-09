@@ -1,0 +1,7 @@
+// Display settings for this machine only, included by ../niri/config.kdl.
+// 1.25 gives the same layout space as Mint, which ran 125% scale plus 120%
+// text; niri scales text and windows together, so 1.25 is the closer match.
+// See https://niri-wm.github.io/niri/Configuration:-Outputs
+output "eDP-1" {
+    scale 1.25
+}

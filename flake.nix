@@ -40,6 +40,7 @@
             home-manager.users.${username} = ./modules/home.nix;
             # The commit this system is built from, for the first ~/nixos-config checkout.
             home-manager.extraSpecialArgs.sourceRev = self.rev or self.dirtyRev or "";
+            home-manager.extraSpecialArgs.host = host; # picks hosts/<host>/niri-output.kdl
           }
         ];
       };

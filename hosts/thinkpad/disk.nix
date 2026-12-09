@@ -1,12 +1,14 @@
 # Disk layout. disko partitions, encrypts, formats and mounts this at install
 # time, and it also supplies fileSystems."/" and "/boot".
-# by-id survives kernel renames. disko asks for the LUKS passphrase at install
-# and the initrd asks for it at every boot.
+# disko-install picks the disk with `--disk main /dev/nvme0n1`, so the path
+# below is only a fallback for a machine with one NVMe drive.
+# disko asks for the LUKS passphrase at install and the initrd asks for it at
+# every boot.
 # btrfs subvolumes keep /home and /nix out of root snapshots. The nested
 # .snapshots subvolumes are where snapper keeps its snapshots (host default.nix).
 {
   disko.devices.disk.main = {
-    device = "/dev/disk/by-id/nvme-SKHynix_HFM512GD3HX015N_FNB1N579412001J6A";
+    device = "/dev/nvme0n1";
     type = "disk";
     content = {
       type = "gpt";

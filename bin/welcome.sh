@@ -85,7 +85,7 @@ Steam: for Windows games, turn on Settings > Compatibility > Steam Play for all 
                 FALSE zoom "Zoom" \
                 FALSE obsidian "Obsidian (open or create a vault)" \
                 FALSE zotero "Zotero (sync library)" \
-                FALSE codium "VSCodium (sign in for settings sync)") || continue
+                FALSE codium "VSCodium") || continue
             for app in $apps; do
                 setsid -f "$app" >/dev/null 2>&1 || true
             done

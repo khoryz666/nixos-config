@@ -16,7 +16,7 @@
     podman-compose
 
     # apps
-    google-chrome vscodium obsidian zotero telegram-desktop discord zoom-us
+    google-chrome obsidian zotero telegram-desktop discord zoom-us
     drawio obs-studio libreoffice
 
     # media and documents

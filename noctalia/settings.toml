@@ -1,0 +1,2 @@
+# Settings changed in Noctalia's own window. Noctalia writes through this
+# symlink, so every change becomes a git change in ~/nixos-config.

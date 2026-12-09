@@ -3,7 +3,7 @@
 # the app) is a git change. Super+Shift+S commits, pushes and rebuilds.
 # Single files are linked, not whole folders, because helix, nushell and
 # opencode write runtime files (grammars, history, sessions) next to them.
-{ config, pkgs, lib, sourceRev, ... }:
+{ config, pkgs, lib, sourceRev, host, ... }:
 let
   repo = "${config.home.homeDirectory}/nixos-config";
   link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
@@ -35,7 +35,14 @@ in
     "opencode/skills"
     "wezterm/wezterm.lua"
     "noctalia/config.toml"
-  ] (path: { source = link path; });
+  ] (path: { source = link path; }) // {
+    # Display settings for this machine, included by ../niri/config.kdl.
+    "niri/outputs.kdl".source = link "hosts/${host}/niri-output.kdl";
+  };
+
+  # Settings changed in Noctalia's window go to ~/.local/state. Linking the file
+  # makes Noctalia write through it, so every change is a git change.
+  xdg.stateFile."noctalia/settings.toml".source = link "noctalia/settings.toml";
 
   # The links above need the checkout, so a new machine gets one straight away:
   # a copy of the repo this system was built from, without network. The login
@@ -107,6 +114,18 @@ in
   # direnv + nix-direnv. The nushell hook lives in ../nushell/config.nu because
   # Home Manager does not manage nushell here.
   programs.direnv = { enable = true; nix-direnv.enable = true; };
+
+  # VSCodium settings and keybindings are plain files in ../vscodium, so they
+  # travel with the repo. Add nixpkgs extension packages to the list to install
+  # them on every machine.
+  programs.vscodium = {
+    enable = true;
+    profiles.default = {
+      userSettings = ../vscodium/settings.json;
+      keybindings = ../vscodium/keybindings.json;
+      extensions = [ ];
+    };
+  };
 
   # ayu is dark: dark GTK 3 theme, libadwaita dark mode, yellow accent (#e6b450).
   gtk = {
