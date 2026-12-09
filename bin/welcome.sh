@@ -21,6 +21,7 @@ github_ok() { gh auth status --hostname github.com >/dev/null 2>&1; }
 opencode_ok() { [ -s "${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json" ]; }
 claude_ok() { [ -s "$HOME/.claude/.credentials.json" ]; }
 syncthing_ok() { [ "$(grep -c '<device id=' "$HOME/.config/syncthing/config.xml" 2>/dev/null || true)" -gt 1 ]; }
+backup_ok() { [ -s /etc/restic/password ]; }
 
 # tick <done-test> <id> <label>: a checklist row, ticked when the step is not done.
 rows=()
@@ -33,9 +34,10 @@ tick github_ok github "Sign in to GitHub: gh, git push over SSH"
 tick opencode_ok opencode "Sign in to an AI provider for opencode"
 tick claude_ok claude "Sign in to Claude Code"
 tick syncthing_ok files "Restore files from your other machine (Syncthing)"
+tick backup_ok backup "Back up this machine to the USB drive"
 rows+=(TRUE apps "Open apps that need a sign-in: Steam, Chrome, Telegram and more")
 
-steps=$(zenity --list --checklist --title "$title" --width 560 --height 480 \
+steps=$(zenity --list --checklist --title "$title" --width 560 --height 520 \
     --text "Pick what to set up now. Each step opens its own window." \
     --column "" --column id --column Step --hide-column 2 --print-column 2 --separator " " \
     "${rows[@]}") || exit 0
@@ -64,6 +66,9 @@ for step in $steps; do
             xdg-open "http://127.0.0.1:8384/" >/dev/null 2>&1 || true
             zenity --info --title "$title" --width 460 --text "In Syncthing, add this computer to the other machine's device list, then share the folder.
 The files arrive in ~/Documents." || true
+            ;;
+        backup)
+            in_terminal "backup-setup"
             ;;
         opencode)
             in_terminal "opencode auth login"

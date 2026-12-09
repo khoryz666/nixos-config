@@ -24,6 +24,7 @@
 
     # infra
     opentofu
+    restic # restore from the USB backup drive
   ];
 
   # Playwright's own browser downloads do not run on NixOS; use the nixpkgs build.
@@ -73,6 +74,42 @@
     configDir = "/home/${username}/.config/syncthing";
     openDefaultPorts = true;
   };
+
+  # Off-site backups. Restore works from the USB drive alone, unlike Syncthing
+  # or the snapshots on the same disk. The drive needs one ext4 partition
+  # labelled "backup"; Welcome sets the restic password in /etc/restic, never
+  # in this repo.
+  fileSystems."/mnt/backup" = {
+    device = "/dev/disk/by-label/backup";
+    fsType = "ext4";
+    options = [ "nofail" "x-systemd.automount" "x-systemd.device-timeout=10" ];
+  };
+  services.restic.backups.usb = {
+    initialize = true;
+    repository = "/mnt/backup/restic";
+    passwordFile = "/etc/restic/password";
+    paths = [
+      "/home/${username}"
+      "/etc/NetworkManager/system-connections"
+      "/etc/ssh"
+      "/var/lib/bluetooth"
+    ];
+    exclude = [
+      "/home/${username}/.cache"
+      "/home/${username}/.local/share/Trash"
+      "/home/${username}/.local/share/Steam"
+      "/home/${username}/.local/share/containers"
+      "/home/${username}/.local/share/flatpak"
+      "/home/${username}/Downloads"
+    ];
+    pruneOpts = [ "--keep-daily 7" "--keep-weekly 4" "--keep-monthly 6" ];
+    timerConfig = { OnCalendar = "daily"; Persistent = true; RandomizedDelaySec = "1h"; };
+  };
+  # Skip quietly until the drive is plugged in and the password is set.
+  systemd.services.restic-backups-usb.unitConfig.ConditionPathExists = [
+    "/dev/disk/by-label/backup"
+    "/etc/restic/password"
+  ];
 
   # Printer setup backend for the Settings panel (bin/settings.sh).
   services.system-config-printer.enable = true;

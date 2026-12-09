@@ -26,16 +26,17 @@ comes from this repo.
 | fcitx5 with Rime | Chinese input (Wanxiang pinyin with its grammar model) |
 | PipeWire, NetworkManager, BlueZ, CUPS | sound, network, Bluetooth and printing |
 | power-profiles-daemon, upower | power modes and battery information |
-| `bin/welcome` | first-login setup for Wi-Fi, Bluetooth, GitHub, opencode, Claude Code, app sign-ins and Syncthing |
+| `bin/welcome` | first-login setup for Wi-Fi, Bluetooth, GitHub, opencode, Claude Code, app sign-ins, Syncthing and the backup drive |
 | `bin/settings` | control panel that opens every settings tool |
 | `bin/shortcuts` | every keyboard shortcut in one searchable list |
 | `bin/wallpaper` | a random calm 4K wallpaper at each login, from a cache of five that gains one new wallhaven picture per login |
-| `bin/apply` | Super+Shift+S: show the diff, commit, push and rebuild |
+| `bin/apply` | Super+Shift+S: show the diff, commit, build, push and switch |
 | Home Manager | links the app config folders in this repo into `~/.config` and carries the dconf settings |
 | disko | partitions, encrypts and formats the disk during install |
 | btrfs and snapper | compressed subvolumes and automatic hourly, daily, weekly and monthly snapshots of `/` and `/home` |
 | nix-flatpak | Flatpak apps declared in `modules/software.nix`, installed at rebuild |
 | Syncthing | syncs `~/Documents` with the other machine, declared in `modules/software.nix` |
+| restic | daily off-site backups to a labelled USB drive, including Wi-Fi and SSH state |
 
 The look is ayu dark throughout. Apps are listed in `modules/software.nix`.
 
@@ -55,8 +56,8 @@ power menu.
 
 There is no automatic update loop. A change reaches GitHub and the running
 machine only when you press Super+Shift+S. That opens a terminal showing the
-diff, asks to continue, then commits, pushes and runs `nixos-rebuild switch`.
-Old generations stay in the boot menu.
+diff, asks to continue, then commits, builds, pushes and runs
+`nixos-rebuild switch`. Old generations stay in the boot menu.
 
 Package updates are manual too. Settings > Updates runs `nix flake update`,
 rebuilds from the new `flake.lock` and updates Flatpak apps. The next
@@ -67,12 +68,12 @@ Super+Shift+S commits that lock file with the change.
 | `flake.nix` | inputs and one `nixosConfigurations.<host>` per folder in `hosts/` |
 | `hosts/<host>/` | hardware profile, disk layout and that machine's display settings |
 | `modules/system.nix` | boot, users, desktop services, power |
-| `modules/software.nix` | apps, dev tools, containers, VMs, Flatpak, Syncthing |
+| `modules/software.nix` | apps, dev tools, containers, VMs, Flatpak, Syncthing, restic |
 | `modules/chinese.nix` | Rime input, CJK fonts, locale |
 | `modules/home.nix` | Home Manager, app configs, `bin/` scripts, user services |
 | `git/`, `helix/`, `nushell/`, `niri/`, `opencode/`, `wezterm/`, `noctalia/`, `fcitx5/`, `vscodium/` | plain config files |
 | `nautilus/` | Home Manager module (Nautilus keeps settings in dconf) |
-| `bin/` | `welcome`, `settings`, `shortcuts`, `wallpaper`, `apply`, `checkout` |
+| `bin/` | `welcome`, `settings`, `shortcuts`, `wallpaper`, `backup-setup`, `apply`, `checkout` |
 | `docs/` | screenshots and the diagram above |
 
 ## Install
@@ -119,6 +120,7 @@ remaining setup.
   also lets Super+Shift+S push
 - opencode and Claude Code sign-in
 - your files, by pairing this machine in Syncthing
+- a restic password for the USB backup drive
 - apps with their own accounts, such as Steam, Chrome, Telegram and Discord
 
 Each step opens its own window. Welcome is in the app launcher (Super+D) to run
@@ -132,13 +134,38 @@ again later. Secrets are never stored in this repo; each machine signs in again.
 | Super+T | terminal |
 | Super+E | files |
 | Super+X | Settings |
-| Super+Shift+S | show the diff, commit, push and rebuild |
+| Super+Shift+S | show the diff, commit, build, push and switch |
 | Super+Shift+/ | every shortcut, searchable |
 | Super+Ctrl+V | clipboard history |
 | Ctrl+Alt+Delete | lock, log out, restart, shut down |
 
 Settings opens Wi-Fi, Bluetooth, sound, displays, printers, disks, power mode,
 wallpaper, updates and this configuration.
+
+## Backups
+
+Syncthing moves files between machines and snapper keeps snapshots on the same
+disk. Neither survives a lost or stolen laptop, so restic also writes to a USB
+drive you keep somewhere else.
+
+1. Format one partition on the drive as ext4 with the label `backup`, once:
+
+   ```sh
+   sudo mkfs.ext4 -L backup /dev/sdX1
+   ```
+
+2. Plug it in and run Welcome > Back up this machine, or `backup-setup`. It asks
+   for a restic password, keeps it in `/etc/restic/password`, runs the first
+   backup and prints the restore commands.
+
+The daily timer backs up while the drive is plugged in. It covers your home,
+Wi-Fi connections, SSH host keys and Bluetooth pairings, and skips caches,
+Steam, Flatpak apps, containers and `~/Downloads`. Restore from the drive alone:
+
+```sh
+sudo mount /dev/disk/by-label/backup /mnt/backup
+sudo restic -r /mnt/backup/restic restore latest --target /
+```
 
 ## Change the system
 
@@ -166,7 +193,8 @@ git change.
   only until logout.
 - **Secrets** are not in the repo. Re-sign in through Welcome after a reinstall.
 - **Your files** are not in the repo either. Syncthing syncs `~/Documents`
-  between machines; declare it in `modules/software.nix`.
+  between machines; declare it in `modules/software.nix`. Restic copies the
+  whole home, Wi-Fi and SSH state to the backup drive (see Backups above).
 
 At Super+Shift+S the script refuses to commit a change that looks like a
 private key or token, because the repo is public. It builds before it pushes,
@@ -188,8 +216,8 @@ CI only lints and evaluates the flake; it never pushes a commit or a branch.
    machine's display settings in `hosts/<name>/niri-output.kdl`, and install
    with `#<name>`. The disk is chosen at install, so `disk.nix` needs no edit.
 2. Log in and run Welcome. Sign in to GitHub, the AI tools and your apps.
-3. Restore your files. Open Syncthing from Welcome, add this device on the
-   other machine, and share `~/Documents`.
+3. Restore your files from the USB backup drive (`restore` commands under
+   Backups), or pair this machine in Syncthing to get `~/Documents` back.
 
 Nothing is reinstalled behind your back.
 

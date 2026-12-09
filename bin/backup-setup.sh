@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# One-time restic setup for the USB backup drive, started from Welcome. The
+# password goes to /etc/restic, never to this repo. After this, a daily timer
+# backs up whenever the drive is plugged in.
+set -euo pipefail
+
+if [ ! -s /etc/restic/password ]; then
+    printf 'Choose a restic password: '
+    read -rs first || exit 1
+    printf '\nRepeat it: '
+    read -rs second || exit 1
+    printf '\n'
+    [ "$first" = "$second" ] || {
+        echo "Passwords do not match." >&2
+        exit 1
+    }
+    sudo install -d -m 755 /etc/restic
+    sudo install -m 600 /dev/null /etc/restic/password
+    printf '%s\n' "$first" | sudo tee /etc/restic/password >/dev/null
+fi
+
+if [ ! -e /dev/disk/by-label/backup ]; then
+    echo "Plug in the backup drive first." >&2
+    echo "Format one partition as ext4 with the label backup:" >&2
+    echo "  sudo mkfs.ext4 -L backup /dev/sdX1" >&2
+    exit 1
+fi
+
+sudo systemctl start restic-backups-usb || {
+    sudo systemctl status --no-pager restic-backups-usb
+    exit 1
+}
+
+echo
+echo "Backup finished."
+echo "Restore everything with:"
+echo "  sudo mount /dev/disk/by-label/backup /mnt/backup"
+echo "  sudo restic -r /mnt/backup/restic restore latest --target /"

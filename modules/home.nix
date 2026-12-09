@@ -75,6 +75,11 @@ in
     pkgs.opencode
     apply
     (pkgs.writeShellApplication {
+      name = "backup-setup"; # first USB restic backup, started by Welcome
+      runtimeInputs = with pkgs; [ coreutils util-linux ];
+      text = builtins.readFile ../bin/backup-setup.sh;
+    })
+    (pkgs.writeShellApplication {
       name = "welcome"; # first-login setup, started by niri
       runtimeInputs = with pkgs; [ zenity wezterm networkmanager blueman gh opencode claude-code util-linux xdg-utils ];
       text = builtins.readFile ../bin/welcome.sh;
