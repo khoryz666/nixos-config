@@ -38,6 +38,9 @@ in
   ] (path: { source = link path; }) // {
     # Display settings for this machine, included by ../niri/config.kdl.
     "niri/outputs.kdl".source = link "hosts/${host}/niri-output.kdl";
+    # VSCodium writes through these links, so edits are git changes.
+    "VSCodium/User/settings.json".source = link "vscodium/settings.json";
+    "VSCodium/User/keybindings.json".source = link "vscodium/keybindings.json";
   };
 
   # Settings changed in Noctalia's window go to ~/.local/state. Linking the file
@@ -115,14 +118,14 @@ in
   # Home Manager does not manage nushell here.
   programs.direnv = { enable = true; nix-direnv.enable = true; };
 
-  # VSCodium settings and keybindings are plain files in ../vscodium, so they
-  # travel with the repo. Add nixpkgs extension packages to the list to install
-  # them on every machine.
+  # VSCodium settings and keybindings are plain files in ../vscodium, linked
+  # below so an edit in the app is a git change. Extensions go in
+  # programs.vscodium.profiles.default.extensions as nixpkgs packages.
   programs.vscodium = {
     enable = true;
     profiles.default = {
-      userSettings = ../vscodium/settings.json;
-      keybindings = ../vscodium/keybindings.json;
+      userSettings = { }; # empty: the linked files below are the source
+      keybindings = [ ];
       extensions = [ ];
     };
   };
