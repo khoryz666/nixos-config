@@ -23,9 +23,9 @@ updates() {
     local pick
     pick=$(zenity --list --title "Updates" --width 560 --height 300 \
         --text "$(update_status)
-Updates run by themselves every day: the system and its apps from the stable
-NixOS channel, Flatpak apps right after. Each update is a boot menu entry,
-so an older one can be started from the boot menu if something breaks." \
+Updates run by themselves every day from this repo's pinned lock file, and
+Flatpak apps right after. Each update is a boot menu entry, so an older one
+can be started from the boot menu if something breaks." \
         --column id --column Action --hide-column 1 --print-column 1 \
         now "Update everything now" \
         log "Show the last update's log") || return 0
@@ -51,8 +51,9 @@ configuration() {
     pick=$(zenity --list --title "System configuration" --width 560 --height 300 \
         --text "Programs, settings and shortcuts for this whole system live in ~/nixos-config.
 $(cat "$repo/.git/sync-status" 2>/dev/null | sed 's/^/Last sync: /')
-Changes are committed and pushed by themselves at shutdown; every machine
-picks them up at its next daily update." \
+Changes are committed and pushed to main at shutdown. CI moves the tested
+commit to the deploy branch, and every machine picks it up at its next daily
+update." \
         --column id --column Action --hide-column 1 --print-column 1 \
         edit "Open it in VSCodium" \
         apply "Apply my changes to this computer now" \

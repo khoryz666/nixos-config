@@ -1,7 +1,7 @@
 # Chinese input and fonts. Input is Rime with the Wanxiang (万象拼音) schema and
 # its grammar model, which ranks whole sentences instead of single words.
 # Fonts match the Linux Mint setup: Noto CJK fallback plus AR PL and WenQuanYi.
-{ pkgs, ... }:
+{ pkgs, username, ... }:
 let
   # Wanxiang's sentence model (~400 MB). Upstream re-uploads it under the same
   # "LTS" URL, so a hash-pinned fetch breaks fresh installs; it is downloaded
@@ -43,14 +43,16 @@ in
 
   # Rime writes its build, learned words and the grammar model into this
   # folder, so only these files are linked. Rime rebuilds itself when fcitx5 starts.
-  home-manager.users.hongye.xdg.dataFile = {
-    "fcitx5/rime/default.yaml".source = "${pkgs.rime-wanxiang}/share/rime-data/wanxiang_suggested_default.yaml";
-    "fcitx5/themes/ayu-light".source = ../fcitx5/ayu-light;
-  };
-  home-manager.users.hongye.systemd.user.services.rime-gram = {
-    Unit = { Description = "Download the Rime grammar model"; ConditionPathExists = "!%h/.local/share/fcitx5/rime/${gram}"; };
-    Service = { Type = "oneshot"; ExecStart = "${fetchGram}"; Restart = "on-failure"; RestartSec = 300; };
-    Install.WantedBy = [ "default.target" ];
+  home-manager.users.${username} = {
+    xdg.dataFile = {
+      "fcitx5/rime/default.yaml".source = "${pkgs.rime-wanxiang}/share/rime-data/wanxiang_suggested_default.yaml";
+      "fcitx5/themes/ayu-light".source = ../fcitx5/ayu-light;
+    };
+    systemd.user.services.rime-gram = {
+      Unit = { Description = "Download the Rime grammar model"; ConditionPathExists = "!%h/.local/share/fcitx5/rime/${gram}"; };
+      Service = { Type = "oneshot"; ExecStart = "${fetchGram}"; Restart = "on-failure"; RestartSec = 300; };
+      Install.WantedBy = [ "default.target" ];
+    };
   };
 
   fonts.packages = with pkgs; [

@@ -1,5 +1,5 @@
 # Shared by every host.
-{ pkgs, lib, ... }:
+{ pkgs, lib, username, ... }:
 let
   firstPassword = "changeme"; # fresh installs only; GDM forces a new one at first login
 in
@@ -13,7 +13,7 @@ in
   networking.networkmanager.enable = true;
   time.timeZone = "Asia/Kuala_Lumpur";
 
-  users.users.hongye = {
+  users.users.${username} = {
     isNormalUser = true;
     extraGroups = [ "wheel" "networkmanager" "video" ];
     shell = pkgs.nushell;
@@ -30,9 +30,9 @@ in
     path = [ pkgs.perl pkgs.shadow ];
     serviceConfig.Type = "oneshot";
     script = ''
-      hash=$(grep '^hongye:' /etc/shadow | cut -d: -f2)
+      hash=$(grep '^${username}:' /etc/shadow | cut -d: -f2)
       if [ -n "$hash" ] && [ "$(perl -e 'print crypt($ARGV[0], $ARGV[1]) // ""' '${firstPassword}' "$hash")" = "$hash" ]; then
-        chage -d 0 hongye
+        chage -d 0 ${username}
       fi
     '';
   };

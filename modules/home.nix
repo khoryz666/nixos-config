@@ -1,4 +1,4 @@
-# Home Manager for hongye. Links the app config files to the checkout in
+# Home Manager for the user. Links the app config files to the checkout in
 # ~/nixos-config, not to the read-only Nix store, so every edit (by hand or by
 # the app) is a git change that config-sync commits and pushes at shutdown.
 # Single files are linked, not whole folders, because helix, nushell and
@@ -9,7 +9,7 @@ let
   link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
   config-sync = pkgs.writeShellApplication {
     name = "config-sync"; # see ../bin/config-sync.sh; nix comes from the system
-    runtimeInputs = with pkgs; [ git openssh coreutils gnugrep gawk gnused flatpak dconf libnotify pipx rustup ];
+    runtimeInputs = with pkgs; [ git openssh coreutils util-linux gnugrep gawk gnused flatpak dconf libnotify pipx rustup ];
     text = builtins.readFile ../bin/config-sync.sh;
   };
 in

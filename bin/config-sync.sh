@@ -12,6 +12,16 @@ repo="$HOME/nixos-config"
 state="$repo/state"
 status="$repo/.git/sync-status" # last push result, read at the next login
 host=$(cat /etc/hostname 2>/dev/null || uname -n)
+lock="${XDG_CACHE_HOME:-$HOME/.cache}/config-sync.lock"
+
+# Only these dconf trees are recorded. A full dump of / would publish recent
+# file paths, search history and app accounts to the public repo.
+dconf_paths=(
+    org/gnome/desktop/interface
+    org/gnome/desktop/sound
+    org/gnome/nautilus
+    org/gtk/gtk4/settings/file-chooser
+)
 
 cd "$repo"
 
@@ -39,7 +49,15 @@ record() {
     { pipx list --short 2>/dev/null || true; } | awk '{print $1}' | sort -u > "$state/pipx.txt"
     { rustup toolchain list 2>/dev/null || true; } | awk '!/^no installed/ {print $1}' \
         | sed 's/-x86_64-unknown-linux-gnu$//' | sort -u > "$state/rustup.txt"
-    dconf dump / > "$state/dconf.ini" 2>/dev/null || true
+    dconf dump / | awk -v paths="$(printf '%s\n' "${dconf_paths[@]}")" '
+        BEGIN { n = split(paths, list, "\n") }
+        /^\[/ {
+            section = substr($0, 2, length($0) - 2)
+            keep = 0
+            for (i = 1; i <= n; i++)
+                if (section == list[i] || index(section, list[i] "/") == 1) { keep = 1; break }
+        }
+        keep' > "$state/dconf.ini" 2>/dev/null || true
 }
 
 # Reinstall what state/ lists but this machine lacks (a new computer, a reinstall).
@@ -86,14 +104,15 @@ push() {
     fi
     git fetch -q origin main || { echo "offline: commits kept on this machine" > "$status"; return 0; }
     [ "$(git rev-list --count origin/main..main 2>/dev/null || echo 1)" -gt 0 ] || { echo "ok" > "$status"; return 0; }
-    # A config that no longer evaluates would break every machine's daily update.
-    if ! nix eval --raw ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath" >/dev/null 2>"$repo/.git/sync-eval.log"; then
-        echo "not pushed: the configuration does not evaluate, see .git/sync-eval.log" > "$status"
-        return 1
-    fi
     if ! git pull -q --rebase origin main; then
         git rebase --abort 2>/dev/null || true
         echo "not pushed: this machine and GitHub changed the same lines; merge them in ~/nixos-config" > "$status"
+        return 1
+    fi
+    # Evaluate the rebased tree that will actually be pushed. A config that no
+    # longer evaluates would break every machine's daily update.
+    if ! nix eval --raw ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath" >/dev/null 2>"$repo/.git/sync-eval.log"; then
+        echo "not pushed: the configuration does not evaluate, see .git/sync-eval.log" > "$status"
         return 1
     fi
     if git push -q origin main; then
@@ -111,6 +130,15 @@ case "${1:-}" in
         last=$(cat "$status" 2>/dev/null || echo ok)
         [ "$last" = ok ] || notify "Last sync did not finish" "$last"
         ;;
-    push) push ;;
+    push)
+        # Shutdown and Settings can both start a push; only one may run.
+        mkdir -p "$(dirname "$lock")"
+        exec 9>"$lock"
+        if flock -w 120 9; then
+            push
+        else
+            echo "busy: another sync is still running" > "$status"
+        fi
+        ;;
     *) echo "usage: config-sync login|push" >&2; exit 2 ;;
 esac

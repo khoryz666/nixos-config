@@ -31,7 +31,8 @@ comes from this repo.
 | `bin/shortcuts` | every keyboard shortcut in one searchable list |
 | `bin/wallpaper` | a random calm 4K wallpaper at each login, from a cache of five that gains one new wallhaven picture per login |
 | Home Manager | links the app config folders in this repo into `~/.config` |
-| disko | partitions and formats the disk during install |
+| disko | partitions, encrypts and formats the disk during install |
+| btrfs and snapper | compressed subvolumes and automatic hourly, daily, weekly and monthly snapshots of `/` and `/home` |
 | `system.autoUpgrade`, Flatpak timer | daily updates for the system, apps and Flatpak apps |
 | `bin/config-sync` | commits and pushes every change on this machine at shutdown |
 
@@ -51,8 +52,11 @@ Chinese input. systemd starts the user services next to it. Noctalia's bar opens
 the power menu; the keyboard shortcuts open Settings, the shortcut list and the
 power menu.
 
-Every day the machine fetches this repo from GitHub, rebuilds it with the newest
-NixOS 26.11 packages and updates Flatpak apps. Only pushed commits reach it.
+Every day the machine fetches the `deploy` branch from GitHub and rebuilds it
+from the committed `flake.lock`. CI moves `deploy` only after the configuration
+evaluates. A weekly workflow refreshes `flake.lock`, so package updates arrive
+as reviewed commits. Flatpak apps update on their own timer. Only the `deploy`
+branch reaches a machine.
 
 | Path | What it holds |
 |---|---|
@@ -65,7 +69,7 @@ NixOS 26.11 packages and updates Flatpak apps. Only pushed commits reach it.
 | `git/`, `helix/`, `nushell/`, `niri/`, `opencode/`, `wezterm/`, `noctalia/`, `fcitx5/` | plain config files |
 | `nautilus/` | Home Manager module (Nautilus keeps settings in dconf) |
 | `bin/` | `welcome`, `settings`, `shortcuts`, `wallpaper`, `config-sync` |
-| `state/` | software and GUI settings recorded by `config-sync`, reinstalled on every machine |
+| `state/` | software and allowlisted GNOME settings recorded by `config-sync`, reinstalled on every machine |
 | `docs/` | screenshots and the diagram above |
 
 ## Install
@@ -86,7 +90,8 @@ The steps below wipe the whole disk.
 4. Plug in the stick, press F12 at power on and pick it.
 5. In the live desktop, connect to Wi-Fi from the top right corner and open a
    terminal.
-6. Partition, format and mount the disk from `hosts/thinkpad/disk.nix`.
+6. Partition, encrypt, format and mount the disk from `hosts/thinkpad/disk.nix`.
+   disko asks for a LUKS passphrase twice and keeps it for every boot.
 
    ```sh
    sudo nix --experimental-features 'nix-command flakes' run github:nix-community/disko/latest -- \
@@ -144,14 +149,16 @@ git change.
   configuration, Apply now runs `sudo nixos-rebuild switch --flake ~/nixos-config`.
 - **Flatpak apps** installed from Software, pipx apps and Rust toolchains are
   recorded in `state/` and installed on every machine.
-- **GUI settings** stored in dconf are recorded in `state/dconf.ini` and loaded
-  once on a new machine.
+- **GUI settings** in the dconf trees allowlisted in `bin/config-sync.sh` are
+  recorded in `state/dconf.ini` and loaded once on a new machine. A full dump
+  would publish recent file paths and app accounts.
 
-At shutdown or logout `config-sync` records all of this, commits it, checks
-that the system still evaluates, pulls other machines' commits and pushes. The
-next daily update brings the change to every machine. A push needs the GitHub
-sign-in from Welcome. The last result shows in Settings, System configuration,
-and a failed push shows as a notification at the next login.
+At shutdown or logout `config-sync` records all of this, commits it, pulls
+other machines' commits, checks that the rebased tree still evaluates and
+pushes. CI evaluates `main`, then moves `deploy`, and the next daily update
+brings it to every machine. A push needs the GitHub sign-in from Welcome. The
+last result shows in Settings, System configuration, and a failed push shows
+as a notification at the next login.
 
 `config-sync` does not push in these cases, and keeps the commits locally.
 
@@ -161,7 +168,10 @@ and a failed push shows as a notification at the next login.
 - A change looks like a private key or token. Nothing is committed. This repo is
   public.
 
-CI checks that every host still builds and every script passes shellcheck.
+CI checks that every host still evaluates and every script passes shellcheck.
+In GitHub, protect `main` and `deploy` from force pushes and deletion, and keep
+the token from Welcome limited to this repository. `deploy` is the only branch
+machines run.
 
 ## New computer
 

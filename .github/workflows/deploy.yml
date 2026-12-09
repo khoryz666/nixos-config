@@ -1,0 +1,26 @@
+name: deploy
+
+# Machines follow the deploy branch (see flake.nix). CI advances it only after
+# lint evaluates the same commit. Run this workflow by hand to promote an
+# older commit again.
+on:
+  workflow_run:
+    workflows: [lint]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+      - name: fast-forward the deploy branch
+        run: git push origin HEAD:deploy

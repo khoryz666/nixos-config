@@ -14,11 +14,8 @@ jobs:
       - name: shellcheck bin/ (the build runs it too, but only on the machine)
         run: shellcheck bin/*.sh
       - uses: cachix/install-nix-action@v31
-      - name: evaluate every host
-        run: |
-          for host in $(nix eval --raw .#nixosConfigurations --apply 'c: toString (builtins.attrNames c)'); do
-            nix eval --raw ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath"; echo
-          done
+      - name: check the flake
+        run: nix flake check --no-build
 
   opencode:
     runs-on: ubuntu-latest

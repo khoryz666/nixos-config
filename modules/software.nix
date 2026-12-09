@@ -1,5 +1,5 @@
 # Software carried over from the Linux Mint machine, plus Flatpak and AppImage support.
-{ pkgs, lib, ... }:
+{ pkgs, lib, username, ... }:
 {
   environment.systemPackages = with pkgs; [
     # Helix language servers (see helix/languages.toml) and the Wayland clipboard
@@ -12,10 +12,10 @@
     playwright-test # `playwright` CLI for node
 
     # containers
-    docker-compose podman-compose
+    podman-compose
 
     # apps
-    google-chrome chromium vscodium obsidian zotero telegram-desktop discord zoom-us
+    google-chrome vscodium obsidian zotero telegram-desktop discord zoom-us
     drawio obs-studio libreoffice
 
     # media and documents
@@ -37,22 +37,24 @@
 
   # Zotero bundles Firefox ESR 140, end-of-life since 2026-10-13. Zotero ships
   # that engine on every platform, so this is the same risk as on Mint.
-  # Matched by name, not version, so weekly nixpkgs bumps keep evaluating.
-  # shortcut: allows any ESR 140 build; drop it once nixpkgs moves Zotero on.
-  nixpkgs.config.allowInsecurePredicate = p: lib.getName p == "firefox-esr-140-bin-unwrapped";
+  # Pin the exact version, so a nixpkgs bump forces a review instead of
+  # silently allowing a newer insecure build.
+  nixpkgs.config.allowInsecurePredicate = p:
+    lib.getName p == "firefox-esr-140-bin-unwrapped" && p.version == "140.17.0esr";
 
   programs.firefox.enable = true;
   programs.steam.enable = true;
 
-  virtualisation.docker.enable = true;
-  virtualisation.podman.enable = true; # no dockerCompat: docker itself is installed
+  # Rootless Podman, with a `docker` alias for commands that expect it.
+  # Docker would need the root-equivalent docker group.
+  virtualisation.podman = { enable = true; dockerCompat = true; };
   virtualisation.libvirtd = {
     enable = true;
     qemu.swtpm.enable = true;
     qemu.vhostUserPackages = [ pkgs.virtiofsd ]; # virtiofs shared folders
   };
   programs.virt-manager.enable = true;
-  users.users.hongye.extraGroups = [ "docker" "libvirtd" "kvm" ];
+  users.users.${username}.extraGroups = [ "libvirtd" "kvm" ];
 
   # Same as Mint's zram-tools: zstd, half of RAM, priority 100.
   zramSwap = { enable = true; algorithm = "zstd"; memoryPercent = 50; priority = 100; };
