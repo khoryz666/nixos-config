@@ -1,7 +1,7 @@
 # Disk layout. disko partitions, encrypts, formats and mounts this at install
 # time, and it also supplies fileSystems."/" and "/boot".
-# disko-install picks the disk with `--disk main /dev/nvme0n1`, so the path
-# below is only a fallback for a machine with one NVMe drive.
+# The install reads this path. It is /dev/nvme0n1 on a typical single-NVMe
+# laptop; change it for a machine whose disk is named differently.
 # disko asks for the LUKS passphrase at install and the initrd asks for it at
 # every boot.
 # btrfs subvolumes keep /home and /nix out of root snapshots. The nested

@@ -63,6 +63,7 @@ while :; do
         power "Power mode" \
         wallpaper "New wallpaper" \
         updates "Updates" \
+        backup "Back up now (USB drive)" \
         config "System configuration: programs and settings" \
         password "Change password" \
         shortcuts "Keyboard shortcuts (all of them, searchable)" \
@@ -78,6 +79,7 @@ while :; do
         power) power_mode ;;
         wallpaper) wallpaper & ;;
         updates) updates ;;
+        backup) in_terminal "backup-setup" ;;
         config) configuration ;;
         password) in_terminal "passwd" ;;
         shortcuts) shortcuts & ;;

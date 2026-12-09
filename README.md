@@ -2,7 +2,7 @@
 
 My whole operating system in one repo. It turns a stock NixOS install into a
 complete desktop with my programs, settings, shortcuts and themes. A new
-computer gets the same system back with one install command and a short
+computer gets the same system back with two install commands and a short
 setup dialog.
 
 ![Desktop](docs/screenshots/desktop.png)
@@ -36,7 +36,7 @@ comes from this repo.
 | btrfs and snapper | compressed subvolumes and automatic hourly, daily, weekly and monthly snapshots of `/` and `/home` |
 | nix-flatpak | Flatpak apps declared in `modules/software.nix`, installed at rebuild |
 | Syncthing | syncs `~/Documents` with the other machine, declared in `modules/software.nix` |
-| restic | daily off-site backups to a labelled USB drive, including Wi-Fi and SSH state |
+| restic | daily backups to a labelled USB drive you keep somewhere else, including Wi-Fi and SSH state |
 
 The look is ayu dark throughout. Apps are listed in `modules/software.nix`.
 
@@ -94,19 +94,24 @@ The steps below wipe the whole disk.
 4. Plug in the stick, press F12 at power on and pick it.
 5. In the live desktop, connect to Wi-Fi from the top right corner and open a
    terminal.
-6. Install in one step. disko partitions, encrypts, formats and mounts the
-   chosen disk, then builds the system onto it. It asks for a LUKS passphrase
-   twice and keeps it for every boot. Pick the disk with `--disk main`; the
-   example uses the first NVMe drive.
+6. Partition, encrypt, format and mount the disk from `hosts/thinkpad/disk.nix`.
+   disko asks for a LUKS passphrase twice and keeps it for every boot. The
+   path is `/dev/nvme0n1`; change it in `disk.nix` for a machine whose disk is
+   named differently.
 
    ```sh
-   sudo nix --experimental-features 'nix-command flakes' run github:nix-community/disko/latest#disko-install -- \
-     --write-efi-boot-entries --flake github:khoryz666/nixos-config#thinkpad --disk main /dev/nvme0n1
+   sudo nix --experimental-features 'nix-command flakes' run github:nix-community/disko/latest -- \
+     --mode destroy,format,mount --flake github:khoryz666/nixos-config#thinkpad
    ```
 
-   The build takes a while.
+7. Install. This builds onto the new disk, not into the live USB's memory, so
+   it is the safer choice on a machine with little RAM.
 
-7. Reboot and remove the stick.
+   ```sh
+   sudo nixos-install --flake github:khoryz666/nixos-config#thinkpad --no-root-passwd
+   ```
+
+8. Reboot and remove the stick.
 
 ## First login
 
@@ -140,13 +145,14 @@ again later. Secrets are never stored in this repo; each machine signs in again.
 | Ctrl+Alt+Delete | lock, log out, restart, shut down |
 
 Settings opens Wi-Fi, Bluetooth, sound, displays, printers, disks, power mode,
-wallpaper, updates and this configuration.
+wallpaper, updates, backups and this configuration.
 
 ## Backups
 
 Syncthing moves files between machines and snapper keeps snapshots on the same
 disk. Neither survives a lost or stolen laptop, so restic also writes to a USB
-drive you keep somewhere else.
+drive you keep somewhere else. A drive in the same bag only protects against a
+failed disk.
 
 1. Format one partition on the drive as ext4 with the label `backup`, once:
 
@@ -158,9 +164,11 @@ drive you keep somewhere else.
    for a restic password, keeps it in `/etc/restic/password`, runs the first
    backup and prints the restore commands.
 
-The daily timer backs up while the drive is plugged in. It covers your home,
-Wi-Fi connections, SSH host keys and Bluetooth pairings, and skips caches,
-Steam, Flatpak apps, containers and `~/Downloads`. Restore from the drive alone:
+The daily timer backs up while the drive is plugged in, and the service also
+starts as soon as you plug it in. It covers your home (except `~/nixos-config`,
+which GitHub holds), Wi-Fi connections, SSH host keys and Bluetooth pairings,
+and skips caches, Steam, Flatpak apps, containers and `~/Downloads`. Restore
+from the drive alone:
 
 ```sh
 sudo mount /dev/disk/by-label/backup /mnt/backup
@@ -188,6 +196,8 @@ git change.
 - **VSCodium** settings and keybindings live in `vscodium/`. Extensions go in
   `programs.vscodium.profiles.default.extensions` in `modules/home.nix`, as
   nixpkgs packages.
+- **Noctalia** settings changed in its own window land in
+  `noctalia/settings.toml` through a link, so they are git changes too.
 - **Displays** that should survive logout go in `hosts/<host>/niri-output.kdl`,
   for example `output "eDP-1" { scale 1.25; }`. Changes made in wdisplays last
   only until logout.
@@ -214,7 +224,7 @@ CI only lints and evaluates the flake; it never pushes a commit or a branch.
    `nixos-generate-config --show-hardware-config`. Add
    `nixosConfigurations.<name> = mkHost "<name>";` to `flake.nix`, put that
    machine's display settings in `hosts/<name>/niri-output.kdl`, and install
-   with `#<name>`. The disk is chosen at install, so `disk.nix` needs no edit.
+   with `#<name>`. Set the disk in `disk.nix` if it is not `/dev/nvme0n1`.
 2. Log in and run Welcome. Sign in to GitHub, the AI tools and your apps.
 3. Restore your files from the USB backup drive (`restore` commands under
    Backups), or pair this machine in Syncthing to get `~/Documents` back.

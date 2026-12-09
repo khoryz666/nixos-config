@@ -75,10 +75,10 @@
     openDefaultPorts = true;
   };
 
-  # Off-site backups. Restore works from the USB drive alone, unlike Syncthing
-  # or the snapshots on the same disk. The drive needs one ext4 partition
-  # labelled "backup"; Welcome sets the restic password in /etc/restic, never
-  # in this repo.
+  # Backups on a USB drive kept somewhere other than the laptop bag. Restore
+  # works from the drive alone, unlike Syncthing or the snapshots on the same
+  # disk. The drive needs one ext4 partition labelled "backup"; Welcome sets the
+  # restic password in /etc/restic, never in this repo.
   fileSystems."/mnt/backup" = {
     device = "/dev/disk/by-label/backup";
     fsType = "ext4";
@@ -95,6 +95,7 @@
       "/var/lib/bluetooth"
     ];
     exclude = [
+      "/home/${username}/nixos-config" # GitHub already holds it
       "/home/${username}/.cache"
       "/home/${username}/.local/share/Trash"
       "/home/${username}/.local/share/Steam"
@@ -105,11 +106,16 @@
     pruneOpts = [ "--keep-daily 7" "--keep-weekly 4" "--keep-monthly 6" ];
     timerConfig = { OnCalendar = "daily"; Persistent = true; RandomizedDelaySec = "1h"; };
   };
-  # Skip quietly until the drive is plugged in and the password is set.
-  systemd.services.restic-backups-usb.unitConfig.ConditionPathExists = [
-    "/dev/disk/by-label/backup"
-    "/etc/restic/password"
-  ];
+  # Start a backup as soon as the drive is plugged in. A daily timer that fires
+  # while the drive is absent counts as a run, so it would never catch up.
+  # Both conditions also make the service skip quietly until the password is set.
+  systemd.services.restic-backups-usb = {
+    wantedBy = [ "dev-disk-by\\x2dlabel-backup.device" ];
+    unitConfig.ConditionPathExists = [
+      "/dev/disk/by-label/backup"
+      "/etc/restic/password"
+    ];
+  };
 
   # Printer setup backend for the Settings panel (bin/settings.sh).
   services.system-config-printer.enable = true;
