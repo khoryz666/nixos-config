@@ -2,6 +2,18 @@
 { pkgs, lib, username, ... }:
 let
   firstPassword = "changeme"; # fresh installs only; GDM forces a new one at first login
+
+  # niri links its own libgbm, which can lag the mesa that provides the system
+  # DRM drivers. A mismatch can black-screen niri when started from a TTY, so
+  # build libgbm from the same mesa source the system uses.
+  niriLibgbm =
+    if pkgs.libgbm.version == pkgs.mesa.version then
+      pkgs.libgbm
+    else
+      pkgs.libgbm.overrideAttrs (_: {
+        version = pkgs.mesa.version;
+        src = pkgs.mesa.src;
+      });
 in
 {
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
@@ -37,7 +49,10 @@ in
     '';
   };
 
-  programs.niri.enable = true;
+  programs.niri = {
+    enable = true;
+    package = pkgs.niri.override { libgbm = niriLibgbm; };
+  };
   services.displayManager.gdm.enable = true;
   services.pipewire = { enable = true; pulse.enable = true; };
   services.gvfs.enable = true; # trash, MTP and network places in Nautilus
