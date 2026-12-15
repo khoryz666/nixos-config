@@ -146,7 +146,7 @@ in
     profiles.default = {
       userSettings = { }; # empty: the linked files below are the source
       keybindings = [ ];
-      extensions = [ ];
+      extensions = [ pkgs.vscode-extensions.mkhl.direnv ]; # loads each project's .envrc
     };
   };
 

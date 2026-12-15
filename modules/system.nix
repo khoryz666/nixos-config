@@ -17,6 +17,8 @@ let
 in
 {
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  # `nix flake init -t my#rust` (or python, golang, c, ...) from github:khoryz666/nix-template.
+  nix.registry.my.to = { type = "github"; owner = "khoryz666"; repo = "nix-template"; };
   nixpkgs.config.allowUnfree = true;
 
   boot.loader.systemd-boot.enable = true;
