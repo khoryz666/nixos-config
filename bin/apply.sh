@@ -26,7 +26,19 @@ leaks_secret() {
     [ "$hits" -gt 0 ]
 }
 
+# Put local commits on top of what the other machine pushed, so the push below
+# fast-forwards and this build includes its changes.
+sync() {
+    git fetch -q origin main || return 0 # offline: build what is here, push retries next time
+    git --no-pager log --oneline HEAD..origin/main | sed 's/^/From GitHub: /'
+    git rebase -q origin/main && return 0
+    git rebase --abort
+    echo "Your changes conflict with ones pushed from another machine. Run 'git pull --rebase' in $repo, fix the conflicts, then press Super+Shift+S again." >&2
+    exit 1
+}
+
 build() {
+    sync
     echo "Building..."
     nixos-rebuild build --flake "$repo#$host"
 }

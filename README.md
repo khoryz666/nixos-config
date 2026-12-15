@@ -1,9 +1,8 @@
 # nixos-config
 
-My whole operating system in one repo. It turns a stock NixOS install into a
-complete desktop with my programs, settings, shortcuts and themes. A new
-computer gets the same system back with two install commands and a short
-setup dialog.
+A complete Linux desktop for programmers, kept in one Git repository. Two
+commands install it on a laptop, and a short checklist sets it up on first
+login. The same repository rebuilds the same system on the next laptop.
 
 ![Desktop](docs/screenshots/desktop.png)
 
@@ -12,135 +11,73 @@ setup dialog.
 | ![Login](docs/screenshots/login.png) | ![Welcome](docs/screenshots/welcome.png) |
 | ![Settings](docs/screenshots/settings.png) | ![Shortcuts](docs/screenshots/shortcuts.png) |
 
-## From stock NixOS to this system
+## Coming from Ubuntu or Fedora
 
-Stock NixOS without a desktop boots to a text console. It has systemd, a
-network stack and the Nix package manager, and nothing else. Everything below
-comes from this repo.
+The system runs on [NixOS](https://nixos.org). The browser, terminal, Git,
+Wi-Fi and printing work as on any Linux. What differs is how the system
+changes. On Ubuntu, commands change the system in place. Here, the files in
+this repository describe the whole system, and the system is rebuilt from
+them. This means that a broken change is undone with a reboot.
 
-| Component | What it adds |
+| On Ubuntu or Fedora | Here |
 |---|---|
-| [Noctalia Greeter](https://docs.noctalia.dev/greeter/) on greetd | graphical login screen in Noctalia's look |
-| [niri](https://github.com/YaLTeR/niri) | the desktop itself, a scrolling tiling compositor. Windows open side by side in an endless row |
-| [Noctalia](https://noctalia.dev) | the desktop shell: top bar with Wi-Fi, Bluetooth, volume and battery menus, app launcher, notifications, volume and brightness popups, lock screen (after 5 minutes idle, screen off after 10), night light, clipboard history, admin password prompts and the power menu. Plugins add the searchable shortcut list (Super+Shift+/), display settings, USB drives and a Wallhaven browser for adding wallpapers |
-| [Luciole](https://github.com/noctalia-dev/luciole) | file manager (Super+E) and the Open/Save file picker for other apps |
-| fcitx5 with Rime | Chinese input (Wanxiang pinyin with its grammar model) |
-| PipeWire, NetworkManager, BlueZ, CUPS, SANE | sound, network, Bluetooth, printing and scanning (Document Scanner, USB or network scanners) |
-| fprintd | fingerprint for sudo, admin prompts and the lock screen. The login screen keeps the password, which unlocks the keyring |
-| power-profiles-daemon, upower | power modes and battery information |
-| `bin/welcome` | first-login setup for Wi-Fi, Bluetooth, GitHub, opencode, Claude Code, app sign-ins, Syncthing and the backup drive |
-| `bin/settings` | control panel that opens every settings tool, using Noctalia's own panels and settings window for network, Bluetooth, sound, power and the desktop |
-| Celluloid, File Roller | video and music player, archive manager: the files a browser cannot open. Pictures and PDFs open in Chrome |
-| Btrfs Assistant | browse the snapper snapshots and restore files from them (Settings > Restore files) |
-| `bin/apply` | Super+Shift+S: show the diff, commit, build, push and switch |
-| Home Manager | links the app config folders in this repo into `~/.config` and carries the dconf settings |
-| disko | partitions, encrypts and formats the disk during install |
-| btrfs and snapper | compressed subvolumes and automatic hourly, daily, weekly and monthly snapshots of `/` and `/home` |
-| nix-flatpak | Flatpak apps declared in `modules/software.nix`, installed at rebuild |
-| Syncthing | syncs `~/Documents` with the other machine, declared in `modules/software.nix` |
-| restic | daily backups to a labelled USB drive you keep somewhere else, including Wi-Fi and SSH state |
+| `apt install` / `dnf install` | add the name to `modules/software.nix`, press Super+Shift+S |
+| `apt upgrade` / `dnf upgrade` | Settings > Updates |
+| editing `/etc` | edit this repository. Hand edits in `/etc` are lost |
+| a broken update | pick the previous entry in the boot menu |
+| Timeshift | Settings > Restore files from a snapshot |
+| GNOME | [niri](https://github.com/YaLTeR/niri), windows side by side in a scrolling row, with the [Noctalia](https://noctalia.dev) bar |
+| bash | [nushell](https://www.nushell.sh). bash scripts still run |
+| Docker | Podman. The `docker` command works, without root |
+| `.deb` / `.rpm` downloads | Flatpak or AppImage |
+| `rustup`, `nvm`, `pyenv` | one dev shell per project, see [Programming](#programming) |
 
-Each start shows a random wallpaper from a fixed set of 11 calm 4K pictures
-(listed in `modules/home.nix`). Noctalia colours the bar, the login screen,
-window borders, GTK apps, Luciole, WezTerm, Helix, opencode, the Chinese input
-window from that wallpaper. Apps are listed in
-`modules/software.nix`.
-
-## How it fits together
-
-![How it fits together](docs/architecture.drawio.svg)
-
-`flake.nix` pins every input and builds one system per folder in `hosts/`. Each
-build merges the host's hardware profile with the shared modules and becomes a
-NixOS generation. Every generation is a boot menu entry, so a bad change rolls
-back with a reboot.
-
-At boot, the Noctalia greeter starts niri. niri starts Noctalia, Welcome and
-Chinese input. systemd starts the user services next to it. Noctalia's bar opens
-the power menu; the keyboard shortcuts open Settings, the shortcut list and the
-power menu.
-
-There is no automatic update loop. A change reaches GitHub and the running
-machine only when you press Super+Shift+S. That opens a terminal showing the
-diff, asks to continue, then commits, builds, pushes and runs
-`nixos-rebuild switch`. Old generations stay in the boot menu for 14 days,
-until the weekly cleanup removes them.
-
-Package updates are manual too. A weekly notification says when `flake.lock`
-is a week old, and its Update now button runs the same step as Settings >
-Updates. Settings > Updates runs `nix flake update`,
-rebuilds from the new `flake.lock` and updates Flatpak apps. The next
-Super+Shift+S commits that lock file with the change.
-
-| Path | What it holds |
-|---|---|
-| `flake.nix` | inputs and one `nixosConfigurations.<host>` per folder in `hosts/` |
-| `hosts/<host>/` | hardware profile, disk layout and that machine's display settings |
-| `modules/system.nix` | boot, users, desktop services, power |
-| `modules/software.nix` | apps, dev tools, containers, VMs, Flatpak, Syncthing, restic |
-| `modules/chinese.nix` | Rime input, CJK fonts, locale |
-| `modules/home.nix` | Home Manager, app configs, `bin/` scripts, user services |
-| `git/`, `helix/`, `nushell/`, `niri/`, `opencode/`, `wezterm/`, `noctalia/`, `vscodium/` | plain config files |
-| `bin/` | `welcome`, `settings`, `backup-setup`, `apply`, `checkout` |
-| `docs/` | screenshots and the diagram above |
+You do not need to learn the Nix language to use it. Adding a program is one
+word in a list.
 
 ## Install
 
-The steps below wipe the whole disk.
+![Install and first login](docs/install-flow.drawio.svg)
 
-1. Download the GNOME installer ISO from [nixos.org/download](https://nixos.org/download/#nixos-iso).
-2. Write it to a USB stick of 4 GB or more. On Linux, find the stick with
-   `lsblk` and run the command below with its name. On Windows, use
-   [Rufus](https://rufus.ie) in DD mode.
+This wipes the laptop's disk. It fits any ThinkPad with an NVMe SSD. For other
+laptops, read [Other computers](#other-computers) first.
 
-   ```sh
-   sudo dd if=nixos-graphical-*.iso of=/dev/sdX bs=4M status=progress oflag=sync
-   ```
-
-3. In the firmware setup (F1 on a ThinkPad), turn off Secure Boot. NixOS boots
-   with systemd-boot, which is not signed.
-4. Plug in the stick, press F12 at power on and pick it.
-5. In the live desktop, connect to Wi-Fi from the top right corner and open a
-   terminal.
-6. Partition, encrypt, format and mount the disk from `hosts/thinkpad/disk.nix`.
-   `#thinkpad` fits any ThinkPad with UEFI and an NVMe SSD, AMD or Intel.
-   disko asks for a LUKS passphrase twice and keeps it for every boot. The
-   path is `/dev/nvme0n1`; an older ThinkPad with a SATA SSD uses `/dev/sda`
-   (check with `lsblk`), so change it in `disk.nix` first.
+1. Download the **GNOME** ISO from
+   [nixos.org/download](https://nixos.org/download/#nixos-iso). Write it to a
+   USB stick with Fedora Media Writer, or [Rufus](https://rufus.ie) in DD mode
+   on Windows.
+2. Turn off **Secure Boot** in the firmware setup (F1 at power on).
+3. Boot the stick (F12 at power on). Connect to Wi-Fi in the top right corner
+   and open a terminal.
+4. Wipe and encrypt the disk. It asks for a disk passphrase, which you then
+   type at every boot.
 
    ```sh
    sudo nix --experimental-features 'nix-command flakes' run github:nix-community/disko/latest -- \
      --mode destroy,format,mount --flake github:khoryz666/nixos-config#thinkpad
    ```
 
-7. Install. This builds onto the new disk, not into the live USB's memory, so
-   it is the safer choice on a machine with little RAM.
+5. Install. This takes a while.
 
    ```sh
    sudo nixos-install --flake github:khoryz666/nixos-config#thinkpad --no-root-passwd
    ```
 
-8. Reboot and remove the stick.
+6. Reboot and remove the stick.
+
+An older ThinkPad with a SATA SSD calls its disk `/dev/sda`, not
+`/dev/nvme0n1`. Check with `lsblk` and change `hosts/thinkpad/disk.nix` before
+step 4.
 
 ## First login
 
-Log in as `hongye` with the password `changeme`. The Welcome dialog then lists
-the remaining setup, starting with a new password.
+1. Type the disk passphrase.
+2. Log in as `hongye`, password `changeme`.
+3. **Welcome** opens with a checklist. Press OK. Each ticked step opens its own
+   window, starting with a new password.
 
-- a new password, in place of `changeme`
-- Wi-Fi
-- Bluetooth devices
-- a fingerprint, on a machine with a reader
-- GitHub sign-in. `gh` creates an SSH key and adds it to the account, which
-  also lets Super+Shift+S push
-- opencode and Claude Code sign-in
-- your files, by pairing this machine in Syncthing
-- a restic password for the USB backup drive
-- apps with their own accounts, such as Steam, Chrome, Telegram and Discord
-- web apps such as WhatsApp and Teams, installed from Chrome as apps
-
-Each step opens its own window. Welcome is in the app launcher (Super+D) to run
-again later. Secrets are never stored in this repo; each machine signs in again.
+Sign in to GitHub at least, because that lets the laptop save changes. Skip the
+rest if you like and run Welcome again later from the app launcher (Super+D).
 
 ## Daily use
 
@@ -149,111 +86,169 @@ again later. Secrets are never stored in this repo; each machine signs in again.
 | Super+D | open an app |
 | Super+T | terminal |
 | Super+E | files |
-| Super+X | Settings |
-| Super+Shift+S | show the diff, commit, build, push and switch |
+| Super+X | Settings (Wi-Fi, sound, displays, printers, updates, backups and more) |
+| Super+Q | close the window |
 | Super+Shift+/ | every shortcut, searchable |
-| Super+Ctrl+V | clipboard history |
+| Super+Shift+S | apply your changes to the system |
 | Ctrl+Alt+Delete | lock, log out, restart, shut down |
 
-Settings opens Wi-Fi, Bluetooth, sound, power, fingerprint, displays, Noctalia's own
-settings window, wallpaper, printers, USB drives, snapshot restore, updates,
-backups and this configuration. Only the password, fingerprint, backup and update steps
-open a terminal, to show their progress.
+Super is the Windows key. Ctrl+Space switches to Chinese pinyin input.
+
+## Change the system
+
+![Applying a change](docs/change-flow.drawio.svg)
+
+The repository lives in `~/nixos-config`. Edit it, then press
+**Super+Shift+S**. A failed build changes nothing. With two laptops, each one
+takes in the other's changes from GitHub first.
+
+| To change | Edit |
+|---|---|
+| programs | `modules/software.nix`. Names are at [search.nixos.org](https://search.nixos.org/packages) |
+| Flatpak apps | `services.flatpak.packages` in `modules/software.nix` |
+| editor, shell, terminal, Git | `helix/`, `nushell/`, `wezterm/`, `git/`. These are the live files, so edits apply at once |
+| VSCodium | `vscodium/`. Extensions go in `modules/home.nix` |
+| shortcuts | `niri/config.kdl` |
+| desktop look | Settings > Desktop, saved to `noctalia/settings.toml` |
+| display scale | `hosts/thinkpad/niri-output.kdl`, such as `output "eDP-1" { scale 1.25; }` |
+
+The repository is public, so Super+Shift+S refuses anything that looks like a
+private key or token. Passwords stay on each laptop, and Welcome signs in
+again after a reinstall.
+
+## Programming
+
+| Tool | Notes |
+|---|---|
+| Git, `gh` | signed in from Welcome |
+| Helix | default `$EDITOR`, with language servers for Python, JS/TS, Nix, Bash, web formats, YAML, TOML and Markdown |
+| VSCodium | open-source VS Code |
+| Node.js, Python, Java runtime, gcc, make | for quick scripts |
+| Podman | `docker` command and `podman compose`, rootless |
+| virt-manager | virtual machines |
+| Claude Code, opencode | AI coding assistants |
+| ripgrep, fd, jq, tree, htop, OpenTofu | command-line tools |
+
+Toolchains such as Rust or Go come per project, with the versions that project
+needs. In a project folder, run
+
+```sh
+nix flake init -t my#rust   # or golang, python, npm, java, c, cpp, default
+direnv allow
+```
+
+After that, entering the folder loads the tools, in the terminal and in
+VSCodium. Add packages to the project's `flake.nix`. The templates live in
+[nix-template](https://github.com/khoryz666/nix-template).
 
 ## Backups
 
-Syncthing moves files between machines and snapper keeps snapshots on the same
-disk. Neither survives a lost or stolen laptop, so restic also writes to a USB
-drive you keep somewhere else. A drive in the same bag only protects against a
-failed disk.
+| | Protects against | Restore |
+|---|---|---|
+| snapshots, hourly to monthly | a deleted or broken file | Settings > Restore files from a snapshot |
+| Syncthing | the other laptop being away | `~/Documents` stays in sync. Pair in Welcome |
+| USB drive | a lost or stolen laptop | commands below |
 
-1. Format one partition on the drive as ext4 with the label `backup`, once:
+Only the USB drive survives losing the laptop, so keep it somewhere else. To
+set it up, format it once with the label `backup` (find `sdX1` with `lsblk`).
 
-   ```sh
-   sudo mkfs.ext4 -L backup /dev/sdX1
-   ```
+```sh
+sudo mkfs.ext4 -L backup /dev/sdX1
+```
 
-2. Plug it in and run Welcome > Back up this machine, or `backup-setup`. It asks
-   for a restic password, keeps it in `/etc/restic/password`, runs the first
-   backup and prints the restore commands. Write the password down somewhere
-   other than the laptop: without it, the drive cannot be restored.
-
-The daily timer backs up while the drive is plugged in, and the service also
-starts as soon as you plug it in. It covers your home (except `~/nixos-config`,
-which GitHub holds), Wi-Fi connections, SSH host keys and Bluetooth pairings,
-and skips caches, Steam, Flatpak apps, containers and `~/Downloads`. Restore
-from the drive alone:
+Then plug it in and run Welcome > Back up this machine. Write the backup
+password down away from the laptop. After that, a backup runs daily while the
+drive is plugged in. It covers your home folder, Wi-Fi, Bluetooth and SSH host
+keys, and skips caches, `~/Downloads`, Steam and containers. To restore onto a
+fresh install, run
 
 ```sh
 sudo mount /dev/disk/by-label/backup /mnt/backup
 sudo restic -r /mnt/backup/restic restore latest --target /
 ```
 
-A file deleted or changed in the last few hours, days or months comes back
-from the snapper snapshots without the drive: Settings > Restore files from a
-snapshot opens Btrfs Assistant.
+## Maintenance
 
-## Change the system
+| When | Do |
+|---|---|
+| weekly, when the reminder shows | Settings > Updates, then Super+Shift+S to save the new versions |
+| monthly | plug in the backup drive. `sudo restic -r /mnt/backup/restic snapshots` lists the backups |
+| every 6 months (May and November) | move to the new NixOS release, below |
+| now and then | `fwupdmgr update` for firmware |
 
-Every machine keeps its checkout in `~/nixos-config`. The app config files in
-`~/.config` link straight into it, so an edit by hand or by the app itself is a
-git change.
+A bad update is undone by picking an older boot menu entry. Entries stay for
+14 days.
 
-- **Programs from Nix** go in `modules/software.nix`. Super+Shift+S applies
-  them.
-- **Flatpak apps** go in `services.flatpak.packages` in `modules/software.nix`,
-  for example `"org.mozilla.firefox"`. They install at the next rebuild and
-  update on later rebuilds.
-- **Rust** comes from a per-project dev shell, not a global toolchain. In a
-  Rust project, add a `flake.nix` with `devShells.default = pkgs.mkShell {
-  packages = [ pkgs.cargo pkgs.rustc ]; };` and an `.envrc` containing
-  `use flake`. direnv loads it when you enter the directory.
-- **GUI settings** go in Home Manager's `dconf.settings`, in `modules/home.nix`. `programs.dconf.enable` in `modules/system.nix` makes
-  them load.
-- **VSCodium** settings and keybindings live in `vscodium/`. Extensions go in
-  `programs.vscodium.profiles.default.extensions` in `modules/home.nix`, as
-  nixpkgs packages.
-- **Noctalia** settings changed in its own window land in
-  `noctalia/settings.toml` through a link, so they are git changes too.
-- **Displays** that should survive logout go in `hosts/<host>/niri-output.kdl`,
-  for example `output "eDP-1" { scale 1.25; }`. Changes made in Settings > Displays
-  last only until logout.
-- **Secrets** are not in the repo. Re-sign in through Welcome after a reinstall.
-- **Your files** are not in the repo either. Syncthing syncs `~/Documents`
-  between machines; declare it in `modules/software.nix`. Restic copies the
-  whole home, Wi-Fi and SSH state to the backup drive (see Backups above).
+### New NixOS release
 
-At Super+Shift+S the script refuses to commit a change that looks like a
-private key or token, because the repo is public. It builds before it pushes,
-and a failed build undoes the commit, so `main` never gets a config that does
-not build. If the push fails, the commit stays on the machine and the rebuild
-still runs. A failed push is solved with the GitHub sign-in from Welcome.
+1. In `flake.nix`, change `nixos-26.11` and `release-26.11` to the new version,
+   such as `27.05`.
+2. Run Settings > Updates.
+3. If the build fails, the error names the option at fault. The
+   [release notes](https://nixos.org/manual/nixos/stable/release-notes) say
+   what replaced it.
+4. Leave `system.stateVersion` and `home.stateVersion` as they are. They
+   record the first install, not the current version.
 
-Updates are manual, with a weekly reminder. Settings > Updates, or System
-configuration > Fetch package updates, runs `nix flake update`, `nixos-rebuild switch` and `flatpak update`.
-CI only lints and evaluates the flake; it never pushes a commit or a branch.
+Some workarounds remove themselves or ask for a review on update. The Noctalia
+override in `modules/system.nix` stops applying once nixpkgs has the version it
+pins. The Zotero line in `modules/software.nix` fails the build when the Firefox
+engine inside Zotero changes version, so that the new one gets a look first.
+`grep -rn "shortcut:" modules` lists the other known limits.
 
-## New computer
+### Iterating safely
 
-1. Install as above. Any ThinkPad installs `#thinkpad` as it is. To pick up a
-   model's own quirks, swap `lenovo-thinkpad` in `hosts/thinkpad/default.nix`
-   for that model's nixos-hardware profile. For another brand, copy
-   `hosts/thinkpad` to `hosts/<name>`, swap the [nixos-hardware](https://github.com/NixOS/nixos-hardware)
-   profile for that model, or paste in the output of
-   `nixos-generate-config --show-hardware-config`. Add
-   `nixosConfigurations.<name> = mkHost "<name>";` to `flake.nix`, put that
-   machine's display settings in `hosts/<name>/niri-output.kdl`, and install
-   with `#<name>`. Set the disk in `disk.nix` if it is not `/dev/nvme0n1`.
-2. Log in and run Welcome. Sign in to GitHub, the AI tools and your apps.
-3. Restore your files from the USB backup drive (`restore` commands under
-   Backups), or pair this machine in Syncthing to get `~/Documents` back.
+- Make one change per Super+Shift+S. To undo it later, run
+  `git revert <commit>` in `~/nixos-config` and press Super+Shift+S.
+- To try a change without saving it, run
+  `sudo nixos-rebuild test --flake ~/nixos-config`. A reboot undoes it.
+- Look up settings at [search.nixos.org/options](https://search.nixos.org/options)
+  and [Home Manager options](https://home-manager-options.extranix.com).
+- GitHub checks every push with the same checks as
+  `nix flake check --no-build`.
 
-Nothing is reinstalled behind your back.
+## Other computers
 
-## Without Nix
+Any ThinkPad installs `#thinkpad` as it is. For another laptop, fork this
+repository first, then
 
-The app folders are plain files, so on another distro symlink them.
+1. copy `hosts/thinkpad` to `hosts/<name>`.
+2. In `hosts/<name>/default.nix`, swap the ThinkPad profile for your model's
+   from [nixos-hardware](https://github.com/NixOS/nixos-hardware).
+3. Set the disk in `hosts/<name>/disk.nix` if it is not `/dev/nvme0n1`.
+4. Add `nixosConfigurations.<name> = mkHost "<name>";` to `flake.nix`.
+5. Install with `#<name>` and your fork's URL.
 
-```sh
-ln -s ~/nixos-config/helix ~/.config/helix
-```
+To make the fork yours, also change these.
+
+| What | Where |
+|---|---|
+| user name | `username` in `flake.nix` |
+| Git name and email | `git/config` |
+| GitHub repository | `modules/home.nix` and the install commands |
+| time zone | `time.timeZone` in `modules/system.nix` |
+| night light location | `[location]` in `noctalia/config.toml` |
+
+On Ubuntu or Fedora, the app folders work as plain config. Link the ones you
+want, such as `ln -s ~/nixos-config/helix ~/.config/helix`.
+
+## How it is built
+
+![How it fits together](docs/architecture.drawio.svg)
+
+`flake.nix` pins every input in `flake.lock` and builds one system per folder
+in `hosts/`. At boot, the login screen starts niri, which starts the Noctalia
+shell, Welcome and Chinese input. The desktop colours follow the wallpaper.
+
+| Path | What it holds |
+|---|---|
+| `flake.nix` | inputs and one system per host |
+| `hosts/<host>/` | hardware, disk layout, snapshots, display settings |
+| `modules/system.nix` | boot, users, login, desktop, sound, fingerprint, power |
+| `modules/software.nix` | programs, containers, VMs, Flatpak, Syncthing, backups |
+| `modules/chinese.nix` | Chinese input and fonts |
+| `modules/home.nix` | links config folders into `~/.config`, scripts, wallpapers, theme |
+| `git/` `helix/` `nushell/` `niri/` `wezterm/` `noctalia/` `vscodium/` | plain config files |
+| `opencode/` | opencode config and skills, see `opencode/README.md` |
+| `bin/` | `welcome`, `settings`, `apply` (Super+Shift+S), `backup-setup`, `checkout` |
+| `docs/` | screenshots and diagrams. Open the `.drawio.svg` files in draw.io to edit |
