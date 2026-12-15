@@ -81,18 +81,43 @@ rest if you like and run Welcome again later from the app launcher (Super+D).
 
 ## Daily use
 
+Super is the Windows key. Ctrl+Space switches to Chinese pinyin input.
+
 | Keys | What it does |
 |---|---|
 | Super+D | open an app |
 | Super+T | terminal |
 | Super+E | files |
 | Super+X | Settings (Wi-Fi, sound, displays, printers, updates, backups and more) |
-| Super+Q | close the window |
 | Super+Shift+/ | every shortcut, searchable |
 | Super+Shift+S | apply your changes to the system |
+| Print | screenshot of an area, saved to `~/Pictures/Screenshots` and copied |
 | Ctrl+Alt+Delete | lock, log out, restart, shut down |
 
-Super is the Windows key. Ctrl+Space switches to Chinese pinyin input.
+### Windows
+
+Windows never overlap. Each new window opens to the right of the current one,
+in a row wider than the screen, and the view scrolls to follow focus. There is
+no minimise. Move away from a window and come back to it later.
+
+| Keys | What it does |
+|---|---|
+| Super+Left / Right (or H / L) | focus the window to the left or right |
+| Super+Ctrl+Left / Right | move the window left or right in the row |
+| Super+R | cycle the width between a third, half and two thirds |
+| Super+F | fill the screen width. Again to go back |
+| Super+Shift+F | fullscreen |
+| Super+Q | close the window |
+| Super+O | overview of all windows and workspaces |
+| Super+V | float the window above the row, like on Ubuntu |
+| Super+U / I (or Page Down / Up) | switch workspace. Workspaces sit above and below each other |
+| Super+Ctrl+U / I | move the window to the workspace below or above |
+| Super+1 to 9 | go to workspace 1 to 9 |
+| Super+, / Super+. | stack the next window under this one, or take it back out |
+| Super+Up / Down | focus the window above or below in a stack |
+
+Dragging with Super held moves a window. Swiping three fingers on the touchpad
+scrolls the row and switches workspace.
 
 ## Change the system
 
