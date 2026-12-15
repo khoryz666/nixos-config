@@ -25,10 +25,13 @@ comes from this repo.
 | [Noctalia](https://noctalia.dev) | the desktop shell: top bar with Wi-Fi, Bluetooth, volume and battery menus, app launcher, notifications, volume and brightness popups, lock screen (after 5 minutes idle, screen off after 10), night light, clipboard history, admin password prompts and the power menu. Plugins add the searchable shortcut list (Super+Shift+/), display settings, USB drives and a Wallhaven browser for adding wallpapers |
 | [Luciole](https://github.com/noctalia-dev/luciole) | file manager (Super+E) and the Open/Save file picker for other apps |
 | fcitx5 with Rime | Chinese input (Wanxiang pinyin with its grammar model) |
-| PipeWire, NetworkManager, BlueZ, CUPS | sound, network, Bluetooth and printing |
+| PipeWire, NetworkManager, BlueZ, CUPS, SANE | sound, network, Bluetooth, printing and scanning (Document Scanner, USB or network scanners) |
+| fprintd | fingerprint for sudo, admin prompts and the lock screen. The login screen keeps the password, which unlocks the keyring |
 | power-profiles-daemon, upower | power modes and battery information |
 | `bin/welcome` | first-login setup for Wi-Fi, Bluetooth, GitHub, opencode, Claude Code, app sign-ins, Syncthing and the backup drive |
-| `bin/settings` | control panel that opens every settings tool |
+| `bin/settings` | control panel that opens every settings tool, using Noctalia's own panels and settings window for network, Bluetooth, sound, power and the desktop |
+| Celluloid, File Roller | video and music player, archive manager: the files a browser cannot open. Pictures and PDFs open in Chrome |
+| Btrfs Assistant | browse the snapper snapshots and restore files from them (Settings > Restore files) |
 | `bin/apply` | Super+Shift+S: show the diff, commit, build, push and switch |
 | Home Manager | links the app config folders in this repo into `~/.config` and carries the dconf settings |
 | disko | partitions, encrypts and formats the disk during install |
@@ -60,9 +63,12 @@ power menu.
 There is no automatic update loop. A change reaches GitHub and the running
 machine only when you press Super+Shift+S. That opens a terminal showing the
 diff, asks to continue, then commits, builds, pushes and runs
-`nixos-rebuild switch`. Old generations stay in the boot menu.
+`nixos-rebuild switch`. Old generations stay in the boot menu for 14 days,
+until the weekly cleanup removes them.
 
-Package updates are manual too. Settings > Updates runs `nix flake update`,
+Package updates are manual too. A weekly notification says when `flake.lock`
+is a week old, and its Update now button runs the same step as Settings >
+Updates. Settings > Updates runs `nix flake update`,
 rebuilds from the new `flake.lock` and updates Flatpak apps. The next
 Super+Shift+S commits that lock file with the change.
 
@@ -74,7 +80,7 @@ Super+Shift+S commits that lock file with the change.
 | `modules/software.nix` | apps, dev tools, containers, VMs, Flatpak, Syncthing, restic |
 | `modules/chinese.nix` | Rime input, CJK fonts, locale |
 | `modules/home.nix` | Home Manager, app configs, `bin/` scripts, user services |
-| `git/`, `helix/`, `nushell/`, `niri/`, `opencode/`, `wezterm/`, `noctalia/`, `fcitx5/`, `vscodium/` | plain config files |
+| `git/`, `helix/`, `nushell/`, `niri/`, `opencode/`, `wezterm/`, `noctalia/`, `vscodium/` | plain config files |
 | `bin/` | `welcome`, `settings`, `backup-setup`, `apply`, `checkout` |
 | `docs/` | screenshots and the diagram above |
 
@@ -97,9 +103,10 @@ The steps below wipe the whole disk.
 5. In the live desktop, connect to Wi-Fi from the top right corner and open a
    terminal.
 6. Partition, encrypt, format and mount the disk from `hosts/thinkpad/disk.nix`.
+   `#thinkpad` fits any ThinkPad with UEFI and an NVMe SSD, AMD or Intel.
    disko asks for a LUKS passphrase twice and keeps it for every boot. The
-   path is `/dev/nvme0n1`; change it in `disk.nix` for a machine whose disk is
-   named differently.
+   path is `/dev/nvme0n1`; an older ThinkPad with a SATA SSD uses `/dev/sda`
+   (check with `lsblk`), so change it in `disk.nix` first.
 
    ```sh
    sudo nix --experimental-features 'nix-command flakes' run github:nix-community/disko/latest -- \
@@ -123,12 +130,14 @@ the remaining setup, starting with a new password.
 - a new password, in place of `changeme`
 - Wi-Fi
 - Bluetooth devices
+- a fingerprint, on a machine with a reader
 - GitHub sign-in. `gh` creates an SSH key and adds it to the account, which
   also lets Super+Shift+S push
 - opencode and Claude Code sign-in
 - your files, by pairing this machine in Syncthing
 - a restic password for the USB backup drive
 - apps with their own accounts, such as Steam, Chrome, Telegram and Discord
+- web apps such as WhatsApp and Teams, installed from Chrome as apps
 
 Each step opens its own window. Welcome is in the app launcher (Super+D) to run
 again later. Secrets are never stored in this repo; each machine signs in again.
@@ -146,8 +155,10 @@ again later. Secrets are never stored in this repo; each machine signs in again.
 | Super+Ctrl+V | clipboard history |
 | Ctrl+Alt+Delete | lock, log out, restart, shut down |
 
-Settings opens Wi-Fi, Bluetooth, sound, displays, printers, USB drives,
-wallpaper, updates, backups and this configuration.
+Settings opens Wi-Fi, Bluetooth, sound, power, fingerprint, displays, Noctalia's own
+settings window, wallpaper, printers, USB drives, snapshot restore, updates,
+backups and this configuration. Only the password, fingerprint, backup and update steps
+open a terminal, to show their progress.
 
 ## Backups
 
@@ -176,6 +187,10 @@ from the drive alone:
 sudo mount /dev/disk/by-label/backup /mnt/backup
 sudo restic -r /mnt/backup/restic restore latest --target /
 ```
+
+A file deleted or changed in the last few hours, days or months comes back
+from the snapper snapshots without the drive: Settings > Restore files from a
+snapshot opens Btrfs Assistant.
 
 ## Change the system
 
@@ -213,14 +228,16 @@ and a failed build undoes the commit, so `main` never gets a config that does
 not build. If the push fails, the commit stays on the machine and the rebuild
 still runs. A failed push is solved with the GitHub sign-in from Welcome.
 
-Updates are manual. Settings > Updates, or System configuration > Fetch package
-updates, runs `nix flake update`, `nixos-rebuild switch` and `flatpak update`.
+Updates are manual, with a weekly reminder. Settings > Updates, or System
+configuration > Fetch package updates, runs `nix flake update`, `nixos-rebuild switch` and `flatpak update`.
 CI only lints and evaluates the flake; it never pushes a commit or a branch.
 
 ## New computer
 
-1. Install as above. For different hardware, copy `hosts/thinkpad` to
-   `hosts/<name>`, swap the [nixos-hardware](https://github.com/NixOS/nixos-hardware)
+1. Install as above. Any ThinkPad installs `#thinkpad` as it is. To pick up a
+   model's own quirks, swap `lenovo-thinkpad` in `hosts/thinkpad/default.nix`
+   for that model's nixos-hardware profile. For another brand, copy
+   `hosts/thinkpad` to `hosts/<name>`, swap the [nixos-hardware](https://github.com/NixOS/nixos-hardware)
    profile for that model, or paste in the output of
    `nixos-generate-config --show-hardware-config`. Add
    `nixosConfigurations.<name> = mkHost "<name>";` to `flake.nix`, put that

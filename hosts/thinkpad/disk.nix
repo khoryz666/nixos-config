@@ -1,7 +1,7 @@
 # Disk layout. disko partitions, encrypts, formats and mounts this at install
 # time, and it also supplies fileSystems."/" and "/boot".
-# The install reads this path. It is /dev/nvme0n1 on a typical single-NVMe
-# laptop; change it for a machine whose disk is named differently.
+# The install reads this path: /dev/nvme0n1 on any ThinkPad with one NVMe SSD.
+# Older ThinkPads with a SATA SSD use /dev/sda; check with `lsblk`.
 # disko asks for the LUKS passphrase at install and the initrd asks for it at
 # every boot.
 # btrfs subvolumes keep /home and /nix out of root snapshots. The nested

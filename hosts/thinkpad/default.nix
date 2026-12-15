@@ -1,14 +1,19 @@
-# Lenovo ThinkPad E14 Gen 3: AMD Ryzen 7 5700U, Radeon graphics, NVMe, UEFI.
+# Any ThinkPad laptop with UEFI and an NVMe SSD, AMD or Intel. For a model's
+# own quirks, swap lenovo-thinkpad below for its nixos-hardware profile, such as
+# lenovo-thinkpad-e14-amd or lenovo-thinkpad-t14.
 { nixos-hardware, ... }:
 {
   imports = [
-    nixos-hardware.nixosModules.lenovo-thinkpad-e14-amd # CPU, GPU, SSD and laptop tweaks for this model
+    nixos-hardware.nixosModules.lenovo-thinkpad # laptop power, TrackPoint
+    nixos-hardware.nixosModules.common-pc-laptop-ssd # TRIM
     ./disk.nix
   ];
-  # Drivers needed before the disk is mounted: NVMe, btrfs, and USB for keyboards and installer sticks.
-  boot.initrd.availableKernelModules = [ "nvme" "btrfs" "xhci_pci" "usb_storage" "sd_mod" ];
-  boot.kernelModules = [ "kvm-amd" ];
+  # Drivers needed before the disk is mounted: NVMe or SATA, btrfs, and USB for
+  # keyboards and installer sticks. KVM loads itself for the CPU it finds.
+  boot.initrd.availableKernelModules = [ "nvme" "ahci" "btrfs" "xhci_pci" "thunderbolt" "usb_storage" "sd_mod" ];
+  # Each loads only on its own CPU vendor.
   hardware.cpu.amd.updateMicrocode = true;
+  hardware.cpu.intel.updateMicrocode = true;
 
   # Timeshift-style snapshots: hourly/daily/weekly/monthly timelines for the
   # system and home, with old ones cleaned up. The .snapshots subvolumes come

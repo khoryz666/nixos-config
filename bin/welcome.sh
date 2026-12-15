@@ -22,6 +22,8 @@ opencode_ok() { [ -s "${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json" ]
 claude_ok() { [ -s "$HOME/.claude/.credentials.json" ]; }
 syncthing_ok() { [ "$(grep -c '<device id=' "$HOME/.config/syncthing/config.xml" 2>/dev/null || true)" -gt 1 ]; }
 backup_ok() { [ -s /etc/restic/password ]; }
+has_fingerprint() { fprintd-list "$USER" 2>/dev/null | grep -q '^Using device'; }
+fingerprint_ok() { fprintd-list "$USER" 2>/dev/null | grep -q ' - #'; }
 # Flag left at boot by modules/system.nix while the password is still the first one.
 password_ok() { [ ! -e "/run/first-password/$USER" ]; }
 
@@ -33,6 +35,7 @@ tick() {
 tick password_ok password "Change your password (it is still the first one)"
 tick online wifi "Connect to Wi-Fi"
 if has_bluetooth; then rows+=(FALSE bluetooth "Pair Bluetooth devices"); fi
+if has_fingerprint; then tick fingerprint_ok fingerprint "Add a fingerprint for sudo, admin prompts and the lock screen"; fi
 tick github_ok github "Sign in to GitHub: gh, git push over SSH"
 tick opencode_ok opencode "Sign in to an AI provider for opencode"
 tick claude_ok claude "Sign in to Claude Code"
@@ -51,12 +54,17 @@ for step in $steps; do
             in_terminal "passwd && rm -f /run/first-password/$USER"
             ;;
         wifi)
-            # nmtui handles every network type (WPA3, hidden, enterprise).
-            # Later, the network icon in the bar does the same.
-            in_terminal "nmtui connect"
+            # Noctalia's network panel asks for the Wi-Fi password itself. Wait
+            # for OK, because the GitHub step needs the connection.
+            noctalia msg panel-toggle control-center network || true
+            zenity --info --title "$title" --width 420 --text "Pick your network in the panel, then press OK." || true
             ;;
         bluetooth)
-            blueman-manager || true
+            noctalia msg panel-toggle control-center bluetooth || true
+            zenity --info --title "$title" --width 420 --text "Pair your devices in the panel, then press OK." || true
+            ;;
+        fingerprint)
+            in_terminal "echo 'Touch the reader until it says enroll-completed.'; fprintd-enroll"
             ;;
         github)
             if ! online; then
@@ -85,9 +93,11 @@ The files arrive in ~/Documents." || true
             ;;
         apps)
             # Each app opens in its own window and stays open; sign in at any pace.
-            apps=$(zenity --list --checklist --title "$title" --width 560 --height 460 \
+            apps=$(zenity --list --checklist --title "$title" --width 560 --height 520 \
                 --text "These apps keep their own accounts. Pick the ones to open now.
-Steam: for Windows games, turn on Settings > Compatibility > Steam Play for all titles." \
+Steam: for Windows games, turn on Settings > Compatibility > Steam Play for all titles.
+WhatsApp, Teams and other web apps: open the site in Chrome, then
+menu > Cast, save and share > Install page as app. It then shows in the launcher." \
                 --column "" --column cmd --column App --hide-column 2 --print-column 2 --separator " " \
                 TRUE steam "Steam" \
                 TRUE google-chrome-stable "Google Chrome (sync bookmarks and passwords)" \

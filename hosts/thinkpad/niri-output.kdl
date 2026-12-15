@@ -1,4 +1,5 @@
-// Display settings for this machine only, included by ../niri/config.kdl.
+// Display settings for ThinkPads built from hosts/thinkpad, included by ../niri/config.kdl.
+// eDP-1 is the built-in screen on every laptop. On a 14" 1080p panel
 // 1.25 gives the same layout space as Mint, which ran 125% scale plus 120%
 // text; niri scales text and windows together, so 1.25 is the closer match.
 // See https://niri-wm.github.io/niri/Configuration:-Outputs

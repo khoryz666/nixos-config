@@ -99,9 +99,16 @@ in
   # ThinkPad firmware updates, as on Mint.
   hardware.enableRedistributableFirmware = true;
   services.fwupd.enable = true;
+  # Fingerprint for sudo, admin prompts and Noctalia's lock screen, once a
+  # finger is added (Welcome or Settings). The login screen keeps the password,
+  # because only the password unlocks the keyring with saved passwords. greetd
+  # runs login's stack, and Noctalia's lock gets its own (see below).
+  services.fprintd.enable = true;
+  security.pam.services.login.fprintAuth = false;
+  security.pam.services.noctalia-lock = { };
+
+  # Pairing and Wi-Fi passwords go through Noctalia's own agents and panels.
   hardware.bluetooth.enable = true;
-  # blueman-manager for Settings and Welcome; Wi-Fi and Bluetooth menus are in Noctalia's bar.
-  services.blueman.enable = true;
 
   # Desktop shell: bar, launcher, notifications, OSD, lock, idle, night light,
   # clipboard history, polkit prompts. Started by niri; config in ../noctalia.
@@ -109,7 +116,9 @@ in
     enable = true;
     # 5.7.0 (as in nixos-unstable) for plugin API 60: the official wallhaven
     # plugin needs 59. Drop this once nixpkgs here has 5.7.0 or newer.
-    package =
+    # The lock screen checks passwords against the noctalia-lock PAM service
+    # (default: login), so it can take a fingerprint while login does not.
+    package = (
       if lib.versionAtLeast pkgs.noctalia.version "5.7.0" then
         pkgs.noctalia
       else
@@ -120,7 +129,8 @@ in
             hash = "sha256-cYii5OGvs1KscSM72T1zr0BuTxSM6OyaRiGtIzCTwxs=";
           };
           disabledTests = (old.disabledTests or [ ]) ++ [ "noctalia:plugin_file_cache" ]; # broken in 5.7.0
-        });
+        })
+    ).overrideAttrs (old: { mesonFlags = (old.mesonFlags or [ ]) ++ [ "-Dpam_service=noctalia-lock" ]; });
   };
 
   # Laptop power, as on Mint: power profiles and battery info.

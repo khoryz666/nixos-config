@@ -9,7 +9,7 @@ let
   link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
   apply = pkgs.writeShellApplication {
     name = "apply"; # Super+Shift+S, see ../bin/apply.sh
-    runtimeInputs = with pkgs; [ git openssh gnugrep coreutils ];
+    runtimeInputs = with pkgs; [ git openssh gnugrep coreutils ] ++ [ checkout ];
     text = builtins.readFile ../bin/apply.sh;
   };
   # Login: attach the checkout made below to GitHub history.
@@ -17,6 +17,25 @@ let
     name = "checkout"; # see ../bin/checkout.sh
     runtimeInputs = with pkgs; [ git openssh coreutils ];
     text = builtins.readFile ../bin/checkout.sh;
+  };
+  settings = pkgs.writeShellApplication {
+    name = "settings"; # control panel, Super+X
+    runtimeInputs = with pkgs; [ zenity wezterm system-config-printer fprintd ];
+    text = builtins.readFile ../bin/settings.sh;
+  };
+  # Updates are manual, so say so once flake.lock is a week old. "Update now"
+  # runs the same step as Settings > Updates.
+  updateReminder = pkgs.writeShellApplication {
+    name = "update-reminder";
+    runtimeInputs = with pkgs; [ coreutils libnotify ] ++ [ settings ];
+    text = ''
+      days=$(( ($(date +%s) - $(stat -c %Y "${repo}/flake.lock")) / 86400 ))
+      [ "$days" -ge 7 ] || exit 0
+      action=$(notify-send --app-name Updates --icon software-update-available \
+        --action update="Update now" "Updates" \
+        "Packages were last updated $days days ago. Browser and kernel security fixes arrive only with an update.") || exit 0
+      if [ "$action" = update ]; then settings updates; fi
+    '';
   };
 in
 {
@@ -79,17 +98,21 @@ in
     })
     (pkgs.writeShellApplication {
       name = "welcome"; # first-login setup, started by niri
-      runtimeInputs = with pkgs; [ zenity wezterm networkmanager blueman gh opencode claude-code util-linux xdg-utils ];
+      runtimeInputs = with pkgs; [ zenity wezterm networkmanager gh opencode claude-code util-linux xdg-utils fprintd ];
       text = builtins.readFile ../bin/welcome.sh;
     })
-    (pkgs.writeShellApplication {
-      name = "settings"; # control panel, Super+X
-      runtimeInputs = with pkgs; [
-        zenity wezterm networkmanager blueman system-config-printer
-      ];
-      text = builtins.readFile ../bin/settings.sh;
-    })
+    settings
   ];
+
+  systemd.user.services.update-reminder = {
+    Unit.Description = "Remind to fetch package updates";
+    Service = { Type = "oneshot"; ExecStart = "${updateReminder}/bin/update-reminder"; };
+  };
+  systemd.user.timers.update-reminder = {
+    Unit.Description = "Weekly update reminder";
+    Timer = { OnCalendar = "weekly"; Persistent = true; };
+    Install.WantedBy = [ "timers.target" ];
+  };
   xdg.desktopEntries.settings = {
     name = "Settings";
     comment = "Wi-Fi, Bluetooth, sound, displays, updates and more";
@@ -103,10 +126,17 @@ in
     icon = "preferences-system";
   };
 
-  # Folders open in Luciole; VSCodium also claims them.
+  # Folders open in Luciole; VSCodium also claims them. Pictures and PDFs open
+  # in Chrome, which views them fine, instead of draw.io or LibreOffice. Video,
+  # music and archives open in Celluloid and File Roller, which claim them.
   xdg.mimeApps = {
     enable = true;
-    defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop";
+    defaultApplications = {
+      "inode/directory" = "dev.noctalia.luciole.desktop";
+    } // lib.genAttrs [
+      "application/pdf"
+      "image/png" "image/jpeg" "image/gif" "image/webp" "image/avif" "image/bmp" "image/svg+xml"
+    ] (_: "google-chrome.desktop");
   };
 
   # Wallpapers: a fixed set of calm 4K pictures from wallhaven, fetched at build

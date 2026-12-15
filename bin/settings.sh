@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Settings: one window that opens every settings tool on this system, like
 # Mint's System Settings. Super+X, the power-user menu key on Windows, opens it.
+# Network, Bluetooth, sound, power and the desktop itself open Noctalia's own
+# panels and settings window. `settings updates` runs only the update step.
 set -euo pipefail
 
 title="Settings"
@@ -43,35 +45,49 @@ about() {
     )" || true
 }
 
+if [ "${1:-}" = updates ]; then
+    updates
+    exit 0
+fi
+
 while :; do
-    pick=$(zenity --list --title "$title" --width 460 --height 640 \
+    pick=$(zenity --list --title "$title" --width 460 --height 760 \
         --text "Pick a setting." --column id --column Setting --hide-column 1 --print-column 1 \
         wifi "Wi-Fi and network" \
         bluetooth "Bluetooth" \
         sound "Sound" \
+        power "Battery and power mode" \
         displays "Displays (until logout)" \
+        desktop "Desktop: bar, theme, wallpaper, lock screen, night light" \
+        wallpaper "Wallpaper (browse Wallhaven)" \
         printers "Printers" \
         disks "USB drives" \
-        wallpaper "Wallpaper (browse Wallhaven)" \
-        updates "Updates" \
+        restore "Restore files from a snapshot" \
         backup "Back up now (USB drive)" \
+        updates "Updates" \
         config "System configuration: programs and settings" \
         password "Change password" \
+        fingerprint "Add a fingerprint" \
         shortcuts "Keyboard shortcuts (all of them, searchable)" \
         welcome "Welcome: sign-ins and first-time app setup" \
         about "About this computer") || exit 0
     case "$pick" in
-        wifi) in_terminal "nmtui" ;;
-        bluetooth) blueman-manager & ;;
+        wifi) noctalia msg panel-toggle control-center network ;;
+        bluetooth) noctalia msg panel-toggle control-center bluetooth ;;
         sound) noctalia msg panel-toggle control-center audio ;;
+        power) noctalia msg panel-toggle control-center power ;;
         displays) noctalia msg panel-toggle raycursive/niri-displays:panel ;;
+        desktop) noctalia msg settings-open ;;
+        wallpaper) noctalia msg panel-toggle noctalia/wallhaven:browser ;;
         printers) system-config-printer & ;;
         disks) noctalia msg panel-toggle rylos/usb-manager:panel ;;
-        wallpaper) noctalia msg panel-toggle noctalia/wallhaven:browser ;;
-        updates) updates ;;
+        # Hourly, daily, weekly and monthly snapshots of / and /home (snapper).
+        restore) btrfs-assistant-launcher & ;;
         backup) in_terminal "backup-setup" ;;
+        updates) updates ;;
         config) configuration ;;
         password) in_terminal "passwd" ;;
+        fingerprint) in_terminal "echo 'Touch the reader until it says enroll-completed.'; fprintd-enroll" ;;
         shortcuts) noctalia msg panel-toggle kenn/keybind-cheatsheet:cheatsheet ;;
         welcome) welcome --all & ;;
         about) about ;;

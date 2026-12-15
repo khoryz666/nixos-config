@@ -9,6 +9,16 @@ repo="$HOME/nixos-config"
 cd "$repo"
 host=$(cat /etc/hostname 2>/dev/null || uname -n)
 
+# A fresh install's checkout has no history until it is linked to GitHub at
+# login. A commit before that would start a separate history that cannot push.
+if [ -e .git/adopt ]; then
+    checkout
+    if [ -e .git/adopt ]; then
+        echo "$repo is not linked to GitHub yet. Connect to the internet and try again." >&2
+        exit 1
+    fi
+fi
+
 # Private keys and common token formats must never reach the public repo.
 leaks_secret() {
     local hits

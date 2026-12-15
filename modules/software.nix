@@ -17,10 +17,14 @@
 
     # apps
     google-chrome obsidian zotero telegram-desktop discord zoom-us
-    drawio obs-studio libreoffice
+    drawio obs-studio libreoffice simple-scan
 
+    # what a browser cannot open: any video or music file, and archives
+    celluloid file-roller
     # media and documents
     ffmpeg ocrmypdf tesseract
+    # Settings > Restore files: browse snapper snapshots and restore from them
+    btrfs-assistant
 
     # infra
     opentofu
@@ -53,7 +57,7 @@
     qemu.vhostUserPackages = [ pkgs.virtiofsd ]; # virtiofs shared folders
   };
   programs.virt-manager.enable = true;
-  users.users.${username}.extraGroups = [ "libvirtd" "kvm" ];
+  users.users.${username}.extraGroups = [ "libvirtd" "kvm" "scanner" "lp" ]; # VMs; scanners (hardware.sane below)
 
   # Same as Mint's zram-tools: zstd, half of RAM, priority 100.
   zramSwap = { enable = true; algorithm = "zstd"; memoryPercent = 50; priority = 100; };
@@ -119,6 +123,9 @@
 
   # Printer setup backend for the Settings panel (bin/settings.sh).
   services.system-config-printer.enable = true;
+  # Scanning: USB scanners, and network printer-scanners found through avahi
+  # (sane-airscan). Document Scanner is in the app launcher.
+  hardware.sane = { enable = true; extraBackends = [ pkgs.sane-airscan ]; };
 
   # Run AppImages directly (./App.AppImage), via binfmt and appimage-run.
   programs.appimage = { enable = true; binfmt = true; };
