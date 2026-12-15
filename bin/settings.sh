@@ -19,14 +19,6 @@ updates() {
     in_terminal "cd '$repo'; echo 'Fetching updates...'; nix flake update && echo; echo 'Rebuilding...'; sudo nixos-rebuild switch --flake '$repo' && echo; echo 'Updating Flatpak apps...'; sudo flatpak update --noninteractive -y; echo; echo 'Run Super+Shift+S to commit and push the new flake.lock.'"
 }
 
-power_mode() {
-    local current mode
-    current=$(powerprofilesctl get)
-    mode=$(zenity --list --title "Power mode" --text "Now: $current" --column Mode \
-        power-saver balanced performance) || return 0
-    powerprofilesctl set "$mode"
-}
-
 configuration() {
     local pick
     pick=$(zenity --list --title "System configuration" --width 560 --height 300 \
@@ -59,9 +51,8 @@ while :; do
         sound "Sound" \
         displays "Displays (until logout)" \
         printers "Printers" \
-        disks "Disks and USB drives" \
-        power "Power mode" \
-        wallpaper "New wallpaper" \
+        disks "USB drives" \
+        wallpaper "Wallpaper (browse Wallhaven)" \
         updates "Updates" \
         backup "Back up now (USB drive)" \
         config "System configuration: programs and settings" \
@@ -72,17 +63,16 @@ while :; do
     case "$pick" in
         wifi) in_terminal "nmtui" ;;
         bluetooth) blueman-manager & ;;
-        sound) pavucontrol & ;;
-        displays) wdisplays & ;;
+        sound) noctalia msg panel-toggle control-center audio ;;
+        displays) noctalia msg panel-toggle raycursive/niri-displays:panel ;;
         printers) system-config-printer & ;;
-        disks) gnome-disks & ;;
-        power) power_mode ;;
-        wallpaper) wallpaper & ;;
+        disks) noctalia msg panel-toggle rylos/usb-manager:panel ;;
+        wallpaper) noctalia msg panel-toggle noctalia/wallhaven:browser ;;
         updates) updates ;;
         backup) in_terminal "backup-setup" ;;
         config) configuration ;;
         password) in_terminal "passwd" ;;
-        shortcuts) shortcuts & ;;
+        shortcuts) noctalia msg panel-toggle kenn/keybind-cheatsheet:cheatsheet ;;
         welcome) welcome --all & ;;
         about) about ;;
     esac

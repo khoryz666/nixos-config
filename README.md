@@ -20,16 +20,15 @@ comes from this repo.
 
 | Component | What it adds |
 |---|---|
-| [GDM](https://gitlab.gnome.org/GNOME/gdm) | graphical login screen |
+| [Noctalia Greeter](https://docs.noctalia.dev/greeter/) on greetd | graphical login screen in Noctalia's look |
 | [niri](https://github.com/YaLTeR/niri) | the desktop itself, a scrolling tiling compositor. Windows open side by side in an endless row |
-| [Noctalia](https://noctalia.dev) | the desktop shell: top bar with Wi-Fi, Bluetooth, volume and battery menus, app launcher, notifications, volume and brightness popups, lock screen (after 5 minutes idle, screen off after 10), night light, clipboard history, admin password prompts and the power menu |
+| [Noctalia](https://noctalia.dev) | the desktop shell: top bar with Wi-Fi, Bluetooth, volume and battery menus, app launcher, notifications, volume and brightness popups, lock screen (after 5 minutes idle, screen off after 10), night light, clipboard history, admin password prompts and the power menu. Plugins add the searchable shortcut list (Super+Shift+/), display settings, USB drives and a Wallhaven browser for adding wallpapers |
+| [Luciole](https://github.com/noctalia-dev/luciole) | file manager (Super+E) and the Open/Save file picker for other apps |
 | fcitx5 with Rime | Chinese input (Wanxiang pinyin with its grammar model) |
 | PipeWire, NetworkManager, BlueZ, CUPS | sound, network, Bluetooth and printing |
 | power-profiles-daemon, upower | power modes and battery information |
 | `bin/welcome` | first-login setup for Wi-Fi, Bluetooth, GitHub, opencode, Claude Code, app sign-ins, Syncthing and the backup drive |
 | `bin/settings` | control panel that opens every settings tool |
-| `bin/shortcuts` | every keyboard shortcut in one searchable list |
-| `bin/wallpaper` | a random calm 4K wallpaper at each login, from a cache of five that gains one new wallhaven picture per login |
 | `bin/apply` | Super+Shift+S: show the diff, commit, build, push and switch |
 | Home Manager | links the app config folders in this repo into `~/.config` and carries the dconf settings |
 | disko | partitions, encrypts and formats the disk during install |
@@ -38,7 +37,11 @@ comes from this repo.
 | Syncthing | syncs `~/Documents` with the other machine, declared in `modules/software.nix` |
 | restic | daily backups to a labelled USB drive you keep somewhere else, including Wi-Fi and SSH state |
 
-The look is ayu dark throughout. Apps are listed in `modules/software.nix`.
+Each start shows a random wallpaper from a fixed set of 11 calm 4K pictures
+(listed in `modules/home.nix`). Noctalia colours the bar, the login screen,
+window borders, GTK apps, Luciole, WezTerm, Helix, opencode, the Chinese input
+window from that wallpaper. Apps are listed in
+`modules/software.nix`.
 
 ## How it fits together
 
@@ -49,7 +52,7 @@ build merges the host's hardware profile with the shared modules and becomes a
 NixOS generation. Every generation is a boot menu entry, so a bad change rolls
 back with a reboot.
 
-At boot, GDM starts niri. niri starts Noctalia, the wallpaper, Welcome and
+At boot, the Noctalia greeter starts niri. niri starts Noctalia, Welcome and
 Chinese input. systemd starts the user services next to it. Noctalia's bar opens
 the power menu; the keyboard shortcuts open Settings, the shortcut list and the
 power menu.
@@ -72,8 +75,7 @@ Super+Shift+S commits that lock file with the change.
 | `modules/chinese.nix` | Rime input, CJK fonts, locale |
 | `modules/home.nix` | Home Manager, app configs, `bin/` scripts, user services |
 | `git/`, `helix/`, `nushell/`, `niri/`, `opencode/`, `wezterm/`, `noctalia/`, `fcitx5/`, `vscodium/` | plain config files |
-| `nautilus/` | Home Manager module (Nautilus keeps settings in dconf) |
-| `bin/` | `welcome`, `settings`, `shortcuts`, `wallpaper`, `backup-setup`, `apply`, `checkout` |
+| `bin/` | `welcome`, `settings`, `backup-setup`, `apply`, `checkout` |
 | `docs/` | screenshots and the diagram above |
 
 ## Install
@@ -115,10 +117,10 @@ The steps below wipe the whole disk.
 
 ## First login
 
-Log in as `hongye` with the password `changeme`. GDM then asks for `changeme`
-once more and for a new password twice. After that the Welcome dialog lists the
-remaining setup.
+Log in as `hongye` with the password `changeme`. The Welcome dialog then lists
+the remaining setup, starting with a new password.
 
+- a new password, in place of `changeme`
 - Wi-Fi
 - Bluetooth devices
 - GitHub sign-in. `gh` creates an SSH key and adds it to the account, which
@@ -144,7 +146,7 @@ again later. Secrets are never stored in this repo; each machine signs in again.
 | Super+Ctrl+V | clipboard history |
 | Ctrl+Alt+Delete | lock, log out, restart, shut down |
 
-Settings opens Wi-Fi, Bluetooth, sound, displays, printers, disks, power mode,
+Settings opens Wi-Fi, Bluetooth, sound, displays, printers, USB drives,
 wallpaper, updates, backups and this configuration.
 
 ## Backups
@@ -190,8 +192,7 @@ git change.
   Rust project, add a `flake.nix` with `devShells.default = pkgs.mkShell {
   packages = [ pkgs.cargo pkgs.rustc ]; };` and an `.envrc` containing
   `use flake`. direnv loads it when you enter the directory.
-- **GUI settings** go in Home Manager's `dconf.settings`, in `modules/home.nix`
-  or `nautilus/home.nix`. `programs.dconf.enable` in `modules/system.nix` makes
+- **GUI settings** go in Home Manager's `dconf.settings`, in `modules/home.nix`. `programs.dconf.enable` in `modules/system.nix` makes
   them load.
 - **VSCodium** settings and keybindings live in `vscodium/`. Extensions go in
   `programs.vscodium.profiles.default.extensions` in `modules/home.nix`, as
@@ -199,8 +200,8 @@ git change.
 - **Noctalia** settings changed in its own window land in
   `noctalia/settings.toml` through a link, so they are git changes too.
 - **Displays** that should survive logout go in `hosts/<host>/niri-output.kdl`,
-  for example `output "eDP-1" { scale 1.25; }`. Changes made in wdisplays last
-  only until logout.
+  for example `output "eDP-1" { scale 1.25; }`. Changes made in Settings > Displays
+  last only until logout.
 - **Secrets** are not in the repo. Re-sign in through Welcome after a reinstall.
 - **Your files** are not in the repo either. Syncthing syncs `~/Documents`
   between machines; declare it in `modules/software.nix`. Restic copies the

@@ -31,11 +31,10 @@ in
         "Groups/0/Items/0".Name = "keyboard-us";
         "Groups/0/Items/1".Name = "rime";
       };
-      # Candidate window theme, see ../fcitx5/ayu-light. Both slots are set so
-      # it stays light even though the desktop prefers dark.
+      # Candidate window theme, written by Noctalia from the wallpaper's colours.
       settings.addons.classicui.globalSection = {
-        Theme = "ayu-light";
-        DarkTheme = "ayu-light";
+        Theme = "noctalia";
+        DarkTheme = "noctalia";
         Font = "Noto Sans CJK SC 12";
       };
     };
@@ -46,7 +45,6 @@ in
   home-manager.users.${username} = {
     xdg.dataFile = {
       "fcitx5/rime/default.yaml".source = "${pkgs.rime-wanxiang}/share/rime-data/wanxiang_suggested_default.yaml";
-      "fcitx5/themes/ayu-light".source = ../fcitx5/ayu-light;
     };
     systemd.user.services.rime-gram = {
       Unit = { Description = "Download the Rime grammar model"; ConditionPathExists = "!%h/.local/share/fcitx5/rime/${gram}"; };

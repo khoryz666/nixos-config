@@ -16,9 +16,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=v0.8.0";
+    luciole = {
+      url = "github:noctalia-dev/luciole"; # file manager, not in nixpkgs yet
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, home-manager, disko, nixos-hardware, nix-flatpak, ... }:
+  outputs = { self, nixpkgs, home-manager, disko, nixos-hardware, nix-flatpak, luciole, ... }:
     let
       username = "hongye";
       mkHost = host: nixpkgs.lib.nixosSystem {
@@ -31,6 +35,7 @@
           ./modules/software.nix
           disko.nixosModules.disko
           nix-flatpak.nixosModules.nix-flatpak
+          luciole.nixosModules.default
           home-manager.nixosModules.home-manager
           {
             networking.hostName = host; # lets `nixos-rebuild --flake .` find it

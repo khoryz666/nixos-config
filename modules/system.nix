@@ -1,7 +1,7 @@
 # Shared by every host.
-{ pkgs, lib, username, ... }:
+{ config, pkgs, lib, username, ... }:
 let
-  firstPassword = "changeme"; # fresh installs only; GDM forces a new one at first login
+  firstPassword = "changeme"; # fresh installs only; Welcome asks for a new one
 
   # niri links its own libgbm, which can lag the mesa that provides the system
   # DRM drivers. A mismatch can black-screen niri when started from a TTY, so
@@ -31,20 +31,23 @@ in
     shell = pkgs.nushell;
     initialPassword = lib.mkDefault firstPassword; # applied only when the user is created
   };
-  # GDM hides users whose shell is not listed in /etc/shells.
+  # AccountsService, which lists users in the greeter, skips shells not in /etc/shells.
   environment.shells = [ pkgs.nushell ];
 
-  # While the password is still the first one, mark it expired so the next
-  # login asks for a new one. Checks the hash, so a real password is never touched.
-  systemd.services.expire-first-password = {
+  # While the password is still the first one, leave a flag that makes Welcome
+  # ask for a new one. Not `chage -d 0`: greetd cannot change an expired
+  # password, so that would block the login. Checks the hash, so a real password
+  # is never touched. The folder is the user's, so `passwd` in Welcome clears it.
+  systemd.services.first-password-flag = {
     wantedBy = [ "multi-user.target" ];
     before = [ "display-manager.service" ];
-    path = [ pkgs.perl pkgs.shadow ];
+    path = [ pkgs.perl ];
     serviceConfig.Type = "oneshot";
     script = ''
       hash=$(grep '^${username}:' /etc/shadow | cut -d: -f2)
       if [ -n "$hash" ] && [ "$(perl -e 'print crypt($ARGV[0], $ARGV[1]) // ""' '${firstPassword}' "$hash")" = "$hash" ]; then
-        chage -d 0 ${username}
+        install -d -o ${username} /run/first-password
+        touch /run/first-password/${username}
       fi
     '';
   };
@@ -53,22 +56,35 @@ in
     enable = true;
     package = pkgs.niri.override { libgbm = niriLibgbm; };
   };
-  services.displayManager.gdm.enable = true;
+  # Login screen in Noctalia's look, on greetd. greetd's PAM includes login, so
+  # the keyring still unlocks with the password.
+  services.displayManager.noctalia-greeter = {
+    enable = true;
+    cursorTheme = { package = pkgs.bibata-cursors; name = "Bibata-Modern-Classic"; };
+    settings.cursor.size = 24;
+    passwordlessSyncUsers = [ username ]; # Noctalia copies wallpaper and colours here without a password prompt
+  };
   services.pipewire = { enable = true; pulse.enable = true; };
-  services.gvfs.enable = true; # trash, MTP and network places in Nautilus
+  services.gvfs.enable = true; # trash and network places in Luciole; udisks2 for the USB plugin
 
-  # dconf is where Nautilus, GTK and the accent colour keep their settings.
+  # dconf is where GTK and the accent colour keep their settings.
   # Without this the settings in modules/home.nix are written but never load.
   programs.dconf.enable = true;
 
-  # File choosers (gtk) and screencast/screenshot (gnome). Niri does not bring
-  # portals like a full desktop does, so without these Chrome and Discord cannot
-  # share a screen and apps use their own file pickers.
+  # File choosers (Luciole, gtk as fallback) and screencast/screenshot (gnome).
+  # Niri does not bring portals like a full desktop does, so without these Chrome
+  # and Discord cannot share a screen and apps use their own file pickers.
   xdg.portal = {
     enable = true;
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk pkgs.xdg-desktop-portal-gnome ];
-    config.common.default = [ "gnome" "gtk" ];
+    extraPortals = [ config.programs.luciole.package pkgs.xdg-desktop-portal-gtk pkgs.xdg-desktop-portal-gnome ];
+    config.common = {
+      default = [ "gnome" "gtk" ];
+      "org.freedesktop.impl.portal.FileChooser" = [ "luciole" "gtk" ];
+    };
   };
+
+  # File manager, Super+E. Noctalia's sibling, themed by it.
+  programs.luciole.enable = true;
 
   # Chrome, VSCodium and Telegram keep saved passwords in the login keyring.
   services.gnome.gnome-keyring.enable = true;
@@ -87,7 +103,23 @@ in
 
   # Desktop shell: bar, launcher, notifications, OSD, lock, idle, night light,
   # clipboard history, polkit prompts. Started by niri; config in ../noctalia.
-  programs.noctalia.enable = true;
+  programs.noctalia = {
+    enable = true;
+    # 5.7.0 (as in nixos-unstable) for plugin API 60: the official wallhaven
+    # plugin needs 59. Drop this once nixpkgs here has 5.7.0 or newer.
+    package =
+      if lib.versionAtLeast pkgs.noctalia.version "5.7.0" then
+        pkgs.noctalia
+      else
+        pkgs.noctalia.overrideAttrs (old: {
+          version = "5.7.0";
+          src = old.src.override {
+            tag = "v5.7.0";
+            hash = "sha256-cYii5OGvs1KscSM72T1zr0BuTxSM6OyaRiGtIzCTwxs=";
+          };
+          disabledTests = (old.disabledTests or [ ]) ++ [ "noctalia:plugin_file_cache" ]; # broken in 5.7.0
+        });
+  };
 
   # Laptop power, as on Mint: power profiles and battery info.
   services.power-profiles-daemon.enable = true;
@@ -110,11 +142,12 @@ in
   environment.systemPackages = with pkgs; [
     git
     helix
-    nautilus
     # programs the niri binds call
-    wezterm playerctl
-    # volume mixer for Settings > Sound
-    pavucontrol
+    wezterm
+    # gdbus, which Noctalia's USB plugin calls to talk to udisks2
+    glib.bin
+    # Noctalia's wallhaven plugin crops downloads with it
+    imagemagick
     # niri starts this on demand for X11-only apps (Steam, games); no X server otherwise
     xwayland-satellite
   ];

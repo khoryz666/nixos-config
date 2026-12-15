@@ -22,12 +22,15 @@ opencode_ok() { [ -s "${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json" ]
 claude_ok() { [ -s "$HOME/.claude/.credentials.json" ]; }
 syncthing_ok() { [ "$(grep -c '<device id=' "$HOME/.config/syncthing/config.xml" 2>/dev/null || true)" -gt 1 ]; }
 backup_ok() { [ -s /etc/restic/password ]; }
+# Flag left at boot by modules/system.nix while the password is still the first one.
+password_ok() { [ ! -e "/run/first-password/$USER" ]; }
 
 # tick <done-test> <id> <label>: a checklist row, ticked when the step is not done.
 rows=()
 tick() {
     if "$1"; then rows+=(FALSE "$2" "$3 (done)"); else rows+=(TRUE "$2" "$3"); fi
 }
+tick password_ok password "Change your password (it is still the first one)"
 tick online wifi "Connect to Wi-Fi"
 if has_bluetooth; then rows+=(FALSE bluetooth "Pair Bluetooth devices"); fi
 tick github_ok github "Sign in to GitHub: gh, git push over SSH"
@@ -44,6 +47,9 @@ steps=$(zenity --list --checklist --title "$title" --width 560 --height 520 \
 
 for step in $steps; do
     case "$step" in
+        password)
+            in_terminal "passwd && rm -f /run/first-password/$USER"
+            ;;
         wifi)
             # nmtui handles every network type (WPA3, hidden, enterprise).
             # Later, the network icon in the bar does the same.

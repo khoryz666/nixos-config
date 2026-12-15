@@ -20,8 +20,6 @@ let
   };
 in
 {
-  imports = [ ../nautilus/home.nix ];
-
   xdg.configFile = lib.genAttrs [
     "git/config"
     "helix/config.toml"
@@ -87,20 +85,9 @@ in
     (pkgs.writeShellApplication {
       name = "settings"; # control panel, Super+X
       runtimeInputs = with pkgs; [
-        zenity wezterm networkmanager blueman pavucontrol wdisplays system-config-printer
-        gnome-disk-utility power-profiles-daemon
+        zenity wezterm networkmanager blueman system-config-printer
       ];
       text = builtins.readFile ../bin/settings.sh;
-    })
-    (pkgs.writeShellApplication {
-      name = "shortcuts"; # searchable list of every niri shortcut, Super+Shift+/
-      runtimeInputs = with pkgs; [ zenity gawk ];
-      text = builtins.readFile ../bin/shortcuts.sh;
-    })
-    (pkgs.writeShellApplication {
-      name = "wallpaper"; # random calm 4K wallpaper at login
-      runtimeInputs = with pkgs; [ curl jq findutils coreutils ]; # noctalia comes from the system
-      text = builtins.readFile ../bin/wallpaper.sh;
     })
   ];
   xdg.desktopEntries.settings = {
@@ -114,6 +101,34 @@ in
     comment = "Set up Wi-Fi, Bluetooth, GitHub, AI tools and apps";
     exec = "welcome --all";
     icon = "preferences-system";
+  };
+
+  # Folders open in Luciole; VSCodium also claims them.
+  xdg.mimeApps = {
+    enable = true;
+    defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop";
+  };
+
+  # Wallpapers: a fixed set of calm 4K pictures from wallhaven, fetched at build
+  # time (not kept in the repo). Noctalia shows a random one at every start and
+  # themes the desktop from it, see ../noctalia/config.toml.
+  home.file = lib.mapAttrs' (name: hash: lib.nameValuePair "Pictures/Wallpapers/${name}" {
+    source = pkgs.fetchurl {
+      url = "https://w.wallhaven.cc/full/${builtins.substring 0 2 name}/wallhaven-${name}";
+      inherit hash;
+    };
+  }) {
+    "21ooly.jpg" = "sha256-b97T/emptGrx4FIerSsblVjS+1WqV4zZ2+W22gNRSik="; # layered hills in warm haze
+    "7jx17y.jpg" = "sha256-BkP7n/xIKzCIF2ONJC+AP+iWfd+BBhyw2R2vzgnNa9o="; # pier in pastel fog
+    "7jx5l3.jpg" = "sha256-D6aGHH3keYkHtYuU+/Z9RVPCrD0qZYpyWk9WJtfDrxM="; # red hut on a misty moor
+    "5yp859.png" = "sha256-rybwG+6oygQLSvpaltmut0epwBVjhXZrDX2fOMiu0Xs="; # golden sea at sunrise
+    "vpeek5.png" = "sha256-PRiTzSX+tIrqkCb5l3GYKClZcDq9C/ZSDAEIcUO4NMw="; # torii gate in white mist
+    "e83lkr.jpg" = "sha256-xIlQmNfG61W/HFesugfzKmM20UatDUFE9G5+m9UmHwA="; # violet lake, illustrated
+    "lyw6jp.jpg" = "sha256-cZY0GaLmv/7E1XjeYhhuRGVTu2cmd8g1WQQEqzM7ylU="; # sage cliffs and sailboat, illustrated
+    "xejzlz.jpg" = "sha256-/cm/hl7Ojy/cGtn6/cJZgVhG/B9s72IBZJ8rlczLsBg="; # pink dawn over a still lake
+    "ly251q.jpg" = "sha256-jXhiJAPViZFD4qkYH7Oij6xpSlTPVA7ZA+jUgFHU6DA="; # green forest in mist
+    "6le786.png" = "sha256-adsyPlveYkGlbodTzgcgB51cJ0UES39G4ChJRYgNRDs="; # moth under the moon, dark minimal
+    "21jo2y.png" = "sha256-vUeeBdZ6KE7LpXggtdj+XqO32qUTGeXv4BBYegYvJQk="; # blue lake and pines at dusk
   };
 
   # ~/Downloads, ~/Documents and friends exist from the first login.
@@ -135,15 +150,15 @@ in
     };
   };
 
-  # ayu is dark: dark GTK 3 theme, libadwaita dark mode, yellow accent (#e6b450).
+  # Dark GTK 3 theme and libadwaita dark mode. Colours come from the wallpaper:
+  # Noctalia writes noctalia.css next to these files at every wallpaper change.
   gtk = {
     enable = true;
     theme = { name = "adw-gtk3-dark"; package = pkgs.adw-gtk3; };
+    gtk3.extraCss = ''@import url("noctalia.css");'';
+    gtk4.extraCss = ''@import url("noctalia.css");'';
   };
-  dconf.settings."org/gnome/desktop/interface" = {
-    color-scheme = "prefer-dark";
-    accent-color = "yellow";
-  };
+  dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
   # No beeps for errors and dialogs, same as Mint.
   dconf.settings."org/gnome/desktop/sound".event-sounds = false;
 
