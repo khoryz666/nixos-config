@@ -5,9 +5,13 @@
   environment.systemPackages = with pkgs; [
     # Helix language servers (see helix/languages.toml) and the Wayland clipboard
     python3Packages.python-lsp-server typescript-language-server nil wl-clipboard
+    # more servers Helix finds on its own: bash, JSON/CSS/HTML, YAML, TOML, Markdown
+    bash-language-server vscode-langservers-extracted yaml-language-server taplo marksman
 
     # dev tools
     nodejs ripgrep jre gh
+    jq fd file tree unzip zip wget htop
+    gcc gnumake # native npm and pip builds outside a dev shell
     claude-code # Claude Code CLI (`claude`); opencode comes from home.nix
     (python3.withPackages (ps: [ ps.playwright ])) # opencode's playwright skills use python
     playwright-test # `playwright` CLI for node
@@ -50,7 +54,8 @@
 
   # Rootless Podman, with a `docker` alias for commands that expect it.
   # Docker would need the root-equivalent docker group.
-  virtualisation.podman = { enable = true; dockerCompat = true; };
+  # dns_enabled: compose services reach each other by name.
+  virtualisation.podman = { enable = true; dockerCompat = true; defaultNetwork.settings.dns_enabled = true; };
   virtualisation.libvirtd = {
     enable = true;
     qemu.swtpm.enable = true;
