@@ -44,15 +44,28 @@ enabled = true
 [location]
 address = "Kuala Lumpur"
 
-# Plugins, fetched from Noctalia's community source on first start. They replace
-# the old shortcuts list, wallpaper script, wdisplays and GNOME Disks.
+# Plugins. They replace the old shortcuts list, wallpaper script, wdisplays and
+# GNOME Disks. Their files come pinned from modules/home.nix, so nothing is
+# downloaded at login and updates arrive with the rest of the system.
 [plugins]
+auto_update = "none" # no git sources to update; bump the pins in home.nix instead
 enabled = [
   "kenn/keybind-cheatsheet", # Super+Shift+/: every niri and fcitx5 shortcut, searchable
   "raycursive/niri-displays", # Settings > Displays: changes last until logout
   "rylos/usb-manager", # Settings > Disks: mount, unlock and eject USB drives
   "noctalia/wallhaven", # Settings > Wallpaper: browse and save to ~/Pictures/Wallpapers
 ]
+
+# Declaring sources replaces Noctalia's default git ones.
+[[plugins.source]]
+name = "pinned-official"
+kind = "path"
+location = "~/.local/share/noctalia-plugins/official"
+
+[[plugins.source]]
+name = "pinned-community"
+kind = "path"
+location = "~/.local/share/noctalia-plugins/community"
 
 # A random wallpaper from the set in modules/home.nix at every start. 86400 s
 # (the maximum) keeps it, and the colours, steady for the rest of the day.

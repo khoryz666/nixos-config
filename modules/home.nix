@@ -61,6 +61,31 @@ in
     "VSCodium/User/keybindings.json".source = link "vscodium/keybindings.json";
   };
 
+  # Noctalia plugins, pinned here rather than cloned by Noctalia at first login:
+  # its clone of the 120 MB community repo fails on a slow connection and never
+  # retries. Only the plugins enabled in ../noctalia/config.toml are fetched; to
+  # add one, list its folder here and its id there. To update, bump rev and hash.
+  # catalog.toml goes, so Noctalia lists the folders present, not the whole repo.
+  xdg.dataFile = lib.mapAttrs' (name: src: lib.nameValuePair "noctalia-plugins/${name}" {
+    source = pkgs.fetchFromGitHub (src // {
+      owner = "noctalia-dev";
+      postFetch = "rm -f $out/catalog.toml";
+    });
+  }) {
+    official = {
+      repo = "official-plugins";
+      rev = "4d299c298adda811d188f34f139eb0aa722a4614";
+      sparseCheckout = [ "wallhaven" ];
+      hash = "sha256-sXh6m46ceAkX1TJ/nAkQ7bsS4IgvgGXIej6hO/FOYSI=";
+    };
+    community = {
+      repo = "community-plugins";
+      rev = "a8d4cf374391b3fdab5ab52847b5e5c803447acf";
+      sparseCheckout = [ "keybind-cheatsheet" "niri-displays" "usb-manager" ];
+      hash = "sha256-JwUXraG86Lz3xAvspvTD4j2thHBzc3DxDCKfYY1s2QU=";
+    };
+  };
+
   # Settings changed in Noctalia's window go to ~/.local/state. Linking the file
   # makes Noctalia write through it, so every change is a git change.
   xdg.stateFile."noctalia/settings.toml".source = link "noctalia/settings.toml";

@@ -221,6 +221,11 @@ pins. The Zotero line in `modules/software.nix` fails the build when the Firefox
 engine inside Zotero changes version, so that the new one gets a look first.
 `grep -rn "shortcut:" modules` lists the other known limits.
 
+Noctalia's plugins (the shortcut list, displays, USB drives, Wallhaven) are
+pinned in `modules/home.nix` and do not change with Settings > Updates. To
+update them, put the latest commit in `rev` and an empty `hash = "";`. The
+next build fails and prints the right hash to paste in.
+
 ### Iterating safely
 
 - Make one change per Super+Shift+S. To undo it later, run
