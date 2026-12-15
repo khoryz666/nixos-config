@@ -23,13 +23,14 @@ let
     runtimeInputs = with pkgs; [ zenity wezterm system-config-printer fprintd ];
     text = builtins.readFile ../bin/settings.sh;
   };
-  # Updates are manual, so say so once flake.lock is a week old. "Update now"
+  # Updates are manual, so say so once the pinned nixpkgs is a week old. Read from
+  # the lock itself: the file's mtime is the install or checkout time. "Update now"
   # runs the same step as Settings > Updates.
   updateReminder = pkgs.writeShellApplication {
     name = "update-reminder";
-    runtimeInputs = with pkgs; [ coreutils libnotify ] ++ [ settings ];
+    runtimeInputs = with pkgs; [ coreutils jq libnotify ] ++ [ settings ];
     text = ''
-      days=$(( ($(date +%s) - $(stat -c %Y "${repo}/flake.lock")) / 86400 ))
+      days=$(( ($(date +%s) - $(jq '.nodes.nixpkgs.locked.lastModified' "${repo}/flake.lock")) / 86400 ))
       [ "$days" -ge 7 ] || exit 0
       action=$(notify-send --app-name Updates --icon software-update-available \
         --action update="Update now" "Updates" \

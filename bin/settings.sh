@@ -18,7 +18,22 @@ updates() {
     zenity --question --title "Updates" --width 520 \
         --text "Fetch the newest package versions (nix flake update) and rebuild this machine now? This can take a while." \
         || return 0
-    in_terminal "cd '$repo'; echo 'Fetching updates...'; nix flake update && echo; echo 'Rebuilding...'; sudo nixos-rebuild switch --flake '$repo' && echo; echo 'Updating Flatpak apps...'; sudo flatpak update --noninteractive -y; echo; echo 'Run Super+Shift+S to commit and push the new flake.lock.'"
+    # A failed rebuild puts the old flake.lock back, so Super+Shift+S still builds.
+    in_terminal "(
+        cd '$repo' || exit 1
+        old=\$(mktemp); cp flake.lock \"\$old\"
+        echo 'Fetching updates...'
+        nix flake update || exit 1
+        echo; echo 'Rebuilding...'
+        if ! sudo nixos-rebuild switch --flake '$repo'; then
+            cp \"\$old\" flake.lock
+            echo; echo 'Rebuild failed; flake.lock is back to the previous package versions.'
+            exit 1
+        fi
+        echo; echo 'Updating Flatpak apps...'
+        sudo flatpak update --noninteractive -y
+        echo; echo 'Run Super+Shift+S to commit and push the new flake.lock.'
+    )"
 }
 
 configuration() {

@@ -175,7 +175,8 @@ failed disk.
 
 2. Plug it in and run Welcome > Back up this machine, or `backup-setup`. It asks
    for a restic password, keeps it in `/etc/restic/password`, runs the first
-   backup and prints the restore commands.
+   backup and prints the restore commands. Write the password down somewhere
+   other than the laptop: without it, the drive cannot be restored.
 
 The daily timer backs up while the drive is plugged in, and the service also
 starts as soon as you plug it in. It covers your home (except `~/nixos-config`,

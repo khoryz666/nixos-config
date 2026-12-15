@@ -52,7 +52,11 @@ else
         echo "Build failed; the commit was undone and nothing was pushed." >&2
         exit 1
     fi
-    git push -q origin main || echo "Push failed; the commit is only on this machine." >&2
+fi
+
+# Also retries commits whose push failed on an earlier run. Both paths above built them.
+if [ -n "$(git rev-list origin/main..HEAD 2>/dev/null)" ]; then
+    git push -q origin main || echo "Push failed; the commits stay on this machine until the next Super+Shift+S." >&2
 fi
 
 echo "Switching..."

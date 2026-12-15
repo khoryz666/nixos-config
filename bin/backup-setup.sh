@@ -5,6 +5,9 @@
 set -euo pipefail
 
 if [ ! -s /etc/restic/password ]; then
+    echo "Write this password down somewhere other than this laptop (a password"
+    echo "manager or paper). It is kept only in /etc/restic here, so if the laptop"
+    echo "is lost, the backup drive cannot be opened without it."
     printf 'Choose a restic password: '
     read -rs first || exit 1
     printf '\nRepeat it: '
