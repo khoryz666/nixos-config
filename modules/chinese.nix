@@ -78,5 +78,6 @@ in
     LC_TELEPHONE = "ms_MY.UTF-8";
     LC_MEASUREMENT = "ms_MY.UTF-8";
     LC_IDENTIFICATION = "ms_MY.UTF-8";
+    LC_TIME = "en_DK.UTF-8"; # ISO 8601 dates (2026-12-15) and 24-hour time in apps
   };
 }

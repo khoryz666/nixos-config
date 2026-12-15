@@ -58,7 +58,7 @@ else
         echo "Refused: the changes look like they contain a key or token." >&2
         exit 1
     fi
-    git commit -q -m "config: $host $(date +%F\ %H:%M)"
+    git commit -q -m "config: $host $(date +%F\ %T)"
     if ! build; then
         git reset -q --soft HEAD^
         echo "Build failed; the commit was undone and nothing was pushed." >&2

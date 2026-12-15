@@ -9,3 +9,6 @@ $env.config.hooks.pre_prompt = ($env.config.hooks.pre_prompt? | default [] | app
     $env.PATH = do $env.ENV_CONVERSIONS.PATH.from_string $env.PATH
   }
 })
+
+# ISO 8601 dates, also in tables (default there is "2 days ago").
+$env.config.datetime_format = { normal: "%Y-%m-%d %H:%M:%S", table: "%Y-%m-%d %H:%M:%S" }

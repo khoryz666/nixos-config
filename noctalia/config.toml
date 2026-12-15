@@ -6,6 +6,13 @@
 [shell]
 polkit_agent = true # admin password prompts (virt-manager, mounting disks); off by default
 setup_wizard_enabled = false # bin/welcome does first-login setup; theme is set below
+# ISO 8601 dates and 24-hour time with seconds, everywhere in the shell.
+time_format = "{:%H:%M:%S}"
+date_format = "%Y-%m-%d"
+
+[widget.clock]
+format = "{:%Y-%m-%d %H:%M:%S}"
+tooltip_format = "{:%A %Y-%m-%d}"
 
 # Colours come from the current wallpaper, for the shell and for every app below.
 [theme]
