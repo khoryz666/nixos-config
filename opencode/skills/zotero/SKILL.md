@@ -9,52 +9,45 @@ description: >-
 
 # zotero
 
-Read the library yourself; let the user change it. Zotero keeps
-`~/Zotero/zotero.sqlite` open, so writing to it corrupts its caches. The scripts
-in `<skill>/scripts` read a copy, WAL included. Refer to items by their
-8-character key.
+Read the library, let the user change it. Zotero keeps `~/Zotero/zotero.sqlite`
+open, so writing to it corrupts caches. Scripts in `<skill>/scripts` read a copy
+with WAL. Refer to items by 8-character key.
 
 | Task | Command |
-|------|---------|
-| report vs collection | `audit.py report.odt "Collection"` (exits 1 on problems) |
+|---|---|
+| report vs collection | `audit.py report.odt "Collection"` (exit 1 on problems) |
 | inspect items | `show.py KEY...` |
-| what the user just changed | `show.py --recent [MINUTES]` |
+| what the user changed | `show.py --recent [MINUTES]` |
 | add a citation | `cite.py in.odt out.odt "ANCHOR" KEY...` |
 | change the library | copy `template.js`, write calls under `// --- changes` |
-
-For anything else, use `zotlib.load(zotlib.connect())`, which returns every
-item by key with its fields, creators, collection paths, parent, children and
-trash flag.
+| anything else | `zotlib.load(zotlib.connect())` gives every item with fields, creators, collections, parent, children, trash flag |
 
 ## Audit
-`audit.py` reports these problems:
-- missing: cited but not filed;
-- redundant: filed but not cited;
-- filed in the root instead of a subcollection;
-- duplicates by title, DOI or ISBN;
-- attachments with no parent;
-- `[?]` or stale citation text, which means a refresh is due;
-- manual bibliography entries.
 
-"Filed twice" is a note, not a problem. Rerun the audit after every change the
-user makes.
+`audit.py` reports cited but not filed, filed but not cited, filed in the root,
+duplicates by title, DOI or ISBN, orphan attachments, `[?]` or stale citation
+text, and manual bibliography entries. "Filed twice" is a note. Rerun after
+every user change.
 
 ## Citing
-- Read the source's attachment first and confirm that it states the claim.
-- Back up the `.odt`, then run `cite.py` from the backup into the original.
-  The anchor is raw `content.xml` text that occurs once, and the citation is
-  inserted right after it as ` [?]`.
-- Check that LibreOffice opens the result. Then the user runs **Zotero >
-  Refresh**, and you rerun `audit.py`.
 
-## Editing: JavaScript for the user
-- The user runs it in Zotero: **Tools > Developer > Run JavaScript**, with
-  **Run as async function** ticked.
-- The `template.js` helpers are `item`, `collection("A/B")`, `person`, `org`,
-  `create`, `update`, `attach` (gives a lone PDF its parent) and `move`.
-- Each helper throws on a missing key, skips work already done and logs one line.
-- Save the script to a file and run `node --check` on it, wrapped in
-  `(async()=>{…})`. Give the user its path and say what it changes.
-- Afterwards, run `show.py --recent`.
-- Merging and trashing stay manual in Zotero: select both items, then **Merge
-  Items**. This keeps their attachments.
+```
+read attachment ──▶ back up .odt ──▶ cite.py backup → original ──▶ LibreOffice opens?
+                                                                       │
+                       rerun audit.py ◀── user runs Zotero > Refresh ◀─┘
+```
+
+Confirm the attachment states the claim before citing. The anchor is raw
+`content.xml` text occurring once. The citation lands right after it as ` [?]`.
+
+## Editing
+
+- The user runs scripts in **Tools > Developer > Run JavaScript** with **Run as
+  async function** ticked.
+- `template.js` helpers are `item`, `collection("A/B")`, `person`, `org`,
+  `create`, `update`, `attach` (gives a lone PDF its parent) and `move`. Each
+  throws on a missing key, skips done work and logs one line.
+- Save to a file, run `node --check` on it wrapped in `(async()=>{…})`, give the
+  user the path and what it changes. Afterwards run `show.py --recent`.
+- Merging and trashing stay manual (select both, **Merge Items**), which keeps
+  attachments.
