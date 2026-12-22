@@ -2,8 +2,8 @@
 # time, and it also supplies fileSystems."/" and "/boot".
 # The install reads this path: /dev/nvme0n1 on any ThinkPad with one NVMe SSD.
 # Older ThinkPads with a SATA SSD use /dev/sda; check with `lsblk`.
-# disko asks for the LUKS passphrase at install and the initrd asks for it at
-# every boot.
+# bin/install.sh asks for the LUKS passphrase and fills in the device and a
+# passwordFile in a temporary copy; the initrd asks for it at every boot.
 # btrfs subvolumes keep /home and /nix out of root snapshots. The nested
 # .snapshots subvolumes are where snapper keeps its snapshots (host default.nix).
 {

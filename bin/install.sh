@@ -41,17 +41,31 @@ typed=$(gum input --prompt "Type ${path#/dev/} to erase it: ")
 [ "$typed" = "${path#/dev/}" ] || { echo "Stopped. Nothing was changed."; exit 1; }
 
 title "Choose a disk passphrase. You type it each time the laptop starts."
-# disko asks for the passphrase itself, twice. The layout is the repo's own, with
-# only the device replaced in a temporary copy.
+# Asked here, in the same form as the rest: disko's own prompt comes after pages
+# of its output, which push this title off the screen.
+while :; do
+    pass=$(gum input --password --prompt "Passphrase: ")
+    again=$(gum input --password --prompt "Again: ")
+    [ -z "$pass" ] || [ "$pass" != "$again" ] || break
+    echo "They were empty or not the same. Try again."
+done
+
+# The layout is the repo's own, in a temporary copy with this disk and the
+# passphrase file filled in. The file is in memory and goes when this ends.
 layout=$(mktemp -d)
-sed "s|device = \"/dev/[a-z0-9]*\";|device = \"$path\";|" "$SOURCE/hosts/$host/disk.nix" > "$layout/disk.nix"
-grep -q "device = \"$path\";" "$layout/disk.nix" || { echo "disk.nix has no device line to replace." >&2; exit 1; }
-# disko traces every step it takes, which buries its passphrase prompt. The
-# trace goes to a log instead; the prompt is not traced, so it stays on screen.
-exec 3> /tmp/install-disk.log
-BASH_XTRACEFD=3 disko --mode destroy,format,mount --yes-wipe-all-disks "$layout/disk.nix" \
+trap 'rm -rf "$layout"' EXIT
+printf '%s' "$pass" > "$layout/passphrase"
+sed -e "s|device = \"/dev/[a-z0-9]*\";|device = \"$path\";|" \
+    -e "s|name = \"cryptroot\";|&\n            passwordFile = \"$layout/passphrase\";|" \
+    "$SOURCE/hosts/$host/disk.nix" > "$layout/disk.nix"
+if ! grep -q "device = \"$path\";" "$layout/disk.nix" || ! grep -q passwordFile "$layout/disk.nix"; then
+    echo "disk.nix has no device or cryptroot line to fill in. Nothing was changed." >&2
+    exit 1
+fi
+
+echo "Erasing and formatting $path."
+disko --mode destroy,format,mount --yes-wipe-all-disks "$layout/disk.nix" > /tmp/install-disk.log 2>&1 \
     || { echo "Formatting stopped. The steps are in /tmp/install-disk.log." >&2; exit 1; }
-exec 3>&-
 
 title "Installing. This takes a while."
 nixos-install --flake "$FLAKE#$host" --no-root-passwd
