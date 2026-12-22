@@ -1,0 +1,147 @@
+---
+name: ui
+description: >-
+  Design solid, clean UI wireframes and boards for phone, desktop or terminal
+  apps, new or redesigned, and declutter existing screens. Use for UI, UX,
+  wireframes, mockups, screens, design boards or "make this cleaner".
+---
+
+# ui
+
+Labels and copy follow the `write` skill. Waypoint (phone), KEFOS (factory web
+app) and ytcut (terminal player) are past boards. Their values show the method,
+never a palette to copy. The current request wins over anything below.
+
+## Brief
+
+Answer from the request, the repo or earlier boards. Ask only what would change
+the design.
+
+- Who uses it, where, in what state (tired, gloved, rushed)
+- The main screen's one job
+- New or redesign. For a redesign, look at the real screens first
+- Phone, desktop, terminal or several
+
+## Plan
+
+Half a page, before any screen.
+
+1. Colours by meaning. Name what each stands for, then pick the hex.
+2. Type. One family, the list of sizes.
+3. Layout. Two ASCII wireframes of the main screen, pick one and say why.
+4. One memorable element.
+
+If the plan would suit any other app in the category, change it.
+
+## Colour
+
+- One colour per core concept or action level, used for that everywhere.
+- One ink, one muted ink, one ground, one surface, all tinted slightly toward
+  the brand hue.
+- Flat fills, no gradients. Shadows only on floating things (dialogs, sheets).
+- Red only for reject, delete and shortage.
+- Never colour alone. Pair it with a word or shape.
+- Dark mode keeps the same meanings.
+
+| Product | Meaning to colour |
+|---|---|
+| Waypoint | Work `#0F6B5C`, Self `#F2C14E`, Sleep `#28305E`, Scrolling `#E26D4F`, ink `#16211F`, ground `#F4F7F6` |
+| KEFOS | main button `#2d5486`, the one step forward `#f97a1f`, done `#1d7542`, needs a look `#d98a00`, destructive `#c81e1e`, sidebar `#203c60` |
+| ytcut | ground `#231a17`, text `#efe6da`, muted `#ab9a8b`, accent `#8fb8de`, error `#f08a75` |
+
+## Type and shape
+
+| | Phone | Desktop |
+|---|---|---|
+| Body | 17 to 18 px | 13 to 14 px |
+| Minimum text | 13 px | 12 px |
+| Radius | tiles 22, bars and inputs 12, chips 6 px | cards 10, buttons 8, dialogs 14 px |
+| Targets | 44 px, main actions 48 px+ | buttons 36 to 40 px |
+
+- Hierarchy from weight and size, in few steps.
+- The one number that matters is huge (Waypoint's timer is 92 px beside 18 px
+  labels).
+- Tabular figures wherever numbers align or tick.
+- SVG icons in one style, all solid or all outline. No emoji.
+
+## Layout
+
+- The main action or live state fills most of the first screen.
+- The user's own data is the picture, such as a day as a coloured bar or stock
+  as real lengths.
+- One filled primary button per view.
+- What needs the user comes first, with a count ("3 waiting for you").
+- One screen that changes state beats several screens.
+- Fewest navigation items that work. Two is good.
+- Lists of rows with one status and one action beat card grids.
+
+## Copy
+
+- One-word labels where one word works. Sentence case, no all-caps.
+- Buttons say what happens ("Return to Purchaser", "Save as Draft and Leave"),
+  never "Submit" or "OK".
+- A blocked button says what is left ("2 costs left").
+- Use the users' names for things, not the code's.
+- No subtitle repeating its title. No decorative arrows or spaced dashes in
+  labels, board titles included.
+
+## States
+
+A set includes every state that applies.
+
+- Main screen working, idle and dark
+- First open with one clear action
+- Empty, saying what to do next
+- Loading
+- Nothing found, with a way to clear the search
+- Failed, saying what happened and how to fix it
+- Offline
+- Confirm only what cannot be undone, naming the item ("Delete Kopi and Static
+  from ~/Music?")
+- Undo for everything else ("Changed to Work. Undo")
+- Smallest supported size, long names, large numbers
+
+Terminal apps add a keys screen, a hint line with only the keys that matter
+now, and a small-window layout around 60 by 16.
+
+Use realistic local data with sums and dates consistent across boards. No lorem
+ipsum.
+
+## Declutter
+
+Look for these first.
+
+- Stat tiles repeating tab counts, cards repeating the sidebar
+- Several layers above the first data row
+- More than one filled button, or a row of equal buttons
+- The same badge twice
+- Per-cell icons that matter only sometimes (show on hover or when non-empty)
+- Rare actions in the open (move to a More menu)
+- Several dialogs for one decision (merge them)
+- Tables cut off at normal width, too many decimals
+
+Show Before and After side by side at the same size. Keep the workflow unless
+asked. List anything removed that someone might miss.
+
+## Canvas
+
+- Phone boards 390 by 844, desktop 1280 by 800.
+- One page per area (App, Setup, Notifications, Icon and look).
+- Title each board by its state or point ("Day, tap anything to fix it").
+- An early kit board holds colours with meanings, buttons, status, fields and
+  dialogs.
+- Make the main screen interactive when touch or motion is the idea.
+- Animate only in response to an action, 0.2 to 0.3 s, respecting reduced
+  motion.
+
+## Check
+
+- The main action is obvious within one second.
+- Text contrast is at least 4.5 to 1.
+- Nothing clipped or overlapping, long names included.
+- The same data tells the same story on every board.
+- Every rule above holds on every board.
+- One more thing could be removed. Remove it.
+
+Hand over with one or two sentences on the main idea, plus any decision the
+user must make.

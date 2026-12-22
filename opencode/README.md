@@ -50,6 +50,7 @@ skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
   reports, slides. Report voice and slot templates in `references/`.
 - **`security-review`** — read-only security review before releases.
 - **`drawio`** — diagrams, mockups, posters and infographics.
+- **`ui`** — UI wireframes and boards for phone, desktop and terminal; declutter existing screens.
 - **`zotero`** — audit a Zotero library against a report's citations; write JS for edits.
 - **`playwright-screenshot`** — drive a web app, take screenshots, prove a fix before/after.
 - **`playwright-video`** — captioned demo videos: clips per role, desktop and phone, joined with ffmpeg.
