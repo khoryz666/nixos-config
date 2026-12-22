@@ -1,116 +1,75 @@
 #!/usr/bin/env bash
-# Settings: one window that opens every settings tool on this system, like
-# Mint's System Settings. Win+X, the power-user menu key on Windows, opens it.
-# Network, Bluetooth, sound, power and the desktop itself open Noctalia's own
-# panels and settings window. `settings updates` runs only the update step.
+# settings: what each row in Settings (Win+X) opens, and the value beside it.
+#
+# INTENT
+# - One name for each setting, used by the Settings panel, by Open (Win+D) and by
+#   hand. The rows themselves are in noctalia/plugins/desk/lib/settings.luau.
+#   A row there with no case here does nothing, so change both together.
+# - Prefer the desktop's own keyboard-friendly panel. A terminal comes second.
+# - `values` must be quick and must never fail. A missing tool gives an empty
+#   value, not an empty Settings panel.
 set -euo pipefail
 
-title="Settings"
 repo="$HOME/nixos-config"
 
 in_terminal() {
-    wezterm start --always-new-process -- sh -c "$1; echo; printf 'Press Enter to close. '; read -r _"
+    setsid -f wezterm start --always-new-process -- sh -c "$1; echo; printf 'Press Enter to close. '; read -r _" > /dev/null 2>&1
+}
+desk() { noctalia msg panel-open "hongye/desk:$1" ${2:+"$2"}; }
+
+values() {
+    local wifi bluetooth sound scale battery mode days fingers version file
+    wifi=$(nmcli -t -f ACTIVE,SSID dev wifi list --rescan no 2>/dev/null | sed -n 's/^yes://p' | head -n1 || true)
+    bluetooth=$(noctalia msg bluetooth-status 2>/dev/null || true)
+    sound=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null \
+        | awk '{ print /MUTED/ ? "Muted" : sprintf("%d%%", $2 * 100 + 0.5) }' || true)
+    scale=$(niri msg --json outputs 2>/dev/null | jq -r '[.[] | .logical.scale // empty | . * 100 | round | "\(.)%"] | join(", ")' || true)
+    battery=""
+    for file in /sys/class/power_supply/BAT*/capacity; do
+        if [ -r "$file" ]; then battery="$(cat "$file")%"; fi
+    done
+    mode=$(powerprofilesctl get 2>/dev/null | sed 's/power-saver/Power saver/; s/balanced/Balanced/; s/performance/Performance/' || true)
+    days=$(( ($(date +%s) - $(jq '.nodes.nixpkgs.locked.lastModified' "$repo/flake.lock" 2>/dev/null || date +%s)) / 86400 ))
+    fingers=$(fprintd-list "$USER" 2>/dev/null | grep -c ' - #' || true)
+    version=$(nixos-version 2>/dev/null | cut -d. -f1,2 || true)
+    jq -n --arg wifi "${wifi:-Not connected}" --arg bluetooth "$bluetooth" --arg sound "$sound" --arg displays "$scale" \
+        --arg battery "$mode${battery:+, $battery}" --arg days "$days" \
+        --arg fingers "${fingers:-0}" --arg version "$version" --arg machine "$(save machine 2>/dev/null || true)" '
+        def cap: (.[0:1] | ascii_upcase) + .[1:];
+        {wifi: $wifi, bluetooth: ($bluetooth | cap), sound: $sound, displays: $displays, battery: $battery,
+         updates: (if $days == "0" then "Today" elif $days == "1" then "Yesterday" else "\($days) days ago" end),
+         fingerprint: (if $fingers == "0" then "None" elif $fingers == "1" then "1 finger" else "\($fingers) fingers" end),
+         about: ("NixOS " + $version), machine: $machine}'
 }
 
-# Fetch new package versions and rebuild. Nothing is committed; Win+Shift+S
-# saves the new flake.lock with the next change.
-updates() {
-    # The rebuild would switch in uncommitted edits, skipping Win+Shift+S's checks.
-    if [ -n "$(git -C "$repo" status --porcelain)" ]; then
-        zenity --error --title "Updates" --width 520 \
-            --text "$repo has uncommitted changes. Commit them with Win+Shift+S or discard them first." || true
-        return 0
-    fi
-    zenity --question --title "Updates" --width 520 \
-        --text "Fetch the newest package versions (nix flake update) and rebuild this machine now? This can take a while." \
-        || return 0
-    # A failed rebuild puts the old flake.lock back, so Win+Shift+S still builds.
-    in_terminal "(
-        cd '$repo' || exit 1
-        old=\$(mktemp); cp flake.lock \"\$old\"
-        echo 'Fetching updates...'
-        nix flake update || exit 1
-        echo; echo 'Rebuilding...'
-        if ! sudo nixos-rebuild switch --flake '$repo'; then
-            cp \"\$old\" flake.lock
-            echo; echo 'Rebuild failed; flake.lock is back to the previous package versions.'
-            exit 1
-        fi
-        echo; echo 'Updating Flatpak apps...'
-        sudo flatpak update --noninteractive -y
-        echo; echo 'Run Win+Shift+S to commit and push the new flake.lock.'
-    )"
-}
-
-configuration() {
-    local pick
-    pick=$(zenity --list --title "System configuration" --width 560 --height 300 \
-        --text "Programs, settings and shortcuts for this whole system live in ~/nixos-config.
-Win+Shift+S shows the diff, commits, pushes and rebuilds." \
-        --column id --column Action --hide-column 1 --print-column 1 \
-        edit "Open it in VSCodium" \
-        apply "Show diff, commit, push and rebuild now" \
-        update "Fetch package updates and rebuild now") || return 0
-    case "$pick" in
-        edit) codium "$repo" ;;
-        apply) in_terminal "apply" ;;
-        update) updates ;;
-    esac
-}
-
-about() {
-    zenity --info --title "About this computer" --width 480 --text "$(
-        printf 'Computer name: %s\n' "$(hostname)"
-        printf 'NixOS %s\n' "$(nixos-version)"
-        printf 'Kernel %s\n' "$(uname -r)"
-    )" || true
-}
-
-if [ "${1:-}" = updates ]; then
-    updates
-    exit 0
-fi
-
-while :; do
-    pick=$(zenity --list --title "$title" --width 460 --height 760 \
-        --text "Pick a setting." --column id --column Setting --hide-column 1 --print-column 1 \
-        wifi "Wi-Fi and network" \
-        bluetooth "Bluetooth" \
-        sound "Sound" \
-        power "Battery and power mode" \
-        displays "Displays (until logout)" \
-        desktop "Desktop: bar, theme, wallpaper, lock screen, night light" \
-        wallpaper "Wallpaper (browse Wallhaven)" \
-        printers "Printers" \
-        disks "USB drives" \
-        restore "Restore files from a snapshot" \
-        backup "Back up now (USB drive)" \
-        updates "Updates" \
-        config "System configuration: programs and settings" \
-        password "Change password" \
-        fingerprint "Add a fingerprint" \
-        shortcuts "Keyboard shortcuts (all of them, searchable)" \
-        welcome "Welcome: sign-ins and first-time app setup" \
-        about "About this computer") || exit 0
-    case "$pick" in
-        wifi) noctalia msg panel-toggle control-center network ;;
-        bluetooth) noctalia msg panel-toggle control-center bluetooth ;;
-        sound) noctalia msg panel-toggle control-center audio ;;
-        power) noctalia msg panel-toggle control-center power ;;
-        displays) noctalia msg panel-toggle raycursive/niri-displays:panel ;;
-        desktop) noctalia msg settings-open ;;
-        wallpaper) noctalia msg panel-toggle noctalia/wallhaven:browser ;;
-        printers) system-config-printer & ;;
-        disks) noctalia msg panel-toggle rylos/usb-manager:panel ;;
-        # Hourly, daily, weekly and monthly snapshots of / and /home (snapper).
-        restore) btrfs-assistant-launcher & ;;
-        backup) in_terminal "backup-setup" ;;
-        updates) updates ;;
-        config) configuration ;;
-        password) welcome password ;;
-        fingerprint) welcome fingerprint ;;
-        shortcuts) noctalia msg panel-toggle kenn/keybind-cheatsheet:cheatsheet ;;
-        welcome) welcome --all & ;;
-        about) about ;;
-    esac
-done
+case "${1:-}" in
+    "") desk settings ;;
+    values) values ;;
+    wifi) noctalia msg panel-open control-center network ;;
+    bluetooth) desk bluetooth ;;
+    printers) setsid -f system-config-printer > /dev/null 2>&1 ;;
+    disks) noctalia msg panel-open rylos/usb-manager:panel ;;
+    displays) noctalia msg panel-open raycursive/niri-displays:panel ;;
+    night) noctalia msg nightlight-toggle ;;
+    sound) noctalia msg panel-open control-center audio ;;
+    battery) noctalia msg panel-open control-center power ;;
+    wallpaper) noctalia msg panel-open noctalia/wallhaven:browser ;;
+    look) noctalia msg settings-open ;;
+    backups) desk backups ;;
+    restore) desk backups restore ;;
+    password) in_terminal "passwd" ;;
+    fingerprint) welcome step fingerprint ;;
+    updates) desk updates ;;
+    history) desk history ;;
+    files) setsid -f wezterm start --always-new-process --cwd "$repo" -- hx . > /dev/null 2>&1 ;;
+    # file and line are given by a failed save, so Enter lands on the mistake.
+    edit) setsid -f wezterm start --always-new-process --cwd "$repo" -- hx "${2:?file}:${3:-1}" > /dev/null 2>&1 ;;
+    diff) setsid -f wezterm start --always-new-process -- save show "${2:?save}" > /dev/null 2>&1 ;;
+    log) setsid -f wezterm start --always-new-process -- save log > /dev/null 2>&1 ;;
+    backup) in_terminal "backup-setup" ;;
+    pair) xdg-open "http://127.0.0.1:8384/" > /dev/null 2>&1 ;;
+    keys) desk keys ;;
+    setup) welcome --all ;;
+    about) in_terminal "echo \"\$(save machine)\"; nixos-version; uname -r; cat /sys/class/dmi/id/product_version" ;;
+    *) echo "settings: no such setting: $1" >&2; exit 2 ;;
+esac

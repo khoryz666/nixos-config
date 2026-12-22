@@ -1,139 +1,136 @@
 #!/usr/bin/env bash
-# Welcome: first-login setup as a checklist of steps. Niri starts it at every
-# login and it exits at once after one completed run; "Welcome" in the app
-# launcher (welcome --all) opens it again. Steps already done start unticked.
+# welcome: what Setup (noctalia/plugins/desk/setup.luau) does behind its screens.
+# niri starts plain `welcome` at every login. It opens Setup until Setup is done.
+#
+# INTENT
+# - Four things are needed before a new laptop is useful: a real password, the
+#   network, GitHub (so it can save), and five keys. Setup asks for those only.
+# - Everything else is optional, has its own `step` here and never blocks.
+# - Whether a step is done is read from the system, never remembered. Setup then
+#   shows the truth after a reinstall, a restore or a change made by hand.
+# - Passwords arrive in a file only the user can read, deleted on first read. An
+#   argument would be visible to every program that lists processes.
+#
+# DEBUG: `welcome status | jq`. To see Setup again: `welcome --all`.
 set -euo pipefail
 
 state="${XDG_STATE_HOME:-$HOME/.local/state}/nixos-config"
 marker="$state/welcome-done"
-# `welcome <step>` runs only that step, for Settings, and leaves the marker alone.
-one=
-case "${1:-}" in
-    --all) ;;
-    "") [ ! -e "$marker" ] || exit 0 ;;
-    *) one=$1 ;;
-esac
 
-title="Welcome"
-
-# Runs a command in a terminal window and waits until that window closes.
 in_terminal() {
-    wezterm start --always-new-process -- sh -c "$1; echo; printf 'Press Enter to close. '; read -r _"
+    setsid -f wezterm start --always-new-process -- sh -c "$1; echo; printf 'Press Enter to close. '; read -r _" > /dev/null 2>&1
 }
+open_setup() { noctalia msg panel-open hongye/desk:setup; }
+yes_no() { if "$@"; then echo true; else echo false; fi; }
 
 online() { [ "$(nmcli -t networking connectivity 2>/dev/null)" = full ]; }
-has_bluetooth() { [ -n "$(ls /sys/class/bluetooth 2>/dev/null)" ]; }
-github_ok() { gh auth status --hostname github.com >/dev/null 2>&1; }
-opencode_ok() { [ -s "${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json" ]; }
-claude_ok() { [ -s "$HOME/.claude/.credentials.json" ]; }
-syncthing_ok() { [ "$(grep -c '<device id=' "$HOME/.config/syncthing/config.xml" 2>/dev/null || true)" -gt 1 ]; }
-backup_ok() { [ -s /etc/restic/password ]; }
-has_fingerprint() { fprintd-list "$USER" 2>/dev/null | grep -q '^Using device'; }
-fingerprint_ok() { fprintd-list "$USER" 2>/dev/null | grep -q ' - #'; }
 # Flag left at boot by modules/system.nix while the password is still the first one.
 password_ok() { [ ! -e "/run/first-password/$USER" ]; }
+github_ok() { gh auth status --hostname github.com > /dev/null 2>&1; }
+has_fingerprint() { fprintd-list "$USER" 2>/dev/null | grep -q '^Using device'; }
+fingerprint_ok() { fprintd-list "$USER" 2>/dev/null | grep -q ' - #'; }
+files_ok() { [ "$(grep -c '<device id=' "$HOME/.config/syncthing/config.xml" 2>/dev/null || true)" -gt 1 ]; }
+backup_ok() { [ -s /etc/restic/password ]; }
+ai_ok() { [ -s "${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json" ] && [ -s "$HOME/.claude/.credentials.json" ]; }
 
-# tick <done-test> <id> <label>: a checklist row, ticked when the step is not done.
-rows=()
-tick() {
-    if "$1"; then rows+=(FALSE "$2" "$3 (done)"); else rows+=(TRUE "$2" "$3"); fi
+# Reads a secret once and removes it.
+take() {
+    local value
+    value=$(cat -- "$1")
+    rm -f -- "$1"
+    printf '%s' "$value"
 }
-tick password_ok password "Change your password (it is still the first one)"
-tick online wifi "Connect to Wi-Fi"
-if has_bluetooth; then rows+=(FALSE bluetooth "Pair Bluetooth devices"); fi
-if has_fingerprint; then tick fingerprint_ok fingerprint "Add a fingerprint for sudo, admin prompts and the lock screen"; fi
-tick github_ok github "Sign in to GitHub: gh, git push over SSH"
-tick opencode_ok opencode "Sign in to an AI provider for opencode"
-tick claude_ok claude "Sign in to Claude Code"
-tick syncthing_ok files "Restore files from your other machine (Syncthing)"
-tick backup_ok backup "Back up this machine to the USB drive"
-rows+=(TRUE apps "Open apps that need a sign-in: Steam, Chrome, Telegram and more")
 
-if [ -n "$one" ]; then
-    steps=$one
-else steps=$(zenity --list --checklist --title "$title" --width 560 --height 520 \
-    --text "Pick what to set up now. Each step opens its own window." \
-    --column "" --column id --column Step --hide-column 2 --print-column 2 --separator " " \
-    "${rows[@]}") || exit 0
-fi
-
-for step in $steps; do
-    case "$step" in
-        password)
-            in_terminal "passwd && rm -f /run/first-password/$USER"
-            ;;
-        wifi)
-            # Noctalia's network panel asks for the Wi-Fi password itself. Wait
-            # for OK, because the GitHub step needs the connection.
-            noctalia msg panel-toggle control-center network || true
-            zenity --info --title "$title" --width 420 --text "Pick your network in the panel, then press OK." || true
-            ;;
-        bluetooth)
-            noctalia msg panel-toggle control-center bluetooth || true
-            zenity --info --title "$title" --width 420 --text "Pair your devices in the panel, then press OK." || true
-            ;;
-        fingerprint)
-            in_terminal "echo 'Touch the reader until it says enroll-completed.'; fprintd-enroll"
-            ;;
-        github)
-            if ! online; then
-                zenity --warning --title "$title" --text "No internet connection, skipping GitHub." || true
-                continue
-            fi
-            # gh creates an SSH key, uploads it and signs in through the browser.
-            # The same key lets Win+Shift+S push ~/nixos-config.
-            in_terminal "gh auth login --hostname github.com --git-protocol ssh --web"
-            ;;
-        files)
-            # The Syncthing service from software.nix is already running.
-            xdg-open "http://127.0.0.1:8384/" >/dev/null 2>&1 || true
-            zenity --info --title "$title" --width 460 --text "In Syncthing, add this computer to the other machine's device list, then share the folder.
-The files arrive in ~/Documents." || true
-            ;;
-        backup)
-            in_terminal "backup-setup"
-            ;;
-        opencode)
-            in_terminal "opencode auth login"
-            ;;
-        claude)
-            # The first start walks through the theme and the sign-in.
-            in_terminal "echo 'Follow the sign-in, then type /exit.'; claude"
-            ;;
-        apps)
-            # Each app opens in its own window and stays open; sign in at any pace.
-            apps=$(zenity --list --checklist --title "$title" --width 560 --height 520 \
-                --text "These apps keep their own accounts. Pick the ones to open now.
-Steam: for Windows games, turn on Settings > Compatibility > Steam Play for all titles.
-WhatsApp, Teams and other web apps: open the site in Chrome, then
-menu > Cast, save and share > Install page as app. It then shows in the launcher." \
-                --column "" --column cmd --column App --hide-column 2 --print-column 2 --separator " " \
-                TRUE steam "Steam" \
-                TRUE google-chrome-stable "Google Chrome (sync bookmarks and passwords)" \
-                TRUE Telegram "Telegram" \
-                TRUE discord "Discord" \
-                FALSE zoom "Zoom" \
-                FALSE obsidian "Obsidian (open or create a vault)" \
-                FALSE zotero "Zotero (sync library)" \
-                FALSE codium "VSCodium") || continue
-            for app in $apps; do
-                setsid -f "$app" >/dev/null 2>&1 || true
-            done
-            ;;
-    esac
-done
-
-[ -z "$one" ] || exit 0
-mkdir -p "$state"
-date -Iseconds > "$marker"
-zenity --info --title "$title" --width 440 --text "All set.
-
-Win+D  open an app
-Win+T  terminal
-Win+E  files
-Win+X  settings, updates, this system's configuration
-Win+Shift+S  save and apply: commit, push, rebuild
-Win+Shift+/  every shortcut, searchable
-Ctrl+Alt+Delete  lock, log out, restart, shut down
-
-Run Welcome from the app launcher to see this again." || true
+case "${1:-}" in
+    "")
+        [ ! -e "$marker" ] || exit 0
+        # niri starts this at the same moment as Noctalia, so wait for the panel
+        # to exist. A minute covers a slow first boot.
+        for _ in $(seq 60); do
+            if open_setup > /dev/null 2>&1; then exit 0; fi
+            sleep 1
+        done
+        ;;
+    --all) open_setup ;;
+    finish)
+        mkdir -p "$state"
+        date -Iseconds > "$marker"
+        ;;
+    status)
+        jq -n --argjson password "$(yes_no password_ok)" --argjson wifi "$(yes_no online)" \
+            --argjson github "$(yes_no github_ok)" --argjson reader "$(yes_no has_fingerprint)" \
+            --argjson fingerprint "$(yes_no fingerprint_ok)" --argjson files "$(yes_no files_ok)" \
+            --argjson backup "$(yes_no backup_ok)" --argjson ai "$(yes_no ai_ok)" \
+            '{password: $password, wifi: $wifi, github: $github, reader: $reader,
+              fingerprint: $fingerprint, files: $files, backup: $backup, ai: $ai}'
+        ;;
+    password)
+        # The old password is known: it is the first one from modules/system.nix.
+        # passwd (not chpasswd) is used so that PAM also re-encrypts the keyring,
+        # and it needs no root.
+        new=$(take "${2:?file with the new password}")
+        if output=$(printf '%s\n%s\n%s\n' changeme "$new" "$new" | passwd 2>&1); then
+            rm -f "/run/first-password/$USER"
+        else
+            # passwd says why on its last useful line, such as "too short".
+            grep -iE 'bad|short|simpl|match|common|same|dictionary' <<< "$output" | tail -n1 | sed 's/^BAD PASSWORD: //' >&2 \
+                || echo "That password was not accepted." >&2
+            exit 1
+        fi
+        ;;
+    wifi-list)
+        # Strongest first, one line for each network name. nmcli escapes ":" in
+        # names, so the name is read last and unescaped.
+        nmcli -t -f ACTIVE,SIGNAL,SECURITY,SSID dev wifi list --rescan "${2:-auto}" 2>/dev/null \
+            | awk -F: '{ name = $0; sub(/^[^:]*:[^:]*:[^:]*:/, "", name); gsub(/\\:/, ":", name)
+                if (name != "" && !seen[name]++) print $1 "\t" $2 "\t" $3 "\t" name }' \
+            | jq -R 'split("\t") | {on: (.[0] == "yes"), signal: (.[1] | tonumber), locked: (.[2] != ""), name: .[3]}' \
+            | jq -s 'sort_by((.on | not), -.signal) | .[0:6]'
+        ;;
+    wifi-join)
+        name=${2:?network}
+        if [ -n "${3:-}" ]; then
+            # nmcli takes the password as an argument only. It is visible in the
+            # process list for a moment, on a laptop with one user.
+            nmcli --wait 25 dev wifi connect "$name" password "$(take "$3")" > /dev/null
+        else
+            nmcli --wait 25 dev wifi connect "$name" > /dev/null
+        fi
+        ;;
+    github)
+        # Streams JSON lines: {"state": "code", "code": ...}, then done or failed.
+        # gh without a terminal prints the code and waits, but does not make an
+        # SSH key, so that part is done here. Saving pushes over SSH.
+        say() { jq -nc --arg state "$1" --arg code "${2:-}" '{state: $state, code: $code}'; }
+        key="$HOME/.ssh/id_ed25519"
+        if [ ! -e "$key" ]; then
+            mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+            ssh-keygen -q -t ed25519 -N "" -C "$(save machine)" -f "$key"
+        fi
+        while IFS= read -r line; do
+            code=$(grep -oE '[A-Z0-9]{4}-[A-Z0-9]{4}' <<< "$line" || true)
+            [ -z "$code" ] || say code "$code"
+        done < <(gh auth login --hostname github.com --git-protocol ssh --skip-ssh-key --web \
+            --scopes admin:public_key < /dev/null 2>&1)
+        if github_ok; then
+            gh ssh-key add "$key.pub" --title "$(save machine)" > /dev/null 2>&1 || true # already there is fine
+            checkout || true # link ~/nixos-config to its history now, not at next login
+            say "done"
+        else
+            say failed
+        fi
+        ;;
+    step)
+        case "${2:-}" in
+            fingerprint) in_terminal "echo 'Touch the reader until it says enroll-completed.'; fprintd-enroll" ;;
+            files) xdg-open "http://127.0.0.1:8384/" > /dev/null 2>&1 ;;
+            backup) in_terminal "backup-setup" ;;
+            ai) in_terminal "opencode auth login; echo 'Next is Claude Code. Sign in, then type /exit.'; claude" ;;
+            apps)
+                for app in google-chrome-stable Telegram discord; do setsid -f "$app" > /dev/null 2>&1 || true; done
+                ;;
+            *) echo "welcome step fingerprint | files | backup | ai | apps" >&2; exit 2 ;;
+        esac
+        ;;
+    *) echo "welcome [--all] | status | finish | password FILE | wifi-list | wifi-join NAME [FILE] | github | step NAME" >&2; exit 2 ;;
+esac
