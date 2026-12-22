@@ -49,6 +49,7 @@ in
     "opencode/opencode.json"
     "opencode/cli.json"
     "opencode/skills"
+    "opencode/learned/preferences.md"
     "wezterm/wezterm.lua"
     "noctalia/config.toml"
   ] (path: { source = link path; }) // {
