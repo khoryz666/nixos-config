@@ -101,7 +101,7 @@ while :; do
         backup) in_terminal "backup-setup" ;;
         updates) updates ;;
         config) configuration ;;
-        password) in_terminal "passwd" ;;
+        password) in_terminal "passwd && rm -f /run/first-password/$USER" ;;
         fingerprint) in_terminal "echo 'Touch the reader until it says enroll-completed.'; fprintd-enroll" ;;
         shortcuts) noctalia msg panel-toggle kenn/keybind-cheatsheet:cheatsheet ;;
         welcome) welcome --all & ;;
