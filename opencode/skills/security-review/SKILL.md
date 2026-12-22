@@ -9,39 +9,40 @@ description: >-
 
 # security-review
 
-Review only. Do not edit files unless the user asks.
+Review only. Edit nothing unless asked.
 
 ## Method
-Read the actual code, not only comments. Trace attacker-controlled input from
-entry to trust boundary to sink. Verify a suspected bug with a test or command
-when possible. Report no speculative finding without a path.
+
+```
+attacker input ──▶ entry point ──▶ trust boundary ──▶ sink
+```
+
+Trace that path in the actual code, not comments. Verify with a test or command
+where possible. No finding without a path.
 
 Start with `python3 <skill>/scripts/find_secrets.py` (tracked files) and
-`find_secrets.py history` (every added line, all branches); output is
-redacted. A hit in history needs rotation, not just deletion.
+`find_secrets.py history` (all added lines, all branches). Output is redacted.
+A hit in history needs rotation, not just deletion.
 
 ## Checklist
-- **Secrets and PII:** keys, tokens, `.env`, SSH keys, client names, document
-  content in logs, fixtures, commits and error messages.
-- **Data flow:** local-only processing, network calls, telemetry, model
-  providers, uploads, temp files, backups and deletion.
-- **Files:** path traversal, symlinks, zip bombs, malicious PDF/DOCX/ODT/archive
-  input, unsafe extraction, temp permissions, TOCTOU.
-- **Auth and local API:** token generation, bind address, CSRF, rate limits,
-  privilege, session lifetime.
-- **Dependencies:** lockfile, install scripts, versions, abandoned packages,
-  supply-chain risk.
-- **LLM-specific:** prompt injection from untrusted documents, tool permissions,
-  model output executed as code, model downloads, data sent to providers.
-- **Errors and logs:** no secrets or document content; no stack traces shown to
-  users.
-- **Retention:** index, cache, backups and deletion actually remove the data.
 
-For a local legal-document app, also check: client-file confidentiality, index
-and temp storage permissions, PDF parsing of hostile files, local API exposure,
-embedding/model downloads, and whether any document content leaves the machine.
+| Area | Look for |
+|---|---|
+| Secrets and PII | keys, tokens, `.env`, SSH keys, client names, document text in logs, fixtures, commits, errors |
+| Data flow | network calls, telemetry, model providers, uploads, temp files, backups |
+| Files | path traversal, symlinks, zip bombs, hostile PDF, DOCX, ODT or archives, temp permissions, TOCTOU |
+| Auth and local API | token generation, bind address, CSRF, rate limits, privilege, session lifetime |
+| Dependencies | lockfile, install scripts, abandoned packages, supply chain |
+| LLM | prompt injection from documents, tool permissions, output run as code, model downloads, data sent out |
+| Errors and logs | no secrets, no document text, no stack traces to users |
+| Retention | index, cache, backups and deletion really remove data |
+
+A local legal-document app also needs client-file confidentiality, index and
+temp permissions, hostile PDF parsing, local API exposure, and proof no
+document text leaves the machine.
 
 ## Output
-Three lists: **must fix**, **should fix**, **notes**. For each finding give:
-what, where, impact, fix, and the check that proves it. Redact secrets. Never
-test against third-party systems or real client data.
+
+Follows the `write` skill. Three sections, **Must fix**, **Should fix**,
+**Notes**. Each finding is a table row of what, where, impact, fix and proving
+check. Redact secrets. Never test third-party systems or real client data.
