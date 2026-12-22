@@ -15,6 +15,12 @@ in_terminal() {
 # Fetch new package versions and rebuild. Nothing is committed; Win+Shift+S
 # saves the new flake.lock with the next change.
 updates() {
+    # The rebuild would switch in uncommitted edits, skipping Win+Shift+S's checks.
+    if [ -n "$(git -C "$repo" status --porcelain)" ]; then
+        zenity --error --title "Updates" --width 520 \
+            --text "$repo has uncommitted changes. Commit them with Win+Shift+S or discard them first." || true
+        return 0
+    fi
     zenity --question --title "Updates" --width 520 \
         --text "Fetch the newest package versions (nix flake update) and rebuild this machine now? This can take a while." \
         || return 0

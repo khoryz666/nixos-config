@@ -20,7 +20,7 @@ let
   };
   settings = pkgs.writeShellApplication {
     name = "settings"; # control panel, Win+X
-    runtimeInputs = with pkgs; [ zenity wezterm system-config-printer fprintd ];
+    runtimeInputs = with pkgs; [ zenity wezterm system-config-printer fprintd git ];
     text = builtins.readFile ../bin/settings.sh;
   };
   # Updates are manual, so say so once the pinned nixpkgs is a week old. Read from
