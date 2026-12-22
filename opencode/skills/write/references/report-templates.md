@@ -13,6 +13,23 @@ pick 3 to 6 patterns, keep the source's nouns and terms, then check against
 - The current [X] is a trade-off, as this review shows.
 - For the problem mentioned previously, there is [another option].
 - This project develops [name], which is [category].
+- [Concept] ranges from [A] and [B] to [C] and [D].
+- [Concept], also known as [alias], is [definition] [cite].
+- This study sets out to find the effects of [X] on [Y].
+
+## Giving background
+
+- [Organisation], formerly [old name], is a [nationality] [industry] company owned by [parent] since [year].
+- It was founded in [year] in [place] by [founder], who [background].
+- It is the [rank] [category] in the world after [rival] and operates in more than [n] countries.
+- [X] dates back to the [decade], when [early form] became a way to [purpose] [cite].
+- In the [decade], advances in [A] and [B] opened the way for [C].
+- [Event A] and [event B] accelerated the use of [X] as a way to overcome [constraint A] and [constraint B] [cite].
+
+## Stating a thesis
+
+- [Problem] is caused by [cause 1] and [cause 2], and leads to [effect 1] and [effect 2].
+- This essay discusses [n] [factors], namely [factor 1], [factor 2] and [factor 3].
 
 ## Defining a term
 
@@ -43,6 +60,22 @@ pick 3 to 6 patterns, keep the source's nouns and terms, then check against
 - [X] which contain [Y] are also protected by [law] [cite].
 - [Group] elsewhere also give similar [thing].
 - [Group] already spend [amount] of their [time] on [activity] [cite].
+- A survey of [respondents] from [n] countries found that [n]% believe [claim] [cite].
+- [Author] ([year]) observed [finding], indicating a strong relationship between [A] and [B].
+- The poorest [n]% hold only [n]% of [whole], while the richest [n]% hold more than [n]% [cite].
+- Between [year] and [year], [measure] rose by [n]% for [group A] but fell by [n] percentage points for [group B] [cite].
+
+## Arguing cause and effect
+
+- [Cause] causes [problem], as [event] shows.
+- [Problem] leads to [effect]. This is clearest in [setting], where [condition].
+- [Effect] is another effect of [problem].
+- [Problem] within [scope] is also a result of [cause], such as [example].
+- [First | Second | Third], [group] [effect] because of [cause].
+- A rise in [input] increases [actor]'s [cost], which may reduce [profit] or raise [price].
+- To respond, [actor] may [option A] or [option B].
+- This shifts the [curve] to the [left | right].
+- [Actor] becomes more exposed to [risk] when [condition].
 
 ## Introducing a prior study
 
@@ -165,6 +198,21 @@ pick 3 to 6 patterns, keep the source's nouns and terms, then check against
 - This is equally important for this project, as it means that [X] no longer requires [Y].
 - [X] after [event], which means [consequence].
 
+## Analysing an organisation
+
+- The first [strength | weakness | opportunity | threat] of [organisation] is [point].
+- This allows [organisation] to [benefit].
+- [Organisation]'s [metric] is [value], against [value] for [rival A] and [value] for [rival B].
+- According to [framework] [cite], [organisation] follows a [strategy] strategy by [method].
+- [Organisation]'s [revenue] rose by [n]% to [value] in [year].
+
+## Recommending action
+
+- To use its [strengths] and [opportunities], [organisation] can [action A] and [action B].
+- [Organisation] should [action]. For example, it can [specific step].
+- To overcome [weakness], [organisation] should [action], because [reason].
+- By [action], [organisation] can [outcome].
+
 ## Stating assumptions, rules and plans
 
 - This project assumes that [actor] [does A], then [does B].
@@ -173,6 +221,15 @@ pick 3 to 6 patterns, keep the source's nouns and terms, then check against
 - [Actor] must [A], and [B] before [C] [cite].
 - [X] needs only [A] and [B], and is included in [phase].
 - Meanwhile [A], [B] and [C] are planned extensions that are reserved for [phase] and will be measured against [baseline].
+
+## Describing a survey method
+
+- This study used a [design], which collects data by [method].
+- A [instrument] of [n] questions on [topic] was built with [tool] and sent to [n] [participants] through [channel].
+- Participants were chosen at random from [population].
+- [Tool] was chosen for analysis because it supports [feature A], [feature B] and [feature C].
+- The data was first [step 1], then [step 2] to remove [problem].
+- A [chart type] was chosen because it shows [property] across [categories].
 
 ## Describing your own implementation
 
@@ -249,6 +306,20 @@ pick 3 to 6 patterns, keep the source's nouns and terms, then check against
 - In several [items], small [unrelated parts] were attached to the [target] or small [leftovers] remained after [phase], resulting in distorted [results].
 - These distortions affected the [feature] produced by [process] and altered [features] such as [feature 1] and [feature 2], leading to incorrect [classification].
 - Although adjusting the [parameter] improved the overall performance, further improvements would require stronger [method A] and [method B] techniques rather than additional tuning of the [classifier].
+
+## Stating a study's limits
+
+- Several factors limit the [accuracy] of this study. The first is [factor].
+- The study did not record [detail A], [detail B] or [detail C], so the results may not apply to [wider population].
+- The sample came only from [group], whose [property] may differ from [other group], so the results may be biased.
+- Time limits kept the sample to [n] [participants], which reduces statistical power.
+
+## Concluding
+
+- In conclusion, [X] offers [A], [B] and [C]. However, its success depends on [factor 1], [factor 2] and [factor 3].
+- [Problem] is driven by [cause 1] and [cause 2], which harm [effect 1] and [effect 2].
+- Addressing [problem] needs [action A], [action B] and [action C].
+- Going forward, [actor] needs to [action] while [condition].
 
 ## Future work
 
