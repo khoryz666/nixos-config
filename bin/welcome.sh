@@ -6,7 +6,13 @@ set -euo pipefail
 
 state="${XDG_STATE_HOME:-$HOME/.local/state}/nixos-config"
 marker="$state/welcome-done"
-if [ "${1:-}" != --all ] && [ -e "$marker" ]; then exit 0; fi
+# `welcome <step>` runs only that step, for Settings, and leaves the marker alone.
+one=
+case "${1:-}" in
+    --all) ;;
+    "") [ ! -e "$marker" ] || exit 0 ;;
+    *) one=$1 ;;
+esac
 
 title="Welcome"
 
@@ -43,10 +49,13 @@ tick syncthing_ok files "Restore files from your other machine (Syncthing)"
 tick backup_ok backup "Back up this machine to the USB drive"
 rows+=(TRUE apps "Open apps that need a sign-in: Steam, Chrome, Telegram and more")
 
-steps=$(zenity --list --checklist --title "$title" --width 560 --height 520 \
+if [ -n "$one" ]; then
+    steps=$one
+else steps=$(zenity --list --checklist --title "$title" --width 560 --height 520 \
     --text "Pick what to set up now. Each step opens its own window." \
     --column "" --column id --column Step --hide-column 2 --print-column 2 --separator " " \
     "${rows[@]}") || exit 0
+fi
 
 for step in $steps; do
     case "$step" in
@@ -114,6 +123,7 @@ menu > Cast, save and share > Install page as app. It then shows in the launcher
     esac
 done
 
+[ -z "$one" ] || exit 0
 mkdir -p "$state"
 date -Iseconds > "$marker"
 zenity --info --title "$title" --width 440 --text "All set.
