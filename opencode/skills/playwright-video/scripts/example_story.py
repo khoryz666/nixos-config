@@ -26,7 +26,7 @@ def login(page, email, home):
 
 
 def intro(page):
-    title_card(page, "Product · What's new", "One order from start to finish, in time order.", hold=5)
+    title_card(page, "What's new", "One order from start to finish, in time order.", hold=5)
     login(page, "clerk@example.com", "/clerk")
     caption(page, "The clerk opens the new <b>Orders</b> page.")
     click(page, page.get_by_role("link", name="Orders"))
@@ -40,7 +40,7 @@ def create_order_off_camera(page):
 
 
 def manager_sees_it(page):
-    title_card(page, "Step 2 · Manager", "What the manager sees, and when.")
+    title_card(page, "Step 2: Manager", "What the manager sees, and when.")
     login(page, "manager@example.com", "/manager")
     caption(page, "The order shows up here <b>as soon as</b> the clerk submits it.")
 
