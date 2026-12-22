@@ -23,6 +23,12 @@ in
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+  # A calm screen for the disk passphrase instead of boot text.
+  # INTENT: looks only. If a laptop ever fails to ask for its passphrase, pick the
+  # previous boot entry and remove these three lines. Esc shows the boot text.
+  boot.plymouth = { enable = true; theme = "spinner"; };
+  boot.kernelParams = [ "quiet" ];
+  boot.consoleLogLevel = 3;
 
   networking.networkmanager.enable = true;
   time.timeZone = "Asia/Kuala_Lumpur";
