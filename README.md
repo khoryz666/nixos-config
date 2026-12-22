@@ -1,15 +1,15 @@
 # nixos-config
 
-A complete Linux desktop for programmers, kept in one Git repository. Two
-commands install it on a laptop, and a short checklist sets it up on first
+A complete Linux desktop for programmers, kept in one Git repository. One
+command installs it on a laptop, and a short Setup gets it ready on first
 login. The same repository rebuilds the same system on the next laptop.
 
 ![Desktop](docs/screenshots/desktop.png)
 
 | | |
 |---|---|
-| ![Login](docs/screenshots/login.png) | ![Setup before this version](docs/screenshots/welcome.png) |
-| ![Settings](docs/screenshots/settings.png) | ![Shortcuts](docs/screenshots/shortcuts.png) |
+| ![Login](docs/screenshots/login.png) | ![Setup](docs/screenshots/setup.png) |
+| ![Settings](docs/screenshots/settings.png) | ![Keys](docs/screenshots/keys.png) |
 
 ## Coming from Ubuntu or Fedora
 
