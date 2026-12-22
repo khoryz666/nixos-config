@@ -15,7 +15,7 @@ let
   # Login: attach the checkout made below to GitHub history.
   checkout = pkgs.writeShellApplication {
     name = "checkout"; # see ../bin/checkout.sh
-    runtimeInputs = with pkgs; [ git openssh coreutils ];
+    runtimeInputs = with pkgs; [ git openssh coreutils libnotify ];
     text = builtins.readFile ../bin/checkout.sh;
   };
   settings = pkgs.writeShellApplication {
