@@ -14,7 +14,8 @@ set -euo pipefail
 
 answers="${XDG_RUNTIME_DIR:-/tmp}/nixos-config/bt-answer"
 
-powered() { bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; }
+# Read whole first: under pipefail, grep -q stopping early can fail the pipe.
+powered() { grep -q 'Powered: yes' <<< "$(bluetoothctl show 2>/dev/null || true)"; }
 
 kind() {
     case "$1" in

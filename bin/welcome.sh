@@ -27,8 +27,11 @@ online() { [ "$(nmcli -t networking connectivity 2>/dev/null)" = full ]; }
 # Flag left at boot by modules/system.nix while the password is still the first one.
 password_ok() { [ ! -e "/run/first-password/$USER" ]; }
 github_ok() { gh auth status --hostname github.com > /dev/null 2>&1; }
-has_fingerprint() { fprintd-list "$USER" 2>/dev/null | grep -q '^Using device'; }
-fingerprint_ok() { fprintd-list "$USER" 2>/dev/null | grep -q ' - #'; }
+# Read whole, then searched: under pipefail, grep -q stopping early can make
+# fprintd-list fail on a closed pipe and turn a yes into a no.
+fingers() { fprintd-list "$USER" 2>/dev/null || true; }
+has_fingerprint() { grep -q '^Using device' <<< "$(fingers)"; }
+fingerprint_ok() { grep -q ' - #' <<< "$(fingers)"; }
 # Each device is listed again under every folder it shares, and the defaults hold
 # an empty one, so distinct ids are counted. This laptop is one of them.
 files_ok() { [ "$(grep -o '<device id="[^"]\+"' "$HOME/.config/syncthing/config.xml" 2>/dev/null | sort -u | wc -l)" -gt 1 ]; }

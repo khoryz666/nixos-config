@@ -55,7 +55,8 @@ case "${1:-}" in
         [[ "$name" =~ ^[A-Za-z0-9_][A-Za-z0-9_+-]*(\.[A-Za-z0-9_][A-Za-z0-9_+-]*)*$ ]] \
             || { echo "Not a program name: $name" >&2; exit 2; }
         grep -qF "$marker" "$list" || { echo "The line \"$marker\" is missing from modules/software.nix." >&2; exit 1; }
-        if sed 's/#.*//' "$list" | tr -s ' \t[]();' '\n' | grep -qxF -- "$name"; then
+        # Read whole first: under pipefail, grep -q stopping early can fail the pipe.
+        if grep -qxF -- "$name" <<< "$(sed 's/#.*//' "$list" | tr -s ' \t[]();' '\n')"; then
             echo "$name is already in your system." >&2
             exit 0
         fi
