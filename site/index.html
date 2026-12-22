@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nixos-config, a keyboard driven laptop</title>
+<meta name="description" content="A keyboard driven Linux laptop. The bottom of the screen always shows which keys you can press.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<!--
+  INTENT
+  - This page answers one question: what is this, and do I want it? How to install
+    and use it is on the other pages. How to change the repository is in README.md.
+    Every fact lives in one of those places only.
+  - The demo comes first because it makes the point better than words. See desk.js.
+  - The sections walk down the hills of the wallpaper. See style.css.
+  - The top of the page is copied in all four files. There is no build step, so
+    change it in each.
+-->
+<body>
+<header class="wrap top">
+<a href="./">nixos-config</a>
+<nav aria-label="Site">
+<a href="install.html">Install</a>
+<a href="keys.html">Keys</a>
+<a href="everyday.html">Everyday</a>
+<a href="https://github.com/khoryz666/nixos-config">GitHub</a>
+</nav>
+</header>
+
+<main>
+<div class="hero">
+<div class="ground" aria-hidden="true">
+<svg class="hill" aria-hidden="true" viewBox="0 0 1280 140" preserveAspectRatio="none"><path d="M0 100 Q160 20 320 70 T640 40 T960 80 T1280 30 V140 H0Z" fill="var(--hill1)"/></svg>
+<i></i>
+</div>
+<div class="sun" aria-hidden="true"></div>
+<div class="wrap" style="position: relative; padding-top: clamp(64px, 5.6vw, 76px); padding-bottom: clamp(36px, 4vw, 52px)">
+<h1>Keyboard driven.<br>Nothing to memorise.</h1>
+<p class="lead">A Linux laptop that always shows which keys you can press, right at the bottom of the screen. Try it below.</p>
+</div>
+
+<div class="wrap" style="position: relative">
+<div class="screen">
+<svg aria-hidden="true" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice">
+  <circle cx="930" cy="212" r="58" fill="#f0dcc6"/>
+  <path d="M0 330 Q160 250 320 300 T640 270 T960 310 T1280 260 V800 H0Z" fill="#8fa2b4"/>
+  <path d="M0 430 Q200 340 420 400 T820 370 T1280 400 V800 H0Z" fill="#6d869b"/>
+  <path d="M0 540 Q240 440 520 510 T980 470 T1280 520 V800 H0Z" fill="#4b667c"/>
+  <path d="M0 650 Q300 560 640 620 T1280 600 V800 H0Z" fill="#2f485c"/>
+  <path d="M0 740 Q360 670 760 720 T1280 700 V800 H0Z" fill="#1d303f"/>
+</svg>
+<div class="bar"><b>1</b><span>2026-12-22 16:23</span><span class="state">1 unsaved</span></div>
+
+<div class="window" data-screen="term" hidden><code>~ <span style="background: var(--pale)">&nbsp;</span></code></div>
+
+<div class="window" data-screen="files" hidden>
+<div class="title">Home</div>
+<div class="row">Documents</div>
+<div class="row">Downloads</div>
+<div class="row">Music</div>
+<div class="row">Pictures</div>
+<div class="row">Projects</div>
+<div class="row">Videos</div>
+</div>
+
+<div class="panel" data-screen="open" hidden>
+<div class="field">Open anything</div>
+<div class="row" data-to="term">Terminal</div>
+<div class="row" data-to="files">Files</div>
+<div class="row" data-to="settings">Settings</div>
+<div class="row" data-to="save">Save changes</div>
+<div class="row" data-to="keys">Keys</div>
+</div>
+
+<div class="panel" data-screen="settings" hidden>
+<div class="title">Settings</div>
+<div class="row">Connections</div>
+<div class="row">Screen and sound</div>
+<div class="row">Look</div>
+<div class="row">Safety</div>
+<div class="row">System</div>
+</div>
+
+<div class="panel" data-screen="save" style="padding: 18px 26px" hidden>
+<div class="title" style="padding-left: 0">Save</div>
+<strong>Programs</strong><br>
+<code class="was">Was simple-scan</code><br>
+<code class="now">Now simple-scan blender</code>
+<div style="margin-top: 18px"><span class="choice">Save and apply</span><span class="choice">Try until restart</span></div>
+</div>
+
+<div class="panel" data-screen="keys" hidden>
+<div class="field">Find any key</div>
+<div class="tip"><kbd>Win</kbd> <kbd>D</kbd>&ensp;Open anything</div>
+<div class="tip"><kbd>Win</kbd> <kbd>T</kbd>&ensp;Terminal</div>
+<div class="tip"><kbd>Win</kbd> <kbd>S</kbd>&ensp;Save the system</div>
+<div class="tip"><kbd>Win</kbd> <kbd>Q</kbd>&ensp;Close</div>
+</div>
+</div>
+</div>
+<div class="wrap dock"><div tabindex="-1" role="group" aria-label="Keys you can press now"></div></div>
+<p class="wrap note" style="position: relative">On the laptop you hold Win with the sand coloured keys. Here the letter is enough.</p>
+</div>
+
+<svg class="hill" aria-hidden="true" viewBox="0 0 1280 140" preserveAspectRatio="none" style="background: var(--hill1)"><path d="M0 100 Q200 10 420 70 T820 40 T1280 70 V140 H0Z" fill="var(--hill2)"/></svg>
+<section class="band h2">
+<div class="wrap">
+<h2>The keys change with what you are doing</h2>
+<div class="apps">
+<div><h3>Terminal</h3><div class="keys"><span><kbd>Tab</kbd>Complete</span><span><kbd>Up</kbd>Last command</span><span><kbd>Ctrl</kbd><kbd>R</kbd>Search commands</span></div></div>
+<div><h3>Editor</h3><div class="keys"><span><kbd>i</kbd>Type</span><span><kbd>Ctrl</kbd><kbd>S</kbd>Save file</span><span><kbd>u</kbd>Undo</span><span><kbd>Space</kbd><kbd>f</kbd>Find file</span></div></div>
+<div><h3>Files</h3><div class="keys"><span><kbd>Enter</kbd>Go in</span><span><kbd>Ctrl</kbd><kbd>F</kbd>Find</span><span><kbd>F2</kbd>Rename</span><span><kbd>Del</kbd>Trash</span></div></div>
+<div><h3>Browser</h3><div class="keys"><span><kbd>Ctrl</kbd><kbd>T</kbd>New tab</span><span><kbd>Ctrl</kbd><kbd>L</kbd>Address</span><span><kbd>Alt</kbd><kbd>Left</kbd>Back</span></div></div>
+</div>
+<p class="lead" style="margin: 0">The mouse still works. You will mostly want it in the browser.</p>
+</div>
+</section>
+
+<svg class="hill" aria-hidden="true" viewBox="0 0 1280 140" preserveAspectRatio="none" style="background: var(--hill2)"><path d="M0 120 Q240 20 520 90 T980 50 T1280 100 V140 H0Z" fill="var(--hill3)"/></svg>
+<section class="band h3">
+<div class="wrap split">
+<div>
+<h2>The whole laptop in one repository</h2>
+<p>Add a program to the list, press Win S, and the system rebuilds itself. Install from the same repository on your next laptop and you get the same system.</p>
+</div>
+<pre class="file"><i>modules/software.nix
+
+# apps</i>
+google-chrome obsidian zotero telegram-desktop
+drawio obs-studio libreoffice
+simple-scan <mark>blender</mark></pre>
+</div>
+</section>
+
+<svg class="hill" aria-hidden="true" viewBox="0 0 1280 140" preserveAspectRatio="none" style="background: var(--hill3)"><path d="M0 100 Q300 10 640 70 T1280 50 V140 H0Z" fill="var(--hill4)"/></svg>
+<section class="band h4">
+<div class="wrap">
+<h2>Something broke? Restart</h2>
+<p>The boot menu keeps earlier versions of the system for 14 days. Pick the last one that worked and carry on.</p>
+<code class="boot"><i>NixOS, today 16:23</i><b>NixOS, yesterday 18:32</b><i>NixOS, Sunday 09:10</i></code>
+</div>
+</section>
+
+<svg class="hill" aria-hidden="true" viewBox="0 0 1280 140" preserveAspectRatio="none" style="background: var(--hill4)"><path d="M0 100 Q360 30 760 80 T1280 60 V140 H0Z" fill="var(--hill5)"/></svg>
+<section class="band h5">
+<div class="wrap">
+<h2>Install it with one command</h2>
+<pre style="margin-top: 36px; padding: 22px 24px">nix --experimental-features 'nix-command flakes' run github:khoryz666/nixos-config</pre>
+<div class="go"><a href="install.html">Read the steps first</a><span>It is made for ThinkPads, and it erases the whole disk.</span></div>
+</div>
+</section>
+</main>
+<script src="desk.js"></script>
+</body>
+</html>

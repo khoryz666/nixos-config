@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Everyday, nixos-config</title>
+<meta name="description" content="Update, undo, back up and use two laptops.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<!--
+  INTENT
+  - What you look up once the system is installed. Left is what you want to do,
+    right is how. Someone scanning reads only the left side.
+  - Names such as History and Backups are the ones in Settings. They come from
+    noctalia/plugins/desk/lib/settings.luau.
+-->
+<body>
+<header class="wrap top">
+<a href="./">nixos-config</a>
+<nav aria-label="Site">
+<a href="install.html">Install</a>
+<a href="keys.html">Keys</a>
+<a href="everyday.html" aria-current="page">Everyday</a>
+<a href="https://github.com/khoryz666/nixos-config">GitHub</a>
+</nav>
+</header>
+
+<main class="wrap page">
+<h1>Everyday</h1>
+<p class="lead">Most of this is one key and a menu.</p>
+<div class="tasks">
+<section>
+<div><h2>Update</h2><p>Do this once a week. The desktop reminds you.</p></div>
+<div><p>Press <kbd>Win</kbd> <kbd>X</kbd> and choose Updates. If the new version does not build, nothing changes. Now and then, run <code>fwupdmgr update</code> in a terminal to update the firmware too.</p></div>
+</section>
+<section>
+<div><h2>Undo a change</h2><p>Every save is kept.</p></div>
+<div><p>Press <kbd>Win</kbd> <kbd>X</kbd> and choose History. Pick a save, then <strong>Go back</strong>. This makes a new save, so nothing is lost.</p></div>
+</section>
+<section>
+<div><h2>Get a file back</h2><p>A snapshot is taken every hour.</p></div>
+<div><p>Press <kbd>Win</kbd> <kbd>X</kbd> and choose Restore a file. Older snapshots are kept for months.</p></div>
+</section>
+<section>
+<div><h2>Back up</h2><p>Only a USB drive helps if the laptop is lost or stolen.</p></div>
+<div><p>Prepare the drive once. This erases it, so check its name with <code>lsblk</code> first.</p>
+<pre>sudo mkfs.ext4 -L backup /dev/sdX1</pre>
+<p>Plug it in, press <kbd>Win</kbd> <kbd>X</kbd> and choose Backups. After that it backs up daily whenever the drive is plugged in. Write down the backup password and keep it away from the laptop.</p></div>
+</section>
+<section>
+<div><h2>Restore a backup</h2><p>After a fresh install.</p></div>
+<div><pre>sudo mount /dev/disk/by-label/backup /mnt/backup
+sudo restic -r /mnt/backup/restic restore latest \
+  --target /</pre></div>
+</section>
+<section>
+<div><h2>Use two laptops</h2><p>They share one repository.</p></div>
+<div><p>When you save on one laptop, it picks up what you saved on the other first. Your Documents folder stays in sync as well. Pair the laptops in Setup.</p></div>
+</section>
+<section>
+<div><h2>Start a project</h2><p>Each project keeps its own tools.</p></div>
+<div><pre>nix flake init -t my#rust
+direnv allow</pre>
+<p>There are also templates for golang, python, npm, java, c and cpp. The tools load when you enter the folder.</p></div>
+</section>
+</div>
+</main>
+<svg class="hill" aria-hidden="true" viewBox="0 0 1280 140" preserveAspectRatio="none" style="margin-top: auto"><path d="M0 100 Q160 20 320 70 T640 40 T960 80 T1280 30 V140 H0Z" fill="var(--hill2)"/><path d="M0 130 Q240 40 520 105 T980 80 T1280 120 V140 H0Z" fill="var(--hill4)"/></svg>
+<footer class="line keys" aria-label="Keys on this page"><span><kbd>Space</kbd>Scroll</span><span><kbd>Tab</kbd>Next link</span><span><kbd>Enter</kbd>Open</span></footer>
+</body>
+</html>

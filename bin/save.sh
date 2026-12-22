@@ -284,6 +284,7 @@ area() {
         git/*) echo Git ;;
         vscodium/*) echo VSCodium ;;
         opencode/*) echo "AI tools" ;;
+        site/*) echo Website ;;
         bin/*) echo Scripts ;;
         docs/* | README.md) echo Notes ;;
         *) echo Other ;;

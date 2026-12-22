@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keys, nixos-config</title>
+<meta name="description" content="Press any key to see what it does.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<!--
+  INTENT
+  - For the curious, not a lesson. The laptop shows its own keys, so the page says
+    so first.
+  - The keyboard is drawn by keys.js. The list below it works without scripts and
+    is what phones get.
+  - The list is ESSENTIAL in noctalia/plugins/desk/keys.luau. Keep them the same.
+-->
+<body>
+<header class="wrap top">
+<a href="./">nixos-config</a>
+<nav aria-label="Site">
+<a href="install.html">Install</a>
+<a href="keys.html" aria-current="page">Keys</a>
+<a href="everyday.html">Everyday</a>
+<a href="https://github.com/khoryz666/nixos-config">GitHub</a>
+</nav>
+</header>
+
+<main class="wrap page">
+<h1>Every key, if you are curious</h1>
+<p class="lead">You do not have to learn these. The laptop shows the ones you need.</p>
+<p class="lead kb" style="margin-top: 8px">Press any key to see what it does when you hold Win.</p>
+<div class="board kb"></div>
+<div class="does kb" aria-live="polite"></div>
+
+<h2 class="most-title">The ones you will use most</h2>
+<div class="lists">
+<section>
+<h3>Every day</h3>
+<p><span><kbd>Win</kbd> <kbd>D</kbd></span>Open anything</p>
+<p><span><kbd>Win</kbd> <kbd>T</kbd></span>Terminal</p>
+<p><span><kbd>Win</kbd> <kbd>E</kbd></span>Files</p>
+<p><span><kbd>Win</kbd> <kbd>X</kbd></span>Settings</p>
+<p><span><kbd>Win</kbd> <kbd>N</kbd></span>Notices</p>
+</section>
+<section>
+<h3>Windows</h3>
+<p><span><kbd>Win</kbd> <kbd>Left</kbd></span>Window on the left</p>
+<p><span><kbd>Win</kbd> <kbd>Right</kbd></span>Window on the right</p>
+<p><span><kbd>Win</kbd> <kbd>R</kbd></span>Change the width</p>
+<p><span><kbd>Win</kbd> <kbd>Q</kbd></span>Close</p>
+</section>
+<section>
+<h3>Spaces</h3>
+<p><span><kbd>Win</kbd> <kbd>1</kbd></span>Go to space 1, up to 9</p>
+<p><span><kbd>Win</kbd> <kbd>Ctrl</kbd> <kbd>1</kbd></span>Move the window to space 1</p>
+<p><span><kbd>Alt</kbd> <kbd>Tab</kbd></span>Last window</p>
+<p><span><kbd>Win</kbd> <kbd>O</kbd></span>See everything</p>
+</section>
+<section>
+<h3>System</h3>
+<p><span><kbd>Win</kbd> <kbd>S</kbd></span>Save the system</p>
+<p><span><kbd>Win</kbd> <kbd>B</kbd></span>Bluetooth</p>
+<p><span><kbd>Win</kbd> <kbd>Ctrl</kbd> <kbd>V</kbd></span>Clipboard</p>
+<p><span><kbd>Print</kbd></span>Screenshot</p>
+<p><span><kbd>Win</kbd> <kbd>Alt</kbd> <kbd>L</kbd></span>Lock</p>
+</section>
+</div>
+</main>
+<svg class="hill" aria-hidden="true" viewBox="0 0 1280 140" preserveAspectRatio="none" style="margin-top: auto"><path d="M0 100 Q160 20 320 70 T640 40 T960 80 T1280 30 V140 H0Z" fill="var(--hill2)"/><path d="M0 130 Q240 40 520 105 T980 80 T1280 120 V140 H0Z" fill="var(--hill4)"/></svg>
+<footer class="line keys" aria-label="Keys on this page"><span><kbd>Any key</kbd>See what it does</span><span><kbd>Tab</kbd>Next key</span></footer>
+<script src="keys.js"></script>
+</body>
+</html>
