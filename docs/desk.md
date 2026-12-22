@@ -111,13 +111,15 @@ Checked in virtual machines (QEMU, Noctalia 5.7.0, niri on a virgl GPU):
 - Save, Settings, Keys, Bluetooth (no adapter), Open with settings and `add`,
   Notices, History, Updates and Backups, each drawn and taking keys
 - the approval dialog for the root half of a save, approved and refused
+- Setup's Wi-Fi step on a virtual Wi-Fi network: a wrong password says so and
+  Setup stays, the right one joins and is remembered
 - a whole save from the Save panel: build, approval, switch, and "saved on this
   laptop" when GitHub could not be reached
 
 Not yet seen on a real laptop. Look here first:
 
 - `bt pair` with a keyboard that shows a code. It reads bluetoothctl's own words
-- `welcome wifi-join`, and GitHub sign-in finished in the browser
+- GitHub sign-in finished in the browser
 - fingerprint steps, and how text fits at the laptop's own scale
 - the first package index, which can take minutes and a few GB of memory
 

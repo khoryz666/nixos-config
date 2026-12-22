@@ -128,6 +128,7 @@ local function join()
     if ok == nil then
       message = "Could not join. Check the password."
       k:focus("wifi")
+      k.rev += 1 -- a new, empty field: the old one still shows what was typed
       k.draw()
       return
     end

@@ -95,11 +95,12 @@ case "${1:-}" in
             nmcli --wait 25 dev wifi connect "$name" > /dev/null
             exit
         fi
-        # A person's `nmcli connection up` lets NetworkManager ask password
-        # agents, and Noctalia's answers a rejected password by opening its own
-        # network panel over Setup. A new profile that NetworkManager joins by
-        # itself never prompts, so a wrong password fails quietly here and
-        # Setup says so. A profile that failed is removed.
+        # A rejected password makes NetworkManager ask password agents for a new
+        # one, and Noctalia's answers by opening its own network panel over
+        # Setup. nmcli answers first while it holds the password in a
+        # passwd-file, so a wrong one fails here and Setup says so. The profile
+        # starts without autoconnect, or NetworkManager could try it on its own
+        # and ask Noctalia. One that failed is removed.
         # nmcli takes the password as an argument only. It is visible in the
         # process list for a moment, on a laptop with one user.
         pass=$(take "$3")
@@ -107,16 +108,18 @@ case "${1:-}" in
             | awk -F: -v want="$name" '{ n = $0; sub(/^[^:]*:/, "", n); gsub(/\\:/, ":", n); if (n == want) { print $1; exit } }')
         key=wpa-psk
         if [[ "$security" == *WPA3* && "$security" != *WPA2* ]]; then key=sae; fi
+        answer=$(mktemp -p "${XDG_RUNTIME_DIR:-/tmp}")
+        trap 'rm -f "$answer"' EXIT
+        printf '802-11-wireless-security.psk:%s\n' "$pass" > "$answer"
         nmcli connection delete id "$name" > /dev/null 2>&1 || true
-        nmcli connection add type wifi con-name "$name" ssid "$name" \
+        nmcli connection add type wifi con-name "$name" ssid "$name" connection.autoconnect no \
             wifi-sec.key-mgmt "$key" wifi-sec.psk "$pass" > /dev/null
-        for _ in $(seq 25); do
-            [ "$(nmcli -g GENERAL.STATE connection show id "$name" 2>/dev/null)" != activated ] || exit 0
-            sleep 1
-        done
-        nmcli connection delete id "$name" > /dev/null 2>&1 || true
-        echo "Could not join $name." >&2
-        exit 1
+        if ! nmcli --wait 25 connection up id "$name" passwd-file "$answer" > /dev/null 2>&1; then
+            nmcli connection delete id "$name" > /dev/null 2>&1 || true
+            echo "Could not join $name." >&2
+            exit 1
+        fi
+        nmcli connection modify id "$name" connection.autoconnect yes
         ;;
     github)
         # Streams JSON lines: {"state": "code", "code": ...}, then done or failed.
