@@ -7,7 +7,24 @@
 #   half is wrong.
 # - The files are live. noctalia/config.toml points at ~/nixos-config, so saving
 #   a .luau file reloads it. This manifest is read again on a config reload.
-# - The rules every panel follows are in docs/desk.md. Read it before a fix.
+# - Each file opens with its own INTENT note. When a fix and an INTENT disagree,
+#   decide which is wrong; if it is the intent, change its text in the same commit.
+# - Noctalia's log is ~/.cache/noctalia/noctalia.log. `grep -a WRN` there finds
+#   unknown colours and props, which are skipped without an error on screen.
+#
+# RULES every panel follows
+#  1. One lit thing: one item has the focus colour, and Enter acts on it.
+#  2. Tab and Enter are enough. Arrows and Del are shortcuts. Esc always closes.
+#  3. The key line stays: same place, always shown, at most seven keys.
+#  4. The bar is quiet: only what the user must know without asking.
+#  5. Colours have one meaning (focus, amber waiting, green safe, red stopped),
+#     and a word always stands beside a colour.
+#  6. Plain, short words. No commit, flake or rebuild on screen. Keys are words.
+#  7. A button says what happens: "Save 2 changes first", never a grey button.
+#  8. Luau draws, bash works: no Git, Nix or device logic in a panel.
+#  9. main always builds: nothing is pushed before it has built here.
+# 10. Nothing written is lost: discard can be undone, going back is a new save.
+# 11. A new laptop needs no edit.
 
 id = "hongye/desk"
 name = "Desk"

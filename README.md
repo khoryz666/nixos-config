@@ -132,7 +132,7 @@ saves by making a new one, so nothing is lost.
 | VSCodium | `vscodium/`. Extensions go in `modules/home.nix` |
 | shortcuts | `niri/config.kdl` |
 | desktop look | Settings > Look, saved to `noctalia/settings.toml` |
-| panels, bar and key line | `noctalia/plugins/desk/`. Read [docs/desk.md](docs/desk.md) first |
+| panels, bar and key line | `noctalia/plugins/desk/`. Read the rules in its `plugin.toml` first |
 | display scale | `hosts/thinkpad/niri-output.kdl`, such as `output "eDP-1" { scale 1.25; }` |
 
 The repository is public, so Win+S refuses anything that looks like a
@@ -235,6 +235,25 @@ next build fails and prints the right hash to paste in.
 - GitHub checks every push with the same checks as
   `nix flake check --no-build`.
 
+### When a panel misbehaves
+
+The panels in `noctalia/plugins/desk/` only draw. The work is done by the
+commands in `bin/`, which also run by hand and answer in JSON. Run the command
+first: if its answer is right, the fault is in the panel's `.luau` file.
+
+```sh
+save status | jq        # Save, the bar and History
+settings values | jq    # Settings
+welcome status | jq     # Setup
+bt list | jq            # Bluetooth
+save log                # why the last save stopped
+```
+
+Noctalia writes its log to `~/.cache/noctalia/noctalia.log`. Saving a `.luau`
+file reloads that panel at once. If every panel is broken, Win+T still opens a
+terminal and Win+Shift+S still saves from it, and the boot menu has the
+previous system.
+
 ## Other computers
 
 Any ThinkPad installs `#thinkpad` as it is. For another laptop, fork this
@@ -278,7 +297,7 @@ wallpaper, `noctalia/wallpaper.svg`.
 | `modules/chinese.nix` | Chinese input and fonts |
 | `modules/home.nix` | links config folders into `~/.config`, scripts, wallpaper, theme |
 | `git/` `helix/` `nushell/` `niri/` `wezterm/` `noctalia/` `luciole/` `vscodium/` | plain config files |
-| `noctalia/plugins/desk/` | our own panels, see [docs/desk.md](docs/desk.md) |
+| `noctalia/plugins/desk/` | our own panels; the rules are in its `plugin.toml` |
 | `opencode/` | opencode config and skills, see `opencode/README.md` |
 | `bin/` | the commands behind the panels: `save`, `settings`, `welcome`, `bt`, `restore`, `add-program`, and `apply` (Win+Shift+S), `install`, `backup-setup`, `checkout` |
 | `docs/` | screenshots and diagrams. Open the `.drawio.svg` files in draw.io to edit |
