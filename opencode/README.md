@@ -60,7 +60,6 @@ Vendored from Anthropic's Apache-2.0 skills, adapted for OpenCode; see `THIRD_PA
 - **`pdf`** — extract, merge, split, watermark, fill and OCR PDFs.
 - **`pptx`** — create, read, edit and template PowerPoint decks.
 - **`xlsx`** — create, read, edit and recalculate spreadsheets.
-- **`skill-creator`** — draft, evaluate and improve skills.
 
 ## Use
 
@@ -89,5 +88,5 @@ Optional: draw.io Desktop for exports; LibreOffice for PDF and spreadsheet check
 
 ## License
 
-MIT. The `drawio`, `docx`, `pdf`, `pptx`, `xlsx` and `skill-creator` skills are
-Apache 2.0; see each skill's `LICENSE.txt` and `THIRD_PARTY.md`.
+MIT. The `drawio`, `docx`, `pdf`, `pptx` and `xlsx` skills are Apache 2.0;
+see each skill's `LICENSE.txt` and `THIRD_PARTY.md`.

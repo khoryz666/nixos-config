@@ -8,7 +8,6 @@ Vendored so a fresh install needs nothing outside this repository.
 | `pdf` | Anthropic upstream | Apache-2.0, `skills/pdf/LICENSE.txt` |
 | `pptx` | Anthropic upstream | Apache-2.0, `skills/pptx/LICENSE.txt` |
 | `xlsx` | Anthropic upstream | Apache-2.0, `skills/xlsx/LICENSE.txt` |
-| `skill-creator` | Anthropic upstream | Apache-2.0, `skills/skill-creator/LICENSE.txt` |
 
 Vendored 2026-11-26 from
 [`anthropics/skills@e4bb5d9`](https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba)
