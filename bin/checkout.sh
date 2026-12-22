@@ -14,7 +14,7 @@ if ! git cat-file -e "$rev^{commit}" 2>/dev/null; then
     # The build's commit is not on GitHub, so files that differ from origin/main
     # show as local edits, some of which may undo newer work there.
     rev=origin/main
-    msg="$repo was built from a commit GitHub does not have. Check the diff at the next Win+Shift+S: it may undo newer changes."
+    msg="$repo was built from a commit GitHub does not have. Check the diff at the next Win+S: it may undo newer changes."
     echo "$msg" >&2
     notify-send --app-name nixos-config "Check ~/nixos-config" "$msg" || true
 fi

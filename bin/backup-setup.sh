@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time restic setup for the USB backup drive, started from Welcome. The
+# One-time restic setup for the USB backup drive, started from Setup or Settings. The
 # password goes to /etc/restic, never to this repo. After this, a daily timer
 # backs up whenever the drive is plugged in.
 set -euo pipefail
