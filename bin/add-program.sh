@@ -56,14 +56,15 @@ case "${1:-}" in
             || { echo "Not a program name: $name" >&2; exit 2; }
         grep -qF "$marker" "$list" || { echo "The line \"$marker\" is missing from modules/software.nix." >&2; exit 1; }
         if sed 's/#.*//' "$list" | tr -s ' \t[]();' '\n' | grep -qxF -- "$name"; then
-            echo "$name is already in your system."
+            echo "$name is already in your system." >&2
             exit 0
         fi
         entry=$name
         # Nix reads 0ad as a number followed by a word, so such names are quoted.
         [[ "$name" =~ ^[0-9] ]] && entry="pkgs.\"$name\""
         sed -i "s|^\( *\)$marker|\1$entry\n&|" "$list"
-        echo "Added $name. Press Win S to install it."
+        # To stderr: Open reads stdout as JSON, and a terminal shows both.
+        echo "Added $name. Press Win S to install it." >&2
         ;;
     *) echo "add-program search TEXT | add NAME | index" >&2; exit 2 ;;
 esac

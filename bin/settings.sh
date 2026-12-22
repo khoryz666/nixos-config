@@ -20,7 +20,8 @@ desk() { noctalia msg panel-open "hongye/desk:$1" ${2:+"$2"}; }
 values() {
     local wifi bluetooth sound scale battery mode days fingers version file
     wifi=$(nmcli -t -f ACTIVE,SSID dev wifi list --rescan no 2>/dev/null | sed -n 's/^yes://p' | head -n1 || true)
-    bluetooth=$(noctalia msg bluetooth-status 2>/dev/null || true)
+    # "on" or "off". Without an adapter Noctalia prints an error here instead.
+    bluetooth=$(noctalia msg bluetooth-status 2>/dev/null | grep -xE 'on|off' || true)
     sound=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null \
         | awk '{ print /MUTED/ ? "Muted" : sprintf("%d%%", $2 * 100 + 0.5) }' || true)
     scale=$(niri msg --json outputs 2>/dev/null | jq -r '[.[] | .logical.scale // empty | . * 100 | round | "\(.)%"] | join(", ")' || true)

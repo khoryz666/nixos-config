@@ -56,7 +56,7 @@ case "${1:-}" in
         # in modules/software.nix, because the drive is usually unplugged.
         latest=$(find "$snapshots" -mindepth 1 -maxdepth 1 -printf '%T@\n' 2>/dev/null | sort -n | tail -n1 | cut -d. -f1 || true)
         usb=$(cat /var/lib/backup-usb/last 2>/dev/null || true)
-        peers=$(grep -c '<device id=' "$HOME/.config/syncthing/config.xml" 2>/dev/null || true)
+        peers=$(grep -o '<device id="[^"]\+"' "$HOME/.config/syncthing/config.xml" 2>/dev/null | sort -u | wc -l) # see files_ok in welcome.sh
         jq -n --arg latest "${latest:-}" --arg usb "$usb" --argjson peers "${peers:-0}" \
             --argjson plugged "$([ -e /dev/disk/by-label/backup ] && echo true || echo false)" '
             {snapshot: (if $latest == "" then "" else ($latest | tonumber | strflocaltime("%Y-%m-%d %H:%M")) end),

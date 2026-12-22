@@ -29,7 +29,9 @@ password_ok() { [ ! -e "/run/first-password/$USER" ]; }
 github_ok() { gh auth status --hostname github.com > /dev/null 2>&1; }
 has_fingerprint() { fprintd-list "$USER" 2>/dev/null | grep -q '^Using device'; }
 fingerprint_ok() { fprintd-list "$USER" 2>/dev/null | grep -q ' - #'; }
-files_ok() { [ "$(grep -c '<device id=' "$HOME/.config/syncthing/config.xml" 2>/dev/null || true)" -gt 1 ]; }
+# Each device is listed again under every folder it shares, and the defaults hold
+# an empty one, so distinct ids are counted. This laptop is one of them.
+files_ok() { [ "$(grep -o '<device id="[^"]\+"' "$HOME/.config/syncthing/config.xml" 2>/dev/null | sort -u | wc -l)" -gt 1 ]; }
 backup_ok() { [ -s /etc/restic/password ]; }
 ai_ok() { [ -s "${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json" ] && [ -s "$HOME/.claude/.credentials.json" ]; }
 
