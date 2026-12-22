@@ -4,8 +4,9 @@ Applies on top of `SKILL.md`.
 
 ## Targets
 
-- Sentences median 17 words, mostly 8 to 28. Split anything over 35. One clause
-  per idea.
+- Mix sentence lengths unevenly. Put short ones (5 to 10 words) between longer
+  ones (18 to 30), never three of similar length in a row. Median about 17,
+  never over 35.
 - Connectives are `hence`, `however`, `therefore`, `for example`, `overall`.
   Never `Moreover`, `Thus`, `Additionally` or `In conclusion`.
 - No semicolons, em dashes or contractions.
@@ -39,6 +40,6 @@ Applies on top of `SKILL.md`.
 ## Checking
 
 `python3 <skill>/scripts/tells.py DRAFT...` flags AI tells, banned connectives,
-semicolons, centre dots, dashes, exclamation marks, first person and sentences
-over 35 words. Fix each hit or say why it stays. Re-run until only justified
+semicolons, centre dots, dashes, exclamation marks, first person, sentences
+over 35 words and three similar-length sentences in a row. Fix each hit or say why it stays. Re-run until only justified
 hits remain.

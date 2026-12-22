@@ -36,7 +36,8 @@ file mechanics. This skill owns the words and the look.
 
 ## Voice
 
-- Short sentences, plain words, concrete verbs.
+- Plain words, concrete verbs. Vary sentence length unpredictably, with short
+  ones between longer ones and none over 35 words.
 - Present tense for what the system does, past tense for what was done or
   measured.
 - No filler or marketing words: delve, leverage, robust, seamless, pivotal,

@@ -4,7 +4,7 @@
 Usage: tells.py DOC...   (DOC is .md, .txt or .odt)
 Checks AI tells, banned connectives, semicolons, centre dots, em dashes, exclamation marks,
 first person, contractions and "There is/are" openers, plus sentences over 35
-words, in paragraphs of 20 or more words. Exits 1 on findings.
+words and three sentences in a row within 3 words of each other, in paragraphs of 20 or more words. Exits 1 on findings.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ CHECKS = [(f"AI tell “{t}”", re.compile(rf"\b{re.escape(t)}\b", re.I)) for t
     ("first person", FIRST_PERSON), ("contraction", CONTRACTIONS),
     ("“There is/are” opener", re.compile(r"(?:^|(?<=[.!?]\s))There (?:is|are|was|were)\b"))]
 LONG = 35
+SAME = 3
 MIN_WORDS = 20
 
 
@@ -35,9 +36,15 @@ def tells(path: Path) -> list[str]:
         for name, rx in CHECKS:
             for m in rx.finditer(text):
                 found.append(f"{location}: {name}: …{text[max(0, m.start() - 40):m.end() + 40]}…")
-        for sentence in SENTENCE_SPLIT.split(text):
-            if (n := len(sentence.split())) > LONG:
+        sentences = [x for x in SENTENCE_SPLIT.split(text) if x.strip()]
+        lengths = [len(x.split()) for x in sentences]
+        for sentence, n in zip(sentences, lengths):
+            if n > LONG:
                 found.append(f"{location}: {n}-word sentence: {sentence[:80]}…")
+        for i in range(len(lengths) - 2):
+            run = lengths[i:i + 3]
+            if max(run) - min(run) <= SAME:  # three near-equal sentences read as monotone
+                found.append(f"{location}: flat rhythm {run}: {sentences[i][:60]}…")
     return found
 
 
