@@ -44,22 +44,25 @@ skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
 
 ## Skills
 
-- **`commit`** — small conventional commits; apply review feedback one item at a time.
-- **`write`** — voice for every visible sentence: replies, docs, markdown,
-  reports, slides. Report voice and slot templates in `references/`.
-- **`security-review`** — read-only security review before releases.
-- **`drawio`** — diagrams, mockups, posters and infographics.
-- **`ui`** — UI wireframes and boards for phone, desktop and terminal; declutter existing screens.
-- **`zotero`** — audit a Zotero library against a report's citations; write JS for edits.
-- **`playwright-screenshot`** — drive a web app, take screenshots, prove a fix before/after.
-- **`playwright-video`** — captioned demo videos: clips per role, desktop and phone, joined with ffmpeg.
+| Skill | Does |
+|---|---|
+| `write` | Voice and look for everything the user reads. Plain black and white, diagrams over prose, varied sentence length, report voice and sentence templates in `references/` |
+| `commit` | Small one-line Conventional Commits gated on checks, review feedback applied one item at a time |
+| `security-review` | Read-only review of secrets, data flow, files, auth, dependencies and LLM risks |
+| `drawio` | Box-and-arrow diagrams, mockups, posters and infographics, `.drawio.svg` for markdown |
+| `ui` | Wireframes and boards for phone, desktop and terminal, decluttering existing screens |
+| `zotero` | Audit a Zotero library against a report's citations, write JavaScript for edits |
+| `playwright-screenshot` | Drive a web app, take screenshots, prove a fix before and after |
+| `playwright-video` | Captioned demo videos with one clip per role, joined with ffmpeg |
 
 Adapted from [anthropics/skills](https://github.com/anthropics/skills) and modified for personal use.
 
-- **`docx`** — create, read, edit and template Word documents.
-- **`pdf`** — extract, merge, split, watermark, fill and OCR PDFs.
-- **`pptx`** — create, read, edit and template PowerPoint decks.
-- **`xlsx`** — create, read, edit and recalculate spreadsheets.
+| Skill | Does |
+|---|---|
+| `docx` | Create, read, edit and template Word documents, tracked changes and comments |
+| `pdf` | Extract, merge, split, watermark, create, fill forms and OCR PDFs |
+| `pptx` | Create, read, edit and template plain monochrome PowerPoint decks |
+| `xlsx` | Create, read, edit and recalculate spreadsheets |
 
 ## Use
 
