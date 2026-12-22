@@ -85,7 +85,7 @@ layout {
     // dark background behind windows and in the overview
     background-color "#0f1419"
     // Set gaps around windows in logical pixels.
-    gaps 16
+    gaps 12
 
     // When to center a column when changing focus, options are:
     // - "never", default behavior, focusing an off-screen column will keep at the left
@@ -244,7 +244,7 @@ layout {
 // Noctalia: bar, notifications, lock, idle, night light, clipboard. See ../noctalia.
 spawn-at-startup "noctalia"
 spawn-at-startup "fcitx5" "-d" "--replace" // niri does not run XDG autostart
-// First-login setup (Wi-Fi, Bluetooth, GitHub); exits at once once done. See bin/welcome.sh.
+// Opens Setup until it has been finished once, then exits at once. See bin/welcome.sh.
 spawn-at-startup "welcome"
 
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
@@ -252,7 +252,7 @@ spawn-at-startup "welcome"
 
 hotkey-overlay {
     // Uncomment this line to disable the "Important Hotkeys" pop-up at startup.
-    // Welcome and Win+Shift+/ replace the startup overlay.
+    // Setup teaches the keys, and the key line keeps them in view.
     skip-at-startup
 }
 
@@ -307,7 +307,6 @@ window-rule {
 
 // Dialogs and small settings windows float instead of filling a column.
 window-rule {
-    match app-id=r#"^zenity$"#
     match app-id=r#"^\.?blueman-manager"#
     match app-id=r#"^nm-connection-editor$"#
     match app-id=r#"^\.?system-config-printer"#
@@ -326,11 +325,22 @@ window-rule {
     // block-out-from "screencast"
 }
 
-// Example: enable rounded corners for all windows.
-// (This example rule is commented out with a "/-" in front.)
-/-window-rule {
-    geometry-corner-radius 12
+// Noctalia's own settings window (Settings > Bar, colours and lock screen).
+window-rule {
+    match app-id=r#"^dev\.noctalia\.Noctalia$"#
+    open-floating true
+    default-column-width { fixed 1080; }
+    default-window-height { fixed 700; }
+}
+
+window-rule {
+    geometry-corner-radius 10
     clip-to-geometry true
+}
+
+debug {
+    // Lets a button in a notice bring its window to the front.
+    honor-xdg-activation-with-invalid-serial
 }
 
 binds {
@@ -344,27 +354,33 @@ binds {
     // Most actions that you can bind here can also be invoked programmatically with
     // `niri msg action do-something`.
 
-    // Win-Shift-/, which is usually the same as Win-?,
-    // shows a list of important hotkeys.
-    Win+Shift+Slash hotkey-overlay-title="Show all shortcuts" { spawn "noctalia" "msg" "panel-toggle" "kenn/keybind-cheatsheet:cheatsheet"; }
-
-    // Suggested binds for running programs: terminal, app launcher, screen locker.
-    Win+T hotkey-overlay-title="Open a Terminal: wezterm" { spawn "wezterm"; }
-    Win+D hotkey-overlay-title="Run an Application" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
-    Win+Alt+L hotkey-overlay-title="Lock the Screen" { spawn "noctalia" "msg" "session" "lock"; }
+    // INTENT for this block. Everything on this desktop is reached by one of these
+    // keys, so they are Win and one letter, and the letter fits the word. The
+    // Keys panel (Win+/) reads this file: give each bind a hotkey-overlay-title
+    // or a comment at the end of its line, in plain words, or it shows up there
+    // under niri's own name for the action. A bind must stay on one line.
+    Win+Slash hotkey-overlay-title="Keys" { spawn "noctalia" "msg" "panel-toggle" "hongye/desk:keys"; }
+    Win+Shift+Slash hotkey-overlay-title="Keys" { spawn "noctalia" "msg" "panel-toggle" "hongye/desk:keys"; }
+    Win+D hotkey-overlay-title="Open anything" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+    Win+T hotkey-overlay-title="Terminal" { spawn "wezterm"; }
+    Win+S hotkey-overlay-title="Save the system" { spawn "noctalia" "msg" "panel-toggle" "hongye/desk:save"; }
+    Win+B hotkey-overlay-title="Bluetooth" { spawn "noctalia" "msg" "panel-toggle" "hongye/desk:bluetooth"; }
+    Win+N hotkey-overlay-title="Notices" { spawn "noctalia" "msg" "panel-toggle" "control-center" "notifications"; }
+    Win+Alt+L hotkey-overlay-title="Lock" { spawn "noctalia" "msg" "session" "lock"; }
     // Mint's shortcuts: terminal, home folder, lock.
     Ctrl+Alt+T { spawn "wezterm"; } // Open a terminal
-    Win+E hotkey-overlay-title="Files: luciole" { spawn "luciole"; }
+    Win+E hotkey-overlay-title="Files" { spawn "luciole"; }
     Ctrl+Alt+L { spawn "noctalia" "msg" "session" "lock"; } // Lock the screen
-    Win+X hotkey-overlay-title="Settings" { spawn "settings"; }
-    // Save the config and this machine: show the diff, commit, push, rebuild.
-    Win+Shift+S hotkey-overlay-title="Save and apply: commit, push, rebuild" { spawn-sh "wezterm start --always-new-process -- sh -c 'apply; echo; echo Press Enter to close.; read -r _'"; }
+    Win+X hotkey-overlay-title="Settings" { spawn "noctalia" "msg" "panel-toggle" "hongye/desk:settings"; }
+    // The same save as Win+S, in a terminal, with the full diff. Kept because it
+    // works when a panel does not.
+    Win+Shift+S hotkey-overlay-title="Save from a terminal, with the full diff" { spawn-sh "wezterm start --always-new-process -- sh -c 'apply; echo; echo Press Enter to close.; read -r _'"; }
     Win+Ctrl+V hotkey-overlay-title="Clipboard history" { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
     // Note: the entire command goes as a single argument. It's passed verbatim to `sh -c`.
     // For example, this is a standard bind to toggle the screen reader (orca).
-    Win+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; } // Screen reader on/off
+    Win+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; } // Screen reader on or off
 
     // Example volume keys mappings for PipeWire & WirePlumber.
     // The allow-when-locked=true property makes them work even when the session is locked.
@@ -603,7 +619,7 @@ binds {
     // Win+Shift+Space { switch-layout "prev"; }
 
     Print { screenshot; }
-    Win+Print { screenshot-screen; } // Mint's Win+Print full screenshot
+    Win+Print { screenshot-screen; } // Screenshot of the whole screen
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
 
@@ -615,7 +631,7 @@ binds {
     //
     // The allow-inhibiting=false property can be applied to other binds as well,
     // which ensures niri always processes them, even when an inhibitor is active.
-    Win+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+    Win+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; } // Take the keys back from a remote desktop
 
     // The quit action will show a confirmation dialog to avoid accidental exits.
     Win+Shift+E { quit; }

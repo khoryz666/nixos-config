@@ -5,14 +5,90 @@
 
 [shell]
 polkit_agent = true # admin password prompts (virt-manager, mounting disks); off by default
-setup_wizard_enabled = false # bin/welcome does first-login setup; theme is set below
+setup_wizard_enabled = false # plugins/desk/setup.luau is the first-login setup; theme is set below
 # ISO 8601 dates and 24-hour time with seconds, everywhere in the shell.
 time_format = "{:%H:%M:%S}"
 date_format = "%Y-%m-%d"
 
+font_family = "IBM Plex Sans"
+
+# The top bar.
+# INTENT: it speaks only when something needs the user. Always there: spaces, the
+# time, whether the system is saved, the battery. The rest appears when it is
+# true: a microphone or screen in use, a connected device, no Wi-Fi. Everything
+# that was a button here has a key, and the key line at the bottom shows it.
+[bar.main]
+position = "top"
+thickness = 36
+margin_ends = 0
+margin_edge = 0
+radius = 0
+shadow = false
+padding = 12
+widget_spacing = 18
+start = ["workspaces"]
+center = ["clock"]
+end = ["privacy", "bluetooth", "saved", "battery"]
+
+[widget.workspaces]
+active_pill_size = 1.0
+
 [widget.clock]
-format = "{:%Y-%m-%d %H:%M:%S}"
+# No seconds: a number that changes all the time pulls the eye.
+format = "{:%Y-%m-%d  %H:%M}"
 tooltip_format = "{:%A %Y-%m-%d}"
+
+[widget.privacy]
+type = "privacy"
+hide_inactive = true
+
+[widget.bluetooth]
+show_label = true
+hide_when_no_connected_device = true
+
+# Save state, "No Wi-Fi", and what needs doing. See plugins/desk/status.luau.
+[widget.saved]
+type = "hongye/desk:status"
+
+# Open (Win+D). One box and one list. Settings, actions, Bluetooth devices and
+# "add NAME" come from plugins/desk/open.luau.
+[shell.launcher]
+layout = "simple"
+default_view = "all"
+categories = false
+show_settings_button = false
+show_session_button = false
+show_app_origin_indicator = false
+
+# Power (Ctrl+Alt+Delete). One letter each, the first of the word where it can be.
+[[shell.session.actions]]
+action = "lock"
+label = "Lock"
+shortcut = "l"
+
+[[shell.session.actions]]
+action = "lock_and_suspend"
+label = "Sleep"
+shortcut = "s"
+
+[[shell.session.actions]]
+action = "reboot"
+label = "Restart"
+shortcut = "r"
+
+[[shell.session.actions]]
+action = "shutdown"
+label = "Shut down"
+shortcut = "d"
+
+[[shell.session.actions]]
+action = "logout"
+label = "Log out"
+shortcut = "o"
+
+# Headphones that wait for the laptop to call them come back after a restart.
+[bluetooth]
+connect_when_enabled = true
 
 # Colours come from the current wallpaper, for the shell and for every app below.
 [theme]
@@ -44,19 +120,25 @@ enabled = true
 [location]
 address = "Kuala Lumpur"
 
-# Plugins. They replace the old shortcuts list, wallpaper script, wdisplays and
-# GNOME Disks. Their files come pinned from modules/home.nix, so nothing is
+# Plugins. The three from others replace a wallpaper script, wdisplays and GNOME
+# Disks. Their files come pinned from modules/home.nix, so nothing is
 # downloaded at login and updates arrive with the rest of the system.
 [plugins]
 auto_update = "none" # no git sources to update; bump the pins in home.nix instead
 enabled = [
-  "kenn/keybind-cheatsheet", # Win+Shift+/: every niri and fcitx5 shortcut, searchable
+  "hongye/desk", # Setup, Settings, Save, History, Keys, Bluetooth, Backups and the key line
   "raycursive/niri-displays", # Settings > Displays: changes last until logout
   "rylos/usb-manager", # Settings > Disks: mount, unlock and eject USB drives
   "noctalia/wallhaven", # Settings > Wallpaper: browse and save to ~/Pictures/Wallpapers
 ]
 
 # Declaring sources replaces Noctalia's default git ones.
+# Our own plugin, straight from the repo, so saving a file there reloads it.
+[[plugins.source]]
+name = "own"
+kind = "path"
+location = "~/nixos-config/noctalia/plugins"
+
 [[plugins.source]]
 name = "pinned-official"
 kind = "path"
