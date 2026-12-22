@@ -41,8 +41,6 @@ skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
 | `env.sh` | Shell environment: `EDITOR=hx`. |
 | `skills/` | Custom and vendored skills. |
 | `learned/preferences.md` | Curated preferences loaded every session. |
-| `scripts/reset.sh` | Export sessions, wipe local state, reinstall and relink. |
-| `scripts/restore.sh` | Import a session backup, then delete it. |
 | `THIRD_PARTY.md` | Vendored skill sources and licences. |
 
 ## Skills
@@ -77,31 +75,6 @@ Ponytail adds `/ponytail`, `/ponytail-review`, `/ponytail-audit`,
 `/ponytail-debt`, `/ponytail-gain` and `/ponytail-help`.
 
 Each skill's `SKILL.md` has the detailed workflow.
-
-## Reset
-
-`scripts/reset.sh` exports every session to
-`~/opencode-session-backup/<timestamp>/` (full transcripts, mode 700), then
-removes the binary, data, state, cache, temp files and local config. On NixOS
-it then restarts the Home Manager service to relink the config; elsewhere it
-reinstalls OpenCode and links this folder back to `~/.config/opencode`.
-
-It refuses to run with uncommitted changes in this folder or unpushed commits. Run it from a normal
-terminal, not from inside OpenCode.
-
-- `--dry-run` — print the plan, change nothing.
-- `--out DIR` — choose the backup directory.
-- `--force` — wipe even if some sessions fail to export.
-
-Restore after logging in:
-
-```bash
-~/code/nixos-config/opencode/scripts/restore.sh ~/opencode-session-backup/<timestamp>
-```
-
-`restore.sh` imports every session into its original project directory when that
-directory still exists, then deletes the backup directory and the empty parent.
-If any import fails, it keeps the backup and exits non-zero.
 
 ## Add a skill
 
