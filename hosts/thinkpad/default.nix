@@ -1,7 +1,7 @@
 # Any ThinkPad laptop with UEFI and an NVMe SSD, AMD or Intel. For a model's
 # own quirks, swap lenovo-thinkpad below for its nixos-hardware profile, such as
 # lenovo-thinkpad-e14-amd or lenovo-thinkpad-t14.
-{ nixos-hardware, ... }:
+{ nixos-hardware, username, ... }:
 {
   imports = [
     nixos-hardware.nixosModules.lenovo-thinkpad # laptop power, TrackPoint
@@ -33,6 +33,10 @@
       };
       home = {
         SUBVOLUME = "/home";
+        # Lets the user read (not change) the copies of their own files, so
+        # Settings > Restore a file needs no password. See bin/restore.sh.
+        ALLOW_USERS = [ username ];
+        SYNC_ACL = true;
         TIMELINE_CREATE = true;
         TIMELINE_CLEANUP = true;
         TIMELINE_LIMIT_HOURLY = 5;

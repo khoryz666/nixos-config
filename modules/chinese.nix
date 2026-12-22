@@ -54,17 +54,21 @@ in
   };
 
   fonts.packages = with pkgs; [
+    # One family for the desktop and one for code. Plex is drawn to be read at
+    # small sizes, and its plain shapes sit well beside Noto's Chinese.
+    (ibm-plex.override { families = [ "sans" ]; })
+    jetbrains-mono
     noto-fonts-cjk-sans
     noto-fonts-cjk-serif
     wqy_zenhei
     arphic-ukai
     arphic-uming
   ];
-  # Latin text keeps the NixOS defaults; Chinese falls back to Noto CJK SC.
+  # Latin first; Chinese falls back to Noto CJK SC.
   fonts.fontconfig.defaultFonts = {
-    sansSerif = [ "DejaVu Sans" "Noto Sans CJK SC" ];
+    sansSerif = [ "IBM Plex Sans" "Noto Sans CJK SC" ];
     serif = [ "DejaVu Serif" "Noto Serif CJK SC" ];
-    monospace = [ "DejaVu Sans Mono" "Noto Sans Mono CJK SC" ];
+    monospace = [ "JetBrains Mono" "Noto Sans Mono CJK SC" ];
   };
 
   # Same formats as Mint: English UI, Malaysian numbers, money, paper, units.

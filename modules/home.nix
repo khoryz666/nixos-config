@@ -1,43 +1,39 @@
 # Home Manager for the user. Links the app config files to the checkout in
 # ~/nixos-config, not to the read-only Nix store, so every edit (by hand or by
-# the app) is a git change. Win+Shift+S commits, pushes and rebuilds.
+# the app) is a git change. Win+S saves, sends and applies it.
 # Single files are linked, not whole folders, because helix, nushell and
 # opencode write runtime files (grammars, history, sessions) next to them.
 { config, pkgs, lib, sourceRev, host, ... }:
 let
   repo = "${config.home.homeDirectory}/nixos-config";
   link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
-  apply = pkgs.writeShellApplication {
-    name = "apply"; # Win+Shift+S, see ../bin/apply.sh
-    runtimeInputs = with pkgs; [ git openssh gnugrep coreutils ] ++ [ checkout ];
-    text = builtins.readFile ../bin/apply.sh;
+  # A command from ../bin with the tools it needs pinned, so it works on a fresh
+  # install. INTENT: these commands hold all the logic of the desktop panels in
+  # ../noctalia/plugins/desk, and each also runs by hand in a terminal. The
+  # user's own PATH stays behind the pinned tools: sudo and pkexec must come from
+  # /run/wrappers, and noctalia, niri and nix from the running system.
+  command = name: runtimeInputs: pkgs.writeShellApplication {
+    inherit name runtimeInputs;
+    text = builtins.readFile ../bin/${name}.sh;
   };
+  common = with pkgs; [ coreutils gnugrep gnused gawk findutils jq util-linux ];
+
   # Login: attach the checkout made below to GitHub history.
-  checkout = pkgs.writeShellApplication {
-    name = "checkout"; # see ../bin/checkout.sh
-    runtimeInputs = with pkgs; [ git openssh coreutils libnotify ];
-    text = builtins.readFile ../bin/checkout.sh;
-  };
-  settings = pkgs.writeShellApplication {
-    name = "settings"; # control panel, Win+X
-    runtimeInputs = with pkgs; [ zenity wezterm system-config-printer fprintd git ];
-    text = builtins.readFile ../bin/settings.sh;
-  };
-  # Updates are manual, so say so once the pinned nixpkgs is a week old. Read from
-  # the lock itself: the file's mtime is the install or checkout time. "Update now"
-  # runs the same step as Settings > Updates.
-  updateReminder = pkgs.writeShellApplication {
-    name = "update-reminder";
-    runtimeInputs = with pkgs; [ coreutils jq libnotify ] ++ [ settings ];
-    text = ''
-      days=$(( ($(date +%s) - $(jq '.nodes.nixpkgs.locked.lastModified' "${repo}/flake.lock")) / 86400 ))
-      [ "$days" -ge 7 ] || exit 0
-      action=$(notify-send --app-name Updates --icon software-update-available \
-        --action update="Update now" "Updates" \
-        "Packages were last updated $days days ago. Browser and kernel security fixes arrive only with an update.") || exit 0
-      if [ "$action" = update ]; then settings updates; fi
-    '';
-  };
+  checkout = command "checkout" (with pkgs; [ git openssh coreutils libnotify ]);
+  # The root half of a save. Not in home.packages: only `save` calls it.
+  system-switch = command "system-switch" (with pkgs; [ coreutils nix systemd ]);
+  save = command "save" (common ++ (with pkgs; [ git openssh less ]) ++ [ checkout system-switch ]);
+  apply = command "apply" [ pkgs.git save ]; # Win+Shift+S
+  backup-setup = command "backup-setup" (with pkgs; [ coreutils util-linux ]);
+  bt = command "bt" (common ++ [ pkgs.bluez ]);
+  restore = command "restore" common;
+  add-program = command "add-program" common;
+  welcome = command "welcome" (common ++ (with pkgs; [
+    networkmanager gh git openssh wezterm xdg-utils fprintd opencode claude-code
+  ]) ++ [ save checkout backup-setup ]);
+  settings = command "settings" (common ++ (with pkgs; [
+    wezterm helix networkmanager wireplumber power-profiles-daemon fprintd system-config-printer xdg-utils
+  ]) ++ [ save welcome backup-setup ]);
 in
 {
   xdg.configFile = lib.genAttrs [
@@ -52,6 +48,7 @@ in
     "opencode/learned/preferences.md"
     "wezterm/wezterm.lua"
     "noctalia/config.toml"
+    "luciole/config.toml"
   ] (path: { source = link path; }) // {
     # Display settings for this machine, included by ../niri/config.kdl.
     "niri/outputs.kdl".source = link "hosts/${host}/niri-output.kdl";
@@ -65,6 +62,8 @@ in
   # retries. Only the plugins enabled in ../noctalia/config.toml are fetched; to
   # add one, list its folder here and its id there. To update, bump rev and hash.
   # catalog.toml goes, so Noctalia lists the folders present, not the whole repo.
+  # keybind-cheatsheet is no longer used (desk has its own), but it stays in the
+  # list below: taking it out changes the hash. Drop it at the next bump.
   xdg.dataFile = lib.mapAttrs' (name: src: lib.nameValuePair "noctalia-plugins/${name}" {
     source = pkgs.fetchFromGitHub (src // {
       owner = "noctalia-dev";
@@ -105,39 +104,15 @@ in
   '';
 
   # Login: attach the checkout to GitHub history. Nothing is pushed or
-  # installed without Win+Shift+S.
+  # installed without Win+S.
   systemd.user.services.nixos-config-checkout = {
     Unit = { Description = "Attach ~/nixos-config to GitHub"; After = [ "network-online.target" ]; };
     Service = { Type = "oneshot"; RemainAfterExit = true; ExecStart = "${checkout}/bin/checkout"; };
     Install.WantedBy = [ "default.target" ];
   };
 
-  # Scripts from ../bin, with their tools pinned so they work on a fresh install.
-  home.packages = [
-    pkgs.opencode
-    apply
-    (pkgs.writeShellApplication {
-      name = "backup-setup"; # first USB restic backup, started by Welcome
-      runtimeInputs = with pkgs; [ coreutils util-linux ];
-      text = builtins.readFile ../bin/backup-setup.sh;
-    })
-    (pkgs.writeShellApplication {
-      name = "welcome"; # first-login setup, started by niri
-      runtimeInputs = with pkgs; [ zenity wezterm networkmanager gh opencode claude-code util-linux xdg-utils fprintd ];
-      text = builtins.readFile ../bin/welcome.sh;
-    })
-    settings
-  ];
+  home.packages = [ pkgs.opencode save apply bt restore add-program welcome settings backup-setup ];
 
-  systemd.user.services.update-reminder = {
-    Unit.Description = "Remind to fetch package updates";
-    Service = { Type = "oneshot"; ExecStart = "${updateReminder}/bin/update-reminder"; };
-  };
-  systemd.user.timers.update-reminder = {
-    Unit.Description = "Weekly update reminder";
-    Timer = { OnCalendar = "weekly"; Persistent = true; };
-    Install.WantedBy = [ "timers.target" ];
-  };
   xdg.desktopEntries.settings = {
     name = "Settings";
     comment = "Wi-Fi, Bluetooth, sound, displays, updates and more";
@@ -145,8 +120,8 @@ in
     icon = "preferences-system";
   };
   xdg.desktopEntries.welcome = {
-    name = "Welcome";
-    comment = "Set up Wi-Fi, Bluetooth, GitHub, AI tools and apps";
+    name = "Setup";
+    comment = "Password, Wi-Fi, GitHub, keys and sign-ins";
     exec = "welcome --all";
     icon = "preferences-system";
   };

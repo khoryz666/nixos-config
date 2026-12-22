@@ -1,7 +1,7 @@
 # Shared by every host.
 { config, pkgs, lib, username, ... }:
 let
-  firstPassword = "changeme"; # fresh installs only; Welcome asks for a new one
+  firstPassword = "changeme"; # fresh installs only; Setup asks for a new one
 
   # niri links its own libgbm, which can lag the mesa that provides the system
   # DRM drivers. A mismatch can black-screen niri when started from a TTY, so
@@ -36,10 +36,10 @@ in
   # AccountsService, which lists users in the greeter, skips shells not in /etc/shells.
   environment.shells = [ pkgs.nushell ];
 
-  # While the password is still the first one, leave a flag that makes Welcome
+  # While the password is still the first one, leave a flag that makes Setup
   # ask for a new one. Not `chage -d 0`: greetd cannot change an expired
   # password, so that would block the login. Checks the hash, so a real password
-  # is never touched. The folder is the user's, so `passwd` in Welcome clears it.
+  # is never touched. The folder is the user's, so Setup clears it.
   systemd.services.first-password-flag = {
     wantedBy = [ "multi-user.target" ];
     before = [ "display-manager.service" ];
@@ -100,7 +100,7 @@ in
   hardware.enableRedistributableFirmware = true;
   services.fwupd.enable = true;
   # Fingerprint for sudo, admin prompts and Noctalia's lock screen, once a
-  # finger is added (Welcome or Settings). The login screen keeps the password,
+  # finger is added (Setup or Settings). The login screen keeps the password,
   # because only the password unlocks the keyring with saved passwords. greetd
   # runs login's stack, and Noctalia's lock gets its own (see below).
   services.fprintd.enable = true;
@@ -145,7 +145,7 @@ in
   services.printing.enable = true;
   services.avahi = { enable = true; nssmdns4 = true; };
 
-  # Weekly cleanup. Updates are manual: Win+Shift+S or Settings > Updates.
+  # Weekly cleanup. Updates are manual: Settings > Updates.
   nix.gc = { automatic = true; dates = "weekly"; options = "--delete-older-than 14d"; };
   nix.optimise.automatic = true;
 

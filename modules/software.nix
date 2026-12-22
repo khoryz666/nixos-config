@@ -27,12 +27,14 @@
     celluloid file-roller
     # media and documents
     ffmpeg ocrmypdf tesseract
-    # Settings > Restore files: browse snapper snapshots and restore from them
+    # Whole-disk snapshots, for when Settings > Restore a file is not enough
     btrfs-assistant
 
     # infra
     opentofu
     restic # restore from the USB backup drive
+
+    # Open > add puts new programs above this line
   ];
 
   # Playwright's own browser downloads do not run on NixOS; use the nixpkgs build.
@@ -86,7 +88,7 @@
 
   # Backups on a USB drive kept somewhere other than the laptop bag. Restore
   # works from the drive alone, unlike Syncthing or the snapshots on the same
-  # disk. The drive needs one ext4 partition labelled "backup"; Welcome sets the
+  # disk. The drive needs one ext4 partition labelled "backup"; Settings sets the
   # restic password in /etc/restic, never in this repo.
   fileSystems."/mnt/backup" = {
     device = "/dev/disk/by-label/backup";
@@ -123,6 +125,12 @@
       "/dev/disk/by-label/backup"
       "/etc/restic/password"
     ];
+    # When the last one finished, for Settings > Backups. The drive is usually
+    # unplugged, so it cannot be asked.
+    serviceConfig = {
+      StateDirectory = "backup-usb";
+      ExecStartPost = "${pkgs.writeShellScript "backup-stamp" "${pkgs.coreutils}/bin/date '+%Y-%m-%d %H:%M' > /var/lib/backup-usb/last"}";
+    };
   };
 
   # Printer setup backend for the Settings panel (bin/settings.sh).
