@@ -53,5 +53,18 @@
     {
       nixosConfigurations.thinkpad = mkHost "thinkpad";
       formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
+
+      # `nix run github:khoryz666/nixos-config` in the NixOS installer. FLAKE names
+      # this very commit, so what is installed is what was downloaded.
+      packages.x86_64-linux.default = nixpkgs.legacyPackages.x86_64-linux.writeShellApplication {
+        name = "install";
+        runtimeInputs = with nixpkgs.legacyPackages.x86_64-linux; [ curl gum jq util-linux gnused nixos-install-tools ]
+          ++ [ disko.packages.x86_64-linux.disko ];
+        runtimeEnv = {
+          SOURCE = "${self}";
+          FLAKE = if self ? rev then "github:khoryz666/nixos-config/${self.rev}" else "${self}";
+        };
+        text = builtins.readFile ./bin/install.sh;
+      };
     };
 }
