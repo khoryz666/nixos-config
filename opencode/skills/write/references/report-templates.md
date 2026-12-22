@@ -1,8 +1,7 @@
 # Report sentence templates
 
-The author's own slot patterns from the 2026 report, grouped by function. Fill
-each [slot] from the source text, never invent one. Load one section, pick 3 to 6
-patterns, keep the author's nouns and terms, then check against
+Fill each [slot] from the source text, never invent one. Load one section,
+pick 3 to 6 patterns, keep the source's nouns and terms, then check against
 `report-voice.md`.
 
 ## Opening a paragraph

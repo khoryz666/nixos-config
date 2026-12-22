@@ -1,21 +1,16 @@
 # Report voice
 
-Measured on the author's 2026 final-year project report, a legal-document
-search system (21,326 words of prose, 1,185 sentences, 251 citations, no AI
-text). The rules in `SKILL.md` apply. This file adds what the report measures.
-Re-measure with `scripts/style_profile.py` on any `.odt` report and update the
-numbers when they move.
+Applies on top of `SKILL.md`.
 
-## Numbers
+## Targets
 
-- Sentence length mean 18, median 17, p10 8, p90 28. Split anything over 35.
-  The templates run shorter (median 12). One clause per idea.
-- Connectives per 23k words are `hence` 27, `however` 21, `therefore` 19,
-  `for example` 4, `overall` 3. Never `Moreover`, `Thus`, `Additionally` or
-  `In conclusion`.
-- One semicolon, no em dashes, two contractions in 23k words.
+- Sentences median 17 words, mostly 8 to 28. Split anything over 35. One clause
+  per idea.
+- Connectives are `hence`, `however`, `therefore`, `for example`, `overall`.
+  Never `Moreover`, `Thus`, `Additionally` or `In conclusion`.
+- No semicolons, em dashes or contractions.
 - `first` is a sequence adverb (`was first converted`), not list numbering.
-- Colons appear only as label lead-ins (`Strengths:`) and metadata.
+- Colons only as label lead-ins (`Strengths:`) and metadata.
 
 ## Register
 
@@ -27,7 +22,7 @@ numbers when they move.
   `pipeline`, `such as`, `respectively`, `mainly`, `notably`, `meanwhile`.
 - Also banned here are vital, tapestry, plays a vital role, game-changer, it is
   worth noting.
-- Keep citations beside the claim (`[18]`, `(DOSM, 2026a)`) and every number,
+- Keep citations beside the claim (`[18]`, `(Author, 2024a)`) and every number,
   date, unit and term exact. Never round.
 
 ## Rewriting

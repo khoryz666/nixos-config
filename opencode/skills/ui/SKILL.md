@@ -8,9 +8,8 @@ description: >-
 
 # ui
 
-Labels and copy follow the `write` skill. Waypoint (phone), KEFOS (factory web
-app) and ytcut (terminal player) are past boards. Their values show the method,
-never a palette to copy. The current request wins over anything below.
+Labels and copy follow the `write` skill. The current request wins over
+anything below.
 
 ## Brief
 
@@ -43,11 +42,13 @@ If the plan would suit any other app in the category, change it.
 - Never colour alone. Pair it with a word or shape.
 - Dark mode keeps the same meanings.
 
+Example palettes show the method. Never copy one into another product.
+
 | Product | Meaning to colour |
 |---|---|
-| Waypoint | Work `#0F6B5C`, Self `#F2C14E`, Sleep `#28305E`, Scrolling `#E26D4F`, ink `#16211F`, ground `#F4F7F6` |
-| KEFOS | main button `#2d5486`, the one step forward `#f97a1f`, done `#1d7542`, needs a look `#d98a00`, destructive `#c81e1e`, sidebar `#203c60` |
-| ytcut | ground `#231a17`, text `#efe6da`, muted `#ab9a8b`, accent `#8fb8de`, error `#f08a75` |
+| Phone time tracker | Work `#0F6B5C`, Self `#F2C14E`, Sleep `#28305E`, Scrolling `#E26D4F`, ink `#16211F`, ground `#F4F7F6` |
+| Factory web app | main button `#2d5486`, the one step forward `#f97a1f`, done `#1d7542`, needs a look `#d98a00`, destructive `#c81e1e`, sidebar `#203c60` |
+| Terminal player | ground `#231a17`, text `#efe6da`, muted `#ab9a8b`, accent `#8fb8de`, error `#f08a75` |
 
 ## Type and shape
 
@@ -59,8 +60,7 @@ If the plan would suit any other app in the category, change it.
 | Targets | 44 px, main actions 48 px+ | buttons 36 to 40 px |
 
 - Hierarchy from weight and size, in few steps.
-- The one number that matters is huge (Waypoint's timer is 92 px beside 18 px
-  labels).
+- The one number that matters is huge (a 92 px timer beside 18 px labels).
 - Tabular figures wherever numbers align or tick.
 - SVG icons in one style, all solid or all outline. No emoji.
 

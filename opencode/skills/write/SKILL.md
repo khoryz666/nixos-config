@@ -1,7 +1,7 @@
 ---
 name: write
 description: >-
-  Writing in the author's voice: replies, docs, markdown, reports, slides,
+  Writing voice for replies, docs, markdown, reports, slides,
   decks, or humanize and rewrite prose.
 ---
 
@@ -74,13 +74,13 @@ B and C`. Exempt are code, config, URLs, times, ratios, citations, short labels
 
 ## Reports
 
-`references/report-voice.md` holds the measured voice. Build sentences from
+Apply `references/report-voice.md`. Build sentences from
 `references/report-templates.md`, loading one section, picking 3 to 6 patterns
 per paragraph and filling the slots from the source.
 
 `scripts/tells.py DRAFT` flags rule breaks and `scripts/style_profile.py
-REPORT` prints the measured numbers. Both read `.md`, `.txt` and `.odt`.
-`<skill>` means this skill's directory.
+REPORT` prints sentence and punctuation statistics. Both read `.md`, `.txt` and
+`.odt`. `<skill>` means this skill's directory.
 
 ## Decisions
 
