@@ -1,0 +1,137 @@
+--!nonstrict
+-- backups: three copies of the user's files, and getting one file back.
+--
+-- INTENT
+-- - Each copy is named by where it is, with the accident it helps with. "Snapshot"
+--   and "restic" tell a person nothing at the moment a file is gone.
+-- - Only the USB drive survives losing the laptop. If it is old, it says so.
+-- - Restoring never replaces: the present file is kept beside it.
+
+local kit = require("./lib/kit.luau")
+local run = require("./lib/run.luau")
+
+local k
+local view = "copies"
+local data = nil
+local copies = nil
+local message = nil
+local chosen = 1
+
+local function doing(...)
+  local argv = { "settings", ... }
+  return function()
+    run.go(argv)
+    panel.close()
+  end
+end
+
+local function show(name)
+  return function()
+    view = name
+    copies, message = nil, nil
+    k.current = nil
+    k.draw()
+  end
+end
+
+local function line(where, state, why, button)
+  return ui.column({ gap = 12, paddingH = 12 }, {
+    kit.line(),
+    ui.row({ gap = 18, align = "center" }, {
+      ui.label({ text = where, fontSize = 14, fontWeight = "medium", width = 150 }),
+      ui.column({ gap = 2, flexGrow = 1 }, { ui.label({ text = state, fontSize = 14 }), kit.text(why) }),
+      k:button(button),
+    }),
+  })
+end
+
+local function copiesView()
+  local d = data or { snapshot = "", usb = "", plugged = false, paired = false }
+  return ui.column({ gap = 14, paddingV = 6 }, {
+    kit.head("Backups"),
+    line("On this laptop", d.snapshot ~= "" and `Every hour, last {d.snapshot}` or "Every hour", "For a file you deleted or broke",
+      { id = "restore", text = "Restore a file", enter = show("restore") }),
+    line("On your other laptop", d.paired and "Documents stay in sync" or "Not set up", "For a laptop left at home",
+      { id = "pair", text = d.paired and "Pair another" or "Pair a laptop", enter = doing("pair") }),
+    line("On the USB drive", d.usb ~= "" and `Last {d.usb}` or "Never", "For a laptop lost or stolen",
+      { id = "usb", text = d.plugged and "Back up now" or "Plug in the drive", enter = d.plugged and doing("backup") or function() end }),
+  })
+end
+
+local function find()
+  message = "Looking"
+  copies = nil
+  run.json({ "restore", "list", k.values.file }, function(value, err)
+    copies = value or {}
+    message = err or #copies == 0 and "No earlier copies of this file. Check its name." or nil
+    chosen = 1
+    if #copies > 0 then
+      k:focus("copy1")
+    end
+    k.draw()
+  end)
+  k.draw()
+end
+
+local function put()
+  run.json({ "restore", "put", copies[chosen].copy, k.values.file }, function(ok, err)
+    if ok == nil then
+      message = err
+      k.draw()
+      return
+    end
+    noctalia.notify("File restored", "The one you had is kept beside it.")
+    panel.close()
+  end)
+end
+
+local function restoreView()
+  local rows = {}
+  for i, copy in copies or {} do
+    table.insert(rows, k:row({
+      id = "copy" .. i, name = copy.when, value = `{math.ceil(copy.size / 1024)} kB`, chosen = i == chosen,
+      enter = function()
+        chosen = i
+        k:focus("put")
+        k.draw()
+      end,
+    }))
+  end
+  return ui.column({ gap = 18, paddingV = 6 }, kit.list(
+    kit.head("Restore a file"),
+    ui.column({ paddingH = 12 }, { k:input({ id = "file", label = "File", value = "~/Documents/", enter = find }) }),
+    message and ui.row({ paddingH = 12 }, { kit.text(message, { maxLines = 2 }) }) or nil,
+    #rows > 0 and ui.column({ gap = 2 }, rows) or nil,
+    #rows > 0 and k:buttons(
+      { id = "put", text = `Put back {copies[chosen].when}`, enter = put },
+      { id = "open", text = "Open to check", enter = function()
+        noctalia.openPath(copies[chosen].copy)
+      end }
+    ) or nil,
+    ui.row({ paddingH = 12 }, { kit.text("The file you have now is kept beside it.") })
+  ))
+end
+
+local function draw()
+  k:start()
+  k:finish(view == "restore" and restoreView() or copiesView())
+end
+k = kit.new(draw)
+
+function onOpen(context)
+  kit.hints({ { "Tab", "Next" }, { "Enter", "Choose" }, { "Esc", "Close" } })
+  k.values = {}
+  show(context == "restore" and "restore" or "copies")()
+  run.json({ "restore", "status" }, function(value)
+    data = value
+    draw()
+  end)
+end
+
+function onClose()
+  kit.hints()
+end
+
+function onKey(chord, pressed)
+  k:key(chord, pressed)
+end

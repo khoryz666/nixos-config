@@ -1,0 +1,136 @@
+--!nonstrict
+-- keys: Win+/. Eighteen keys to learn, and a search through all of them.
+--
+-- INTENT
+-- - The first screen fits in one look. It is chosen by hand for someone new, so
+--   resist adding to it: a longer list teaches less.
+-- - The search reads niri/config.kdl, so it is always right. Its words come from
+--   hotkey-overlay-title or from the comment at the end of the line there. Give
+--   every new bind one of the two.
+
+local kit = require("./lib/kit.luau")
+
+local CONFIG = "~/nixos-config/niri/config.kdl"
+
+local ESSENTIAL = {
+  { "Every day", {
+    { "Win D", "Open anything" }, { "Win T", "Terminal" }, { "Win E", "Files" }, { "Win X", "Settings" }, { "Win N", "Notices" },
+  } },
+  { "Windows", {
+    { "Win Left", "Window on the left" }, { "Win Right", "Window on the right" }, { "Win R", "Change width" }, { "Win Q", "Close" },
+  } },
+  { "Spaces", {
+    { "Win 1", "Go to space 1, up to 9" }, { "Win Ctrl 1", "Move window to space 1" }, { "Alt Tab", "Last window" }, { "Win O", "See everything" },
+  } },
+  { "System", {
+    { "Win S", "Save the system" }, { "Win B", "Bluetooth" }, { "Win Ctrl V", "Clipboard" }, { "Print", "Screenshot" }, { "Win Alt L", "Lock" },
+  } },
+}
+
+-- XKB names that a person would not recognise on the keyboard.
+local NAMES = {
+  Slash = "/", Comma = ",", Period = ".", Minus = "Minus", Equal = "Plus", BracketLeft = "[", BracketRight = "]",
+  Page_Up = "PageUp", Page_Down = "PageDown", XF86AudioRaiseVolume = "VolumeUp", XF86AudioLowerVolume = "VolumeDown",
+  XF86AudioMute = "Mute", XF86AudioMicMute = "MicMute", XF86AudioPlay = "Play", XF86AudioStop = "Stop",
+  XF86AudioPrev = "Previous", XF86AudioNext = "Next", XF86MonBrightnessUp = "BrightnessUp", XF86MonBrightnessDown = "BrightnessDown",
+}
+
+local k
+local all = nil
+
+-- One bind is one line: KEYS options { action; } // comment
+local function readAll()
+  local out, inside = {}, false
+  local text = noctalia.readFile(CONFIG) or ""
+  for line in string.gmatch(text, "[^\n]+") do
+    if string.find(line, "^binds {") then
+      inside = true
+    elseif inside and string.find(line, "^}") then
+      break
+    elseif inside and not string.find(line, "^%s*//") then
+      local chord, rest = string.match(line, "^%s*([%w_+]+)%s*(.-{.*)$")
+      if chord ~= nil and not string.find(chord, "Wheel") then
+        local parts = {}
+        for part in string.gmatch(chord, "[^+]+") do
+          table.insert(parts, NAMES[part] or part)
+        end
+        local about = string.match(rest, 'hotkey%-overlay%-title="([^"]*)"')
+          or string.match(rest, "}%s*//%s*(.+)$")
+          or string.gsub(string.match(rest, "{%s*(.-);?%s*}") or "", "-", " ")
+        table.insert(out, { table.concat(parts, " "), string.upper(string.sub(about, 1, 1)) .. string.sub(about, 2) })
+      end
+    end
+  end
+  return out
+end
+
+local function line(entry)
+  return ui.row({ key = entry[1], gap = 12, align = "center", minHeight = 34 }, {
+    ui.row({ width = 170, align = "center" }, { kit.caps(entry[1]) }),
+    ui.label({ text = entry[2], fontSize = 14, maxLines = 1, flexGrow = 1 }),
+  })
+end
+
+local function section(group)
+  local rows = { ui.label({ text = group[1], fontSize = 15, fontWeight = "semibold" }) }
+  for _, entry in group[2] do
+    table.insert(rows, line(entry))
+  end
+  return ui.column({ gap = 3, flexGrow = 1, width = 370 }, rows)
+end
+
+local function body(query)
+  if query == "" then
+    return ui.column({ gap = 18 }, {
+      ui.row({ gap = 30 }, { section(ESSENTIAL[1]), section(ESSENTIAL[2]) }),
+      ui.row({ gap = 30 }, { section(ESSENTIAL[3]), section(ESSENTIAL[4]) }),
+    })
+  end
+  all = all or readAll()
+  local rows = {}
+  for _, entry in all do
+    if string.find(string.lower(entry[1] .. " " .. entry[2]), query, 1, true) then
+      table.insert(rows, line(entry))
+    end
+  end
+  if #rows == 0 then
+    return ui.column({ gap = 4 }, {
+      ui.label({ text = `No key for {query}`, fontSize = 14, fontWeight = "medium" }),
+      kit.text("Try what it does, such as move or screenshot."),
+    })
+  end
+  return ui.scroll({ gap = 2, flexGrow = 1 }, rows)
+end
+
+local function draw()
+  k:start()
+  local field = k:input({
+    id = "find",
+    placeholder = "Find any key",
+    change = function()
+      k.draw()
+    end,
+    enter = function() end,
+  })
+  k:finish(ui.column({ gap = 22, flexGrow = 1, padding = 8 }, {
+    field,
+    body(string.lower(noctalia.string.trim(k.values.find or ""))),
+  }))
+end
+k = kit.new(draw)
+
+function onOpen()
+  all = nil -- read again, the file may have changed
+  k.values.find = ""
+  k.current = nil
+  kit.hints({ { "Esc", "Close" } })
+  draw()
+end
+
+function onClose()
+  kit.hints()
+end
+
+function onKey(chord, pressed)
+  k:key(chord, pressed)
+end

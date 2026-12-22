@@ -1,0 +1,139 @@
+# desk: the parts of this desktop that Noctalia does not have.
+#
+# INTENT
+# - Luau here only draws and passes keys on. All work is done by the commands in
+#   bin/ (save, settings, bt, restore, add-program, welcome), which also run in a
+#   terminal. If a panel misbehaves, run its command first: that tells you which
+#   half is wrong.
+# - The files are live. noctalia/config.toml points at ~/nixos-config, so saving
+#   a .luau file reloads it. This manifest is read again on a config reload.
+# - The rules every panel follows are in docs/desk.md. Read it before a fix.
+
+id = "hongye/desk"
+name = "Desk"
+version = "1.0.0"
+plugin_api = 57 # the newest feature used: buttons in notices, and key repeat
+author = "hongye"
+license = "MIT"
+icon = "layout-dashboard"
+description = "Setup, Settings, Save, History, Keys, Bluetooth, Backups and the key line."
+
+# Watches the system and tells the rest. Everything below reads its state.
+[[service]]
+id = "service"
+entry = "service.luau"
+
+# Save state and problems, in the top bar.
+[[widget]]
+id = "status"
+entry = "status.luau"
+hover_highlight = false
+
+# The key line. It stays on screen for good, so there is no setting to hide it.
+# keyboard = "none": it must never take a key from the window above it.
+[[layer]]
+id = "hints"
+entry = "hints.luau"
+layer = "top"
+anchors = ["bottom", "left", "right"]
+height = 36
+exclusive_zone = 36
+keyboard = "none"
+output = "all"
+visible = true
+
+# Settings, actions, Bluetooth devices and new programs inside Win+D.
+[[launcher_provider]]
+id = "open"
+entry = "open.luau"
+prefix = "desk"
+glyph = "settings"
+include_in_global_search = true
+
+# Panels. They all list the same capture_keys, because lib/kit.luau moves the
+# focus itself. "exclusive" gives a panel the keyboard the moment it opens.
+
+[[panel]]
+id = "setup"
+entry = "setup.luau"
+width = 940
+height = 560
+placement = "floating"
+position = "center"
+keyboard_focus = "exclusive"
+dismiss_on_outside_click = false # the lesson opens windows behind it
+capture_keys = ["up", "down", "left", "right", "return", "tab", "shift+tab", "shift+iso_left_tab", "del"]
+
+[[panel]]
+id = "settings"
+entry = "settings.luau"
+width = 860
+height = 480
+placement = "floating"
+position = "center"
+keyboard_focus = "exclusive"
+capture_keys = ["up", "down", "left", "right", "return", "tab", "shift+tab", "shift+iso_left_tab", "del"]
+
+[[panel]]
+id = "save"
+entry = "save.luau"
+width = 800
+height = "content"
+max_height = 660
+placement = "floating"
+position = "center"
+keyboard_focus = "exclusive"
+capture_keys = ["up", "down", "left", "right", "return", "tab", "shift+tab", "shift+iso_left_tab", "del"]
+
+[[panel]]
+id = "history"
+entry = "history.luau"
+width = 840
+height = 560
+placement = "floating"
+position = "center"
+keyboard_focus = "exclusive"
+capture_keys = ["up", "down", "left", "right", "return", "tab", "shift+tab", "shift+iso_left_tab", "del"]
+
+[[panel]]
+id = "updates"
+entry = "updates.luau"
+width = 660
+height = "content"
+max_height = 420
+placement = "floating"
+position = "center"
+keyboard_focus = "exclusive"
+capture_keys = ["up", "down", "left", "right", "return", "tab", "shift+tab", "shift+iso_left_tab", "del"]
+
+[[panel]]
+id = "keys"
+entry = "keys.luau"
+width = 840
+height = 600
+placement = "floating"
+position = "center"
+keyboard_focus = "exclusive"
+capture_keys = ["up", "down", "left", "right", "return", "tab", "shift+tab", "shift+iso_left_tab", "del"]
+
+[[panel]]
+id = "bluetooth"
+entry = "bluetooth.luau"
+width = 640
+height = "content"
+max_height = 640
+placement = "floating"
+position = "center"
+keyboard_focus = "exclusive"
+capture_keys = ["up", "down", "left", "right", "return", "tab", "shift+tab", "shift+iso_left_tab", "del"]
+
+[[panel]]
+id = "backups"
+entry = "backups.luau"
+width = 760
+height = "content"
+max_height = 640
+placement = "floating"
+position = "center"
+keyboard_focus = "exclusive"
+capture_keys = ["up", "down", "left", "right", "return", "tab", "shift+tab", "shift+iso_left_tab", "del"]
