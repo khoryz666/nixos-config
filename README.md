@@ -8,7 +8,7 @@ login. The same repository rebuilds the same system on the next laptop.
 
 | | |
 |---|---|
-| ![Login](docs/screenshots/login.png) | ![Welcome](docs/screenshots/welcome.png) |
+| ![Login](docs/screenshots/login.png) | ![Setup before this version](docs/screenshots/welcome.png) |
 | ![Settings](docs/screenshots/settings.png) | ![Shortcuts](docs/screenshots/shortcuts.png) |
 
 ## Coming from Ubuntu or Fedora
@@ -21,11 +21,11 @@ them. This means that a broken change is undone with a reboot.
 
 | On Ubuntu or Fedora | Here |
 |---|---|
-| `apt install` / `dnf install` | add the name to `modules/software.nix`, press Win+Shift+S |
+| `apt install` / `dnf install` | add the name to `modules/software.nix`, or press Win+D and type `add` and its name. Then Win+S |
 | `apt upgrade` / `dnf upgrade` | Settings > Updates |
 | editing `/etc` | edit this repository. Hand edits in `/etc` are lost |
 | a broken update | pick the previous entry in the boot menu |
-| Timeshift | Settings > Restore files from a snapshot |
+| Timeshift | Settings > Restore a file |
 | GNOME | [niri](https://github.com/YaLTeR/niri), windows side by side in a scrolling row, with the [Noctalia](https://noctalia.dev) bar |
 | bash | [nushell](https://www.nushell.sh). bash scripts still run |
 | Docker | Podman. The `docker` command works, without root |
@@ -49,50 +49,45 @@ laptops, read [Other computers](#other-computers) first.
 2. Turn off **Secure Boot** in the firmware setup (F1 at power on).
 3. Boot the stick (F12 at power on). Connect to Wi-Fi in the top right corner
    and open a terminal.
-4. Wipe and encrypt the disk. It asks for a disk passphrase, which you then
-   type at every boot.
+4. Run the installer. It asks which disk to erase and for a disk passphrase, which
+   you then type at every boot.
 
    ```sh
-   sudo nix --experimental-features 'nix-command flakes' run github:nix-community/disko/latest -- \
-     --mode destroy,format,mount --flake github:khoryz666/nixos-config#thinkpad
+   nix --experimental-features 'nix-command flakes' run github:khoryz666/nixos-config
    ```
 
-5. Install. This takes a while.
+5. Remove the stick and restart.
 
-   ```sh
-   sudo nixos-install --flake github:khoryz666/nixos-config#thinkpad --no-root-passwd
-   ```
-
-6. Reboot and remove the stick.
-
-An older ThinkPad with a SATA SSD calls its disk `/dev/sda`, not
-`/dev/nvme0n1`. Check with `lsblk` and change `hosts/thinkpad/disk.nix` before
-step 4.
+It finds the disk by itself, so a ThinkPad with a SATA SSD needs no edit.
 
 ## First login
 
 1. Type the disk passphrase.
 2. Log in as `hongye`, password `changeme`.
-3. **Welcome** opens with a checklist. Press OK. Each ticked step opens its own
-   window, starting with a new password.
+3. **Setup** opens. It asks for a new password, Wi-Fi and GitHub, then teaches five
+   keys by having you press them. Tab moves, Enter chooses.
 
-Sign in to GitHub at least, because that lets the laptop save changes. Skip the
-rest if you like and run Welcome again later from the app launcher (Win+D).
+Fingerprint, documents, backup, AI tools and app sign-ins wait on its last screen.
+To open it again, press Win+D and type `setup`.
 
 ## Daily use
 
-Win is the Windows key. Ctrl+Space switches to Chinese pinyin input.
+Win is the Windows key. The line at the bottom of the screen always shows the keys
+that work right now. Ctrl+Space switches to Chinese pinyin input.
 
 | Keys | What it does |
 |---|---|
-| Win+D | open an app |
+| Win+D | open anything: apps, settings, a Bluetooth device, `add` and a program |
 | Win+T | terminal |
 | Win+E | files |
-| Win+X | Settings (Wi-Fi, sound, displays, printers, updates, backups and more) |
-| Win+Shift+/ | every shortcut, searchable |
-| Win+Shift+S | apply your changes to the system |
+| Win+X | Settings |
+| Win+S | save: name your change, build it, send it to GitHub, switch to it |
+| Win+B | Bluetooth. Enter connects or disconnects |
+| Win+N | notices |
+| Win+/ | keys: the ones to learn, and a search through all of them |
+| Win+Shift+S | save from a terminal, with the full diff |
 | Print | screenshot of an area, saved to `~/Pictures/Screenshots` and copied |
-| Ctrl+Alt+Delete | lock, log out, restart, shut down |
+| Ctrl+Alt+Delete | lock, sleep, restart, shut down, log out |
 
 ### Windows
 
@@ -123,9 +118,11 @@ scrolls the row and switches workspace.
 
 ![Applying a change](docs/change-flow.drawio.svg)
 
-The repository lives in `~/nixos-config`. Edit it, then press
-**Win+Shift+S**. A failed build changes nothing. With two laptops, each one
-takes in the other's changes from GitHub first.
+The repository lives in `~/nixos-config`. Edit it, then press **Win+S**. The top
+bar says whether everything is saved. A failed build changes nothing and names the
+line at fault. With two laptops, each one takes in the other's saves first, and
+Settings > History shows which laptop runs which save. **Go back** there undoes
+saves by making a new one, so nothing is lost.
 
 | To change | Edit |
 |---|---|
@@ -134,18 +131,21 @@ takes in the other's changes from GitHub first.
 | editor, shell, terminal, Git | `helix/`, `nushell/`, `wezterm/`, `git/`. These are the live files, so edits apply at once |
 | VSCodium | `vscodium/`. Extensions go in `modules/home.nix` |
 | shortcuts | `niri/config.kdl` |
-| desktop look | Settings > Desktop, saved to `noctalia/settings.toml` |
+| desktop look | Settings > Look, saved to `noctalia/settings.toml` |
+| panels, bar and key line | `noctalia/plugins/desk/`. Read [docs/desk.md](docs/desk.md) first |
 | display scale | `hosts/thinkpad/niri-output.kdl`, such as `output "eDP-1" { scale 1.25; }` |
 
-The repository is public, so Win+Shift+S refuses anything that looks like a
-private key or token. Passwords stay on each laptop, and Welcome signs in
-again after a reinstall.
+The repository is public, so Win+S refuses anything that looks like a
+private key or token. Passwords stay on each laptop, and Setup signs in
+again after a reinstall. History keeps the model name of each laptop, such as
+`t14-gen-3-1a2b`, in the public repository. Put another name in
+`~/.local/state/nixos-config/machine` before the first save to change that.
 
 ## Programming
 
 | Tool | Notes |
 |---|---|
-| Git, `gh` | signed in from Welcome |
+| Git, `gh` | signed in from Setup |
 | Helix | default `$EDITOR`, with language servers for Python, JS/TS, Nix, Bash, web formats, YAML, TOML and Markdown |
 | VSCodium | open-source VS Code |
 | Node.js, Python, Java runtime, gcc, make | for quick scripts |
@@ -170,8 +170,8 @@ VSCodium. Add packages to the project's `flake.nix`. The templates live in
 
 | | Protects against | Restore |
 |---|---|---|
-| snapshots, hourly to monthly | a deleted or broken file | Settings > Restore files from a snapshot |
-| Syncthing | the other laptop being away | `~/Documents` stays in sync. Pair in Welcome |
+| snapshots, hourly to monthly | a deleted or broken file | Settings > Restore a file |
+| Syncthing | the other laptop being away | `~/Documents` stays in sync. Pair in Setup |
 | USB drive | a lost or stolen laptop | commands below |
 
 Only the USB drive survives losing the laptop, so keep it somewhere else. To
@@ -181,7 +181,7 @@ set it up, format it once with the label `backup` (find `sdX1` with `lsblk`).
 sudo mkfs.ext4 -L backup /dev/sdX1
 ```
 
-Then plug it in and run Welcome > Back up this machine. Write the backup
+Then plug it in and open Settings > Backups. Write the backup
 password down away from the laptop. After that, a backup runs daily while the
 drive is plugged in. It covers your home folder, Wi-Fi, Bluetooth and SSH host
 keys, and skips caches, `~/Downloads`, Steam and containers. To restore onto a
@@ -196,7 +196,7 @@ sudo restic -r /mnt/backup/restic restore latest --target /
 
 | When | Do |
 |---|---|
-| weekly, when the reminder shows | Settings > Updates, then Win+Shift+S to save the new versions |
+| weekly, when the reminder shows | Settings > Updates. It saves the new versions too |
 | monthly | plug in the backup drive. `sudo restic -r /mnt/backup/restic snapshots` lists the backups |
 | every 6 months (May and November) | move to the new NixOS release, below |
 | now and then | `fwupdmgr update` for firmware |
@@ -221,17 +221,15 @@ pins. The Zotero line in `modules/software.nix` fails the build when the Firefox
 engine inside Zotero changes version, so that the new one gets a look first.
 `grep -rn "shortcut:" modules` lists the other known limits.
 
-Noctalia's plugins (the shortcut list, displays, USB drives, Wallhaven) are
+Noctalia's plugins from others (displays, USB drives, Wallhaven) are
 pinned in `modules/home.nix` and do not change with Settings > Updates. To
 update them, put the latest commit in `rev` and an empty `hash = "";`. The
 next build fails and prints the right hash to paste in.
 
 ### Iterating safely
 
-- Make one change per Win+Shift+S. To undo it later, run
-  `git revert <commit>` in `~/nixos-config` and press Win+Shift+S.
-- To try a change without saving it, run
-  `sudo nixos-rebuild test --flake ~/nixos-config`. A reboot undoes it.
+- Make one change per save. To undo it later, use Settings > History.
+- To try a change without saving it, press Win+S and choose **Try until restart**.
 - Look up settings at [search.nixos.org/options](https://search.nixos.org/options)
   and [Home Manager options](https://home-manager-options.extranix.com).
 - GitHub checks every push with the same checks as
@@ -268,7 +266,7 @@ want, such as `ln -s ~/nixos-config/helix ~/.config/helix`.
 
 `flake.nix` pins every input in `flake.lock` and builds one system per folder
 in `hosts/`. At boot, the login screen starts niri, which starts the Noctalia
-shell, Welcome and Chinese input. The desktop colours follow the wallpaper.
+shell, Setup and Chinese input. The desktop colours follow the wallpaper.
 
 | Path | What it holds |
 |---|---|
@@ -278,7 +276,8 @@ shell, Welcome and Chinese input. The desktop colours follow the wallpaper.
 | `modules/software.nix` | programs, containers, VMs, Flatpak, Syncthing, backups |
 | `modules/chinese.nix` | Chinese input and fonts |
 | `modules/home.nix` | links config folders into `~/.config`, scripts, wallpapers, theme |
-| `git/` `helix/` `nushell/` `niri/` `wezterm/` `noctalia/` `vscodium/` | plain config files |
+| `git/` `helix/` `nushell/` `niri/` `wezterm/` `noctalia/` `luciole/` `vscodium/` | plain config files |
+| `noctalia/plugins/desk/` | our own panels, see [docs/desk.md](docs/desk.md) |
 | `opencode/` | opencode config and skills, see `opencode/README.md` |
-| `bin/` | `welcome`, `settings`, `apply` (Win+Shift+S), `backup-setup`, `checkout` |
+| `bin/` | the commands behind the panels: `save`, `settings`, `welcome`, `bt`, `restore`, `add-program`, and `apply` (Win+Shift+S), `install`, `backup-setup`, `checkout` |
 | `docs/` | screenshots and diagrams. Open the `.drawio.svg` files in draw.io to edit |
