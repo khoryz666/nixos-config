@@ -297,7 +297,7 @@ local function readyStep()
   add("fingerprint", "Fingerprint", "Unlock and approve with a touch", done.fingerprint, done.reader == true)
   add("files", "Documents", "Bring them from your other laptop", done.files)
   add("backup", "Backup", "Copy this laptop to a USB drive", done.backup)
-  add("ai", "AI tools", "Sign in to opencode and Claude Code", done.ai)
+  add("ai", "AI tools", "Sign in to opencode", done.ai)
   add("apps", "Apps", "Sign in to Chrome, Telegram and Discord", false)
   return ui.column({ gap = 16 }, {
     kit.head("Ready to use", "Win D opens anything. These can be done now, or later by typing setup there."),

@@ -12,7 +12,6 @@
     nodejs ripgrep jre gh
     jq fd file tree unzip zip wget htop
     gcc gnumake # native npm and pip builds outside a dev shell
-    claude-code # Claude Code CLI (`claude`); opencode comes from home.nix
     (python3.withPackages (ps: [ ps.playwright ])) # opencode's playwright skills use python
     playwright-test # `playwright` CLI for node
 

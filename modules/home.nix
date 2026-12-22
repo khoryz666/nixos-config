@@ -29,7 +29,7 @@ let
   restore = command "restore" common;
   add-program = command "add-program" common;
   welcome = command "welcome" (common ++ (with pkgs; [
-    networkmanager gh git openssh wezterm xdg-utils fprintd opencode claude-code
+    networkmanager gh git openssh wezterm xdg-utils fprintd opencode
   ]) ++ [ save checkout backup-setup ]);
   settings = command "settings" (common ++ (with pkgs; [
     wezterm helix networkmanager wireplumber power-profiles-daemon fprintd system-config-printer xdg-utils
