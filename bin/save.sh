@@ -234,7 +234,10 @@ switch_over() {
     case "$code" in
         0) ;;
         126 | 127) stop failed "Not approved, so this laptop still runs the last system. Your save is kept." ;;
-        *) stop failed "The new system is in place, but a service did not start. The full log names it." ;;
+        # switch-to-configuration: 4 is "running, but some units failed". Lower
+        # codes stop before anything changes, such as a boot entry not written.
+        4) stop failed "The new system is in place, but a service did not start. The full log names it." ;;
+        *) stop failed "Could not switch, so this laptop still runs the last system. Your save is kept. The full log says why." ;;
     esac
     [ "$1" = switch ] || return 0
     git rev-parse HEAD > "$state/applied"
