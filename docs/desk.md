@@ -98,20 +98,29 @@ there. Neither needs Desk. The boot menu has the previous system.
 
 ## Tested, and not
 
-Checked where this was written: the flake evaluates with the pinned inputs, the
-scripts pass shellcheck, `save` was run between two pretend laptops (new save,
-build error, key in a file, refused approval, conflict, going back, update,
-offline), and every panel was opened and walked with a stand-in for Noctalia.
+Checked where this was written: the flake builds, the scripts pass shellcheck,
+and `save` was run between two pretend laptops (new save, build error, key in a
+file, conflict, going back, offline, history).
+
+Checked in virtual machines (QEMU, Noctalia 5.7.0, niri on a virgl GPU):
+
+- `bin/install.sh` on an empty UEFI NVMe disk: the form, the passphrase twice,
+  encryption, install, and the graphical passphrase screen at the next boot
+- login, Setup's password step (the new password works, the old one does not),
+  its GitHub code, the five-key lesson with real key presses, and Ready
+- Save, Settings, Keys, Bluetooth (no adapter), Open with settings and `add`,
+  Notices, History, Updates and Backups, each drawn and taking keys
+- the approval dialog for the root half of a save, approved and refused
 
 Not yet seen on a real laptop. Look here first:
 
-- how the panels look, and whether text fits
+- a whole save from the panel, build included (the VM could not build itself)
 - `bt pair` with a keyboard that shows a code. It reads bluetoothctl's own words
-- `welcome password`, `welcome github` and `welcome wifi-join`
-- the approval dialog when saving from a panel
-- `bin/install.sh`, which erases a disk. Try it in a virtual machine
+- `welcome wifi-join`, and GitHub sign-in finished in the browser
+- fingerprint steps, and how text fits at the laptop's own scale
 - the first package index, which can take minutes and a few GB of memory
 
 Known gaps against the wireframes: the login and lock screens keep Noctalia's own
 layout, the clipboard and power menus are Noctalia's with fewer parts, and spaces
-have numbers but no names.
+have numbers but no names. In a text field Left, Right and Del do nothing,
+because the panel captures them; Backspace edits.
