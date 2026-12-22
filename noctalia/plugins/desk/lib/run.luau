@@ -19,10 +19,20 @@ local function lastLine(text)
   return last
 end
 
+-- Noctalia kills a command after 5 s unless told otherwise, which cut a Wi-Fi
+-- join or a Bluetooth scan short. 60 s is its most. The commands in bin/ set
+-- their own shorter limits, so this is only the backstop.
+local LIMIT_MS = 60000
+
 -- done(value, error): value is the decoded JSON, or true for commands that
 -- print none. On failure value is nil.
 function M.json(argv, done)
   local started = noctalia.runAsync(argv, function(result)
+    if result.timedOut then
+      noctalia.log(`{table.concat(argv, " ", 1, math.min(#argv, 2))} took over {LIMIT_MS / 1000} s`)
+      done(nil, "That took too long.")
+      return
+    end
     if result.exitCode ~= 0 then
       local message = lastLine(result.stderr)
       noctalia.log(`{table.concat(argv, " ", 1, math.min(#argv, 2))} failed ({result.exitCode}): {message}`)
@@ -35,7 +45,7 @@ function M.json(argv, done)
     end
     local value, err = noctalia.json.decode(result.stdout)
     done(value, value == nil and (err or "Unreadable answer.") or nil)
-  end)
+  end, LIMIT_MS)
   if not started then
     done(nil, `Could not start {argv[1]}.`)
   end

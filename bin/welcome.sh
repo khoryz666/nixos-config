@@ -91,13 +91,32 @@ case "${1:-}" in
         ;;
     wifi-join)
         name=${2:?network}
-        if [ -n "${3:-}" ]; then
-            # nmcli takes the password as an argument only. It is visible in the
-            # process list for a moment, on a laptop with one user.
-            nmcli --wait 25 dev wifi connect "$name" password "$(take "$3")" > /dev/null
-        else
+        if [ -z "${3:-}" ]; then
             nmcli --wait 25 dev wifi connect "$name" > /dev/null
+            exit
         fi
+        # A person's `nmcli connection up` lets NetworkManager ask password
+        # agents, and Noctalia's answers a rejected password by opening its own
+        # network panel over Setup. A new profile that NetworkManager joins by
+        # itself never prompts, so a wrong password fails quietly here and
+        # Setup says so. A profile that failed is removed.
+        # nmcli takes the password as an argument only. It is visible in the
+        # process list for a moment, on a laptop with one user.
+        pass=$(take "$3")
+        security=$(nmcli -t -f SECURITY,SSID dev wifi list --rescan no 2>/dev/null \
+            | awk -F: -v want="$name" '{ n = $0; sub(/^[^:]*:/, "", n); gsub(/\\:/, ":", n); if (n == want) { print $1; exit } }')
+        key=wpa-psk
+        if [[ "$security" == *WPA3* && "$security" != *WPA2* ]]; then key=sae; fi
+        nmcli connection delete id "$name" > /dev/null 2>&1 || true
+        nmcli connection add type wifi con-name "$name" ssid "$name" \
+            wifi-sec.key-mgmt "$key" wifi-sec.psk "$pass" > /dev/null
+        for _ in $(seq 25); do
+            [ "$(nmcli -g GENERAL.STATE connection show id "$name" 2>/dev/null)" != activated ] || exit 0
+            sleep 1
+        done
+        nmcli connection delete id "$name" > /dev/null 2>&1 || true
+        echo "Could not join $name." >&2
+        exit 1
         ;;
     github)
         # Streams JSON lines: {"state": "code", "code": ...}, then done or failed.

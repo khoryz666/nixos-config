@@ -110,7 +110,14 @@ local function join()
     return
   end
   local argv = { "welcome", "wifi-join", network.name }
-  if network.locked and (k.values.wifi or "") ~= "" then
+  if network.locked then
+    -- Without one, NetworkManager asks Noctalia, whose own panel would close Setup.
+    if (k.values.wifi or "") == "" then
+      message = "Type the Wi-Fi password first."
+      k:focus("wifi")
+      k.draw()
+      return
+    end
     table.insert(argv, run.secret(k.values.wifi))
   end
   busy, message = true, nil
