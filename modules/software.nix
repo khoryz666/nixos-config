@@ -104,7 +104,6 @@
       "/var/lib/bluetooth"
     ];
     exclude = [
-      "/home/${username}/nixos-config" # GitHub already holds it
       "/home/${username}/.cache"
       "/home/${username}/.local/share/Trash"
       "/home/${username}/.local/share/Steam"
