@@ -33,6 +33,13 @@ jobs:
       - name: compile Python
         run: python3 -m compileall -q skills
 
+      # playwright-video is left out: it needs browsers and ffmpeg.
+      - name: skill selftests
+        run: |
+          for t in skills/{commit,drawio,security-review,write,zotero}/scripts/selftest.py; do
+            (cd "${t%/*}" && python3 selftest.py) || exit 1
+          done
+
       - name: check layout
         run: |
           test -f learned/preferences.md
