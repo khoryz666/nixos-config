@@ -1,6 +1,23 @@
 # No welcome banner in new terminals.
 $env.config.show_banner = false
 
+# Folder, then what you type. The time and the right side are left out: the bar
+# has the clock.
+$env.PROMPT_COMMAND = {||
+  let dir = ($env.PWD | str replace $env.HOME "~")
+  $"(ansi blue)($dir)(ansi reset)"
+}
+$env.PROMPT_COMMAND_RIGHT = ""
+$env.PROMPT_INDICATOR = "  "
+$env.PROMPT_MULTILINE_INDICATOR = "  "
+
+# Tables without frames. The columns line up on their own.
+$env.config.table.mode = "none"
+
+# The running command goes into the window title. The key line reads it to know
+# when Helix is open, so keep this on.
+$env.config.shell_integration.osc2 = true
+
 # direnv: load .envrc on every prompt (installed by nixos-config, with nix-direnv)
 $env.config.hooks.pre_prompt = ($env.config.hooks.pre_prompt? | default [] | append {||
   if (which direnv | is-empty) { return }

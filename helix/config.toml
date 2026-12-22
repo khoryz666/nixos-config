@@ -1,7 +1,14 @@
+# INTENT
+# - Usable on the first day. The mode is named for what the keys do now: MOVE,
+#   TYPE or SELECT. The key line at the bottom of the screen says how to change it.
+# - Nothing that makes Helix itself different is remapped, so :tutor and every
+#   guide on the web still apply. Only Ctrl+S, C, V and A work as elsewhere.
+# - Line numbers count from 1, because errors and Save name a line.
+
 theme = "noctalia" # written by Noctalia from the wallpaper
 
 [editor]
-line-number = "relative"
+line-number = "absolute"
 bufferline = "multiple"
 cursorline = true
 scrolloff = 8
@@ -19,12 +26,12 @@ normal = "block"
 select = "underline"
 
 [editor.statusline]
-left = ["mode", "spacer", "spinner", "file-name", "file-modification-indicator", "version-control"]
+left = ["mode", "spacer", "file-name", "file-modification-indicator", "spinner"]
 center = ["diagnostics"]
-right = ["workspace-diagnostics", "spacer", "selections", "spacer", "position-percentage", "spacer", "position", "spacer", "file-encoding", "spacer", "file-type"]
+right = ["selections", "spacer", "position"]
 separator = " "
-mode.normal = "NORMAL"
-mode.insert = "INSERT"
+mode.normal = "MOVE"
+mode.insert = "TYPE"
 mode.select = "SELECT"
 
 [editor.file-picker]
@@ -33,7 +40,7 @@ parents = false
 
 [editor.indent-guides]
 render = true
-character = "⸽"
+character = "│"
 skip-levels = 1
 
 [editor.gutters]
@@ -51,5 +58,6 @@ C-c = "yank_joined_to_clipboard"
 C-v = "paste_clipboard_after"
 
 [keys.insert]
+C-s = ":w" # saves and stays in TYPE, like any other editor
 C-left = "move_prev_word_start"
 C-right = "move_next_word_end"

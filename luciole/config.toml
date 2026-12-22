@@ -1,0 +1,25 @@
+# Files (Win+E): one list, and what is inside the chosen item beside it.
+#
+# INTENT: the keyboard does the work, so the buttons for it are out of the way.
+# Everything hidden here still has its key: Alt+Up goes up, Ctrl+F searches,
+# Ctrl+1, 2 and 3 change the view, Ctrl+Shift+N makes a folder. The main menu
+# shows the rest. Changes made in Luciole's own settings are kept by Luciole
+# and win over this file. Check an edit with `luciole config validate FILE`.
+schema_version = 1
+
+[browser]
+view_mode = "list"
+show_sidebar = false
+show_preview = true
+preview_width = 420
+always_show_tab_bar = false
+show_sidebar_button = false
+show_parent_button = false
+show_new_folder_button = false
+show_sort_button = false
+show_view_switch = false
+show_search_field = false
+show_close_buttons = false
+operations_button = "busy"
+context_menu_icons = false
+typing_mode = "filter"
