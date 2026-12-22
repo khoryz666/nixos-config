@@ -5,8 +5,8 @@ My global OpenCode config. It is the `opencode/` folder of
 
 ## Install
 
-On NixOS, Home Manager installs OpenCode and links `opencode.json`, `cli.json`,
-`agents/`, `commands/` and `skills/` into `~/.config/opencode`.
+On NixOS, Home Manager installs OpenCode and links `opencode.json`, `cli.json`
+and `skills/` into `~/.config/opencode`.
 
 Elsewhere, link the whole folder. Move any existing `~/.config/opencode` away
 first:
@@ -17,7 +17,7 @@ mv ~/.config/opencode ~/.config/opencode.backup
 ln -s ~/code/nixos-config/opencode ~/.config/opencode
 ```
 
-OpenCode reads `opencode.json`, `cli.json`, `agents/`, `commands/`, `skills/` and
+OpenCode reads `opencode.json`, `cli.json`, `skills/` and
 `learned/` from `~/.config/opencode`. Press `/reload` if it is already running.
 
 Update with `git -C ~/code/nixos-config pull`. Credentials are not in git; run
@@ -39,8 +39,6 @@ skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
 | `opencode.json` | Formatter, snapshots, compaction, permissions, ponytail. |
 | `cli.json` | Terminal settings: ayu dark theme, sessions, tabs, diffs, alerts. |
 | `env.sh` | Shell environment: `EDITOR=hx`. |
-| `agents/tutor.md` | Tutor agent: explains and reviews, never edits. |
-| `commands/learn.md` | `/learn <task>` — one step at a time. |
 | `skills/` | Custom and vendored skills. |
 | `learned/preferences.md` | Curated preferences loaded every session. |
 | `scripts/reset.sh` | Export sessions, wipe local state, reinstall and relink. |
@@ -70,7 +68,6 @@ Vendored from Anthropic's Apache-2.0 skills, adapted for OpenCode; see `THIRD_PA
 
 Ask naturally, or force a skill with `@skill-id`.
 
-- `/learn implement the login flow` — tutor mode.
 - "Commit this as one focused commit."
 - "Security-review the current diff."
 - "Humanize this ODT report."

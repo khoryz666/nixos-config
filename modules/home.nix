@@ -48,8 +48,6 @@ in
     "niri/config.kdl"
     "opencode/opencode.json"
     "opencode/cli.json"
-    "opencode/agents"
-    "opencode/commands"
     "opencode/skills"
     "wezterm/wezterm.lua"
     "noctalia/config.toml"
