@@ -198,8 +198,10 @@ local function changes(status)
   return page(
     kit.head(count == 1 and "Save 1 change" or `Save {count} changes`),
     ui.column({ paddingH = 12 }, { k:input({ id = "name", label = "Name", value = status.title, enter = save }) }),
-    -- A tall list scrolls, so the buttons never leave the screen.
-    #rows > 3 and ui.scroll({ gap = 12, height = 270 }, rows) or ui.column({ gap = 12 }, rows),
+    -- A tall list scrolls, so the buttons never leave the screen. The height sits on
+    -- a clipping column: on the scroll itself Noctalia lets it grow with its rows.
+    #rows > 3 and ui.column({ height = 270, clip = true }, { ui.scroll({ gap = 12, flexGrow = 1 }, rows) })
+      or ui.column({ gap = 12 }, rows),
     k:buttons(
       { id = "save", text = "Save and apply", enter = save },
       { id = "try", text = "Try until restart", enter = function()

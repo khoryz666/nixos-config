@@ -19,7 +19,7 @@ local confirm = false
 
 local function chip(laptop)
   local me = laptop.id == history.me
-  return ui.row({ paddingH = 9, paddingV = 2, radius = 6, fill = me and kit.SAFE or "surface_variant", align = "center" }, {
+  return ui.row({ paddingH = 9, paddingV = 2, radius = 6, fill = me and kit.SAFE or "surface_container", align = "center" }, {
     ui.label({ text = me and laptop.label .. ", here" or laptop.label, fontSize = 13, fontWeight = "medium", color = me and "#12171c" or "on_surface" }),
   })
 end
@@ -67,7 +67,7 @@ local function confirmPage()
   end
   return ui.column({ gap = 18 }, {
     kit.head(`Go back to {chosen.name}?`, "This makes a new save that undoes these. They stay in History."),
-    ui.row({ paddingH = 12 }, { ui.column({ flexGrow = 1 }, { #undone > 8 and ui.scroll({ height = 220, gap = 4 }, undone) or kit.well(undone) }) }),
+    ui.row({ paddingH = 12 }, { ui.column({ flexGrow = 1 }, { #undone > 8 and ui.column({ height = 220, clip = true }, { ui.scroll({ gap = 4, flexGrow = 1 }, undone) }) or kit.well(undone) }) }),
     k:buttons(
       unsaved and { id = "back", text = "Save your changes first", enter = function()
         noctalia.togglePanel("hongye/desk:save")

@@ -259,7 +259,7 @@ local function keysStep()
   local l = LESSON[math.min(lesson, #LESSON)]
   local caps = {}
   for key in string.gmatch(l.keys, "%S+") do
-    table.insert(caps, ui.row({ paddingH = 22, minHeight = 58, minWidth = 62, radius = 10, fill = "surface_variant", align = "center", justify = "center" }, {
+    table.insert(caps, ui.row({ paddingH = 22, minHeight = 58, minWidth = 62, radius = 10, fill = "surface_container", align = "center", justify = "center" }, {
       ui.label({ text = key, fontSize = 20, fontWeight = "medium" }),
     }))
   end

@@ -65,7 +65,7 @@ end
 function M.caps(keys)
   local caps = {}
   for key in string.gmatch(keys, "%S+") do
-    table.insert(caps, ui.row({ paddingH = 7, paddingV = 2, radius = 5, fill = "surface_variant", align = "center" }, {
+    table.insert(caps, ui.row({ paddingH = 7, paddingV = 2, radius = 5, fill = "surface_container", align = "center" }, {
       ui.label({ text = key, fontSize = 12, fontWeight = "medium", color = "on_surface" }),
     }))
   end
@@ -73,7 +73,7 @@ function M.caps(keys)
 end
 
 function M.well(children)
-  return ui.column({ fill = "surface_container_lowest", radius = 10, padding = 16, gap = 4 }, children)
+  return ui.column({ fill = "surface_container", radius = 10, padding = 16, gap = 4 }, children)
 end
 
 function M.line()
@@ -151,6 +151,13 @@ function Kit:key(chord, pressed)
   end
   local i = self:index()
   local item = i and self.items[i] or nil
+  -- A captured chord never reaches a text field (Noctalia gives it only printable
+  -- keys), so Left, Right and Del must not jump out of a field mid-word.
+  -- shortcut: the cursor cannot move inside a field; Backspace still edits. Upgrade
+  -- if Noctalia ever lets a focused field keep the chords a panel captures.
+  if item and item.field and (chord == "left" or chord == "right" or chord == "del") then
+    return true
+  end
   if chord == "return" then
     if item and item.enter then
       item.enter()
@@ -194,7 +201,7 @@ function Kit:row(r)
     paddingH = 12,
     minHeight = r.height or 42,
     radius = 8,
-    fill = lit and "primary" or r.chosen and "surface_variant" or nil,
+    fill = lit and "primary" or r.chosen and "surface_container" or nil,
     onClick = self:click(r.id, r.enter),
   }, M.list(
     ui.label({
@@ -224,7 +231,7 @@ function Kit:button(b)
     paddingH = 18,
     minHeight = 40,
     radius = 8,
-    fill = lit and "primary" or "surface_variant",
+    fill = lit and "primary" or "surface_container",
     onClick = self:click(b.id, b.enter),
   }, {
     ui.label({
@@ -258,7 +265,7 @@ function Kit:input(f)
   local enter = f.enter or function()
     self:move(1)
   end
-  local lit = self:add(f.id, { enter = enter })
+  local lit = self:add(f.id, { enter = enter, field = true })
   if self.values[f.id] == nil then
     self.values[f.id] = f.value or ""
   end

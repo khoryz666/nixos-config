@@ -179,7 +179,8 @@ local function addView()
   end
   return ui.column({ gap = 18, paddingV = 6 }, kit.list(
     kit.head("Add a device", "Put it in pairing mode. It shows up here."),
-    #rows > 6 and ui.scroll({ gap = 2, height = 320, revealKey = "row-" .. (k.current or "") }, rows) or ui.column({ gap = 2 }, rows),
+    #rows > 6 and ui.column({ height = 320, clip = true }, { ui.scroll({ gap = 2, flexGrow = 1, revealKey = "row-" .. (k.current or "") }, rows) })
+      or ui.column({ gap = 2 }, rows),
     found.unnamed > 0 and ui.row({ paddingH = 12 }, { kit.text(`{found.unnamed} with no name are hidden.`) }) or nil,
     k:buttons({ id = "stop", text = "Stop looking", enter = show("list") })
   ))
