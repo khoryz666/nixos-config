@@ -21,7 +21,7 @@ them. This means that a broken change is undone with a reboot.
 
 | On Ubuntu or Fedora | Here |
 |---|---|
-| `apt install` / `dnf install` | add the name to `modules/software.nix`, press Super+Shift+S |
+| `apt install` / `dnf install` | add the name to `modules/software.nix`, press Win+Shift+S |
 | `apt upgrade` / `dnf upgrade` | Settings > Updates |
 | editing `/etc` | edit this repository. Hand edits in `/etc` are lost |
 | a broken update | pick the previous entry in the boot menu |
@@ -77,20 +77,20 @@ step 4.
    window, starting with a new password.
 
 Sign in to GitHub at least, because that lets the laptop save changes. Skip the
-rest if you like and run Welcome again later from the app launcher (Super+D).
+rest if you like and run Welcome again later from the app launcher (Win+D).
 
 ## Daily use
 
-Super is the Windows key. Ctrl+Space switches to Chinese pinyin input.
+Win is the Windows key. Ctrl+Space switches to Chinese pinyin input.
 
 | Keys | What it does |
 |---|---|
-| Super+D | open an app |
-| Super+T | terminal |
-| Super+E | files |
-| Super+X | Settings (Wi-Fi, sound, displays, printers, updates, backups and more) |
-| Super+Shift+/ | every shortcut, searchable |
-| Super+Shift+S | apply your changes to the system |
+| Win+D | open an app |
+| Win+T | terminal |
+| Win+E | files |
+| Win+X | Settings (Wi-Fi, sound, displays, printers, updates, backups and more) |
+| Win+Shift+/ | every shortcut, searchable |
+| Win+Shift+S | apply your changes to the system |
 | Print | screenshot of an area, saved to `~/Pictures/Screenshots` and copied |
 | Ctrl+Alt+Delete | lock, log out, restart, shut down |
 
@@ -102,21 +102,21 @@ no minimise. Move away from a window and come back to it later.
 
 | Keys | What it does |
 |---|---|
-| Super+Left / Right (or H / L) | focus the window to the left or right |
-| Super+Ctrl+Left / Right | move the window left or right in the row |
-| Super+R | cycle the width between a third, half and two thirds |
-| Super+F | fill the screen width. Again to go back |
-| Super+Shift+F | fullscreen |
-| Super+Q | close the window |
-| Super+O | overview of all windows and workspaces |
-| Super+V | float the window above the row, like on Ubuntu |
-| Super+U / I (or Page Down / Up) | switch workspace. Workspaces sit above and below each other |
-| Super+Ctrl+U / I | move the window to the workspace below or above |
-| Super+1 to 9 | go to workspace 1 to 9 |
-| Super+, / Super+. | stack the next window under this one, or take it back out |
-| Super+Up / Down | focus the window above or below in a stack |
+| Win+Left / Right (or H / L) | focus the window to the left or right |
+| Win+Ctrl+Left / Right | move the window left or right in the row |
+| Win+R | cycle the width between a third, half and two thirds |
+| Win+F | fill the screen width. Again to go back |
+| Win+Shift+F | fullscreen |
+| Win+Q | close the window |
+| Win+O | overview of all windows and workspaces |
+| Win+V | float the window above the row, like on Ubuntu |
+| Win+U / I (or Page Down / Up) | switch workspace. Workspaces sit above and below each other |
+| Win+Ctrl+U / I | move the window to the workspace below or above |
+| Win+1 to 9 | go to workspace 1 to 9 |
+| Win+, / Win+. | stack the next window under this one, or take it back out |
+| Win+Up / Down | focus the window above or below in a stack |
 
-Dragging with Super held moves a window. Swiping three fingers on the touchpad
+Dragging with Win held moves a window. Swiping three fingers on the touchpad
 scrolls the row and switches workspace.
 
 ## Change the system
@@ -124,7 +124,7 @@ scrolls the row and switches workspace.
 ![Applying a change](docs/change-flow.drawio.svg)
 
 The repository lives in `~/nixos-config`. Edit it, then press
-**Super+Shift+S**. A failed build changes nothing. With two laptops, each one
+**Win+Shift+S**. A failed build changes nothing. With two laptops, each one
 takes in the other's changes from GitHub first.
 
 | To change | Edit |
@@ -137,7 +137,7 @@ takes in the other's changes from GitHub first.
 | desktop look | Settings > Desktop, saved to `noctalia/settings.toml` |
 | display scale | `hosts/thinkpad/niri-output.kdl`, such as `output "eDP-1" { scale 1.25; }` |
 
-The repository is public, so Super+Shift+S refuses anything that looks like a
+The repository is public, so Win+Shift+S refuses anything that looks like a
 private key or token. Passwords stay on each laptop, and Welcome signs in
 again after a reinstall.
 
@@ -196,7 +196,7 @@ sudo restic -r /mnt/backup/restic restore latest --target /
 
 | When | Do |
 |---|---|
-| weekly, when the reminder shows | Settings > Updates, then Super+Shift+S to save the new versions |
+| weekly, when the reminder shows | Settings > Updates, then Win+Shift+S to save the new versions |
 | monthly | plug in the backup drive. `sudo restic -r /mnt/backup/restic snapshots` lists the backups |
 | every 6 months (May and November) | move to the new NixOS release, below |
 | now and then | `fwupdmgr update` for firmware |
@@ -228,8 +228,8 @@ next build fails and prints the right hash to paste in.
 
 ### Iterating safely
 
-- Make one change per Super+Shift+S. To undo it later, run
-  `git revert <commit>` in `~/nixos-config` and press Super+Shift+S.
+- Make one change per Win+Shift+S. To undo it later, run
+  `git revert <commit>` in `~/nixos-config` and press Win+Shift+S.
 - To try a change without saving it, run
   `sudo nixos-rebuild test --flake ~/nixos-config`. A reboot undoes it.
 - Look up settings at [search.nixos.org/options](https://search.nixos.org/options)
@@ -280,5 +280,5 @@ shell, Welcome and Chinese input. The desktop colours follow the wallpaper.
 | `modules/home.nix` | links config folders into `~/.config`, scripts, wallpapers, theme |
 | `git/` `helix/` `nushell/` `niri/` `wezterm/` `noctalia/` `vscodium/` | plain config files |
 | `opencode/` | opencode config and skills, see `opencode/README.md` |
-| `bin/` | `welcome`, `settings`, `apply` (Super+Shift+S), `backup-setup`, `checkout` |
+| `bin/` | `welcome`, `settings`, `apply` (Win+Shift+S), `backup-setup`, `checkout` |
 | `docs/` | screenshots and diagrams. Open the `.drawio.svg` files in draw.io to edit |

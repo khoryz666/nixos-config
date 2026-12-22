@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Super+Shift+S: show what changed, commit it, build it, push it and switch
+# Win+Shift+S: show what changed, commit it, build it, push it and switch
 # this machine to it. A failed build undoes the commit, so main never gets a
 # config that does not build. Nothing reaches GitHub or the running system
 # otherwise.
@@ -33,7 +33,7 @@ sync() {
     git --no-pager log --oneline HEAD..origin/main | sed 's/^/From GitHub: /'
     git rebase -q origin/main && return 0
     git rebase --abort
-    echo "Your changes conflict with ones pushed from another machine. Run 'git pull --rebase' in $repo, fix the conflicts, then press Super+Shift+S again." >&2
+    echo "Your changes conflict with ones pushed from another machine. Run 'git pull --rebase' in $repo, fix the conflicts, then press Win+Shift+S again." >&2
     exit 1
 }
 
@@ -68,7 +68,7 @@ fi
 
 # Also retries commits whose push failed on an earlier run. Both paths above built them.
 if [ -n "$(git rev-list origin/main..HEAD 2>/dev/null)" ]; then
-    git push -q origin main || echo "Push failed; the commits stay on this machine until the next Super+Shift+S." >&2
+    git push -q origin main || echo "Push failed; the commits stay on this machine until the next Win+Shift+S." >&2
 fi
 
 echo "Switching..."

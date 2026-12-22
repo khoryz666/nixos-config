@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Settings: one window that opens every settings tool on this system, like
-# Mint's System Settings. Super+X, the power-user menu key on Windows, opens it.
+# Mint's System Settings. Win+X, the power-user menu key on Windows, opens it.
 # Network, Bluetooth, sound, power and the desktop itself open Noctalia's own
 # panels and settings window. `settings updates` runs only the update step.
 set -euo pipefail
@@ -12,13 +12,13 @@ in_terminal() {
     wezterm start --always-new-process -- sh -c "$1; echo; printf 'Press Enter to close. '; read -r _"
 }
 
-# Fetch new package versions and rebuild. Nothing is committed; Super+Shift+S
+# Fetch new package versions and rebuild. Nothing is committed; Win+Shift+S
 # saves the new flake.lock with the next change.
 updates() {
     zenity --question --title "Updates" --width 520 \
         --text "Fetch the newest package versions (nix flake update) and rebuild this machine now? This can take a while." \
         || return 0
-    # A failed rebuild puts the old flake.lock back, so Super+Shift+S still builds.
+    # A failed rebuild puts the old flake.lock back, so Win+Shift+S still builds.
     in_terminal "(
         cd '$repo' || exit 1
         old=\$(mktemp); cp flake.lock \"\$old\"
@@ -32,7 +32,7 @@ updates() {
         fi
         echo; echo 'Updating Flatpak apps...'
         sudo flatpak update --noninteractive -y
-        echo; echo 'Run Super+Shift+S to commit and push the new flake.lock.'
+        echo; echo 'Run Win+Shift+S to commit and push the new flake.lock.'
     )"
 }
 
@@ -40,7 +40,7 @@ configuration() {
     local pick
     pick=$(zenity --list --title "System configuration" --width 560 --height 300 \
         --text "Programs, settings and shortcuts for this whole system live in ~/nixos-config.
-Super+Shift+S shows the diff, commits, pushes and rebuilds." \
+Win+Shift+S shows the diff, commits, pushes and rebuilds." \
         --column id --column Action --hide-column 1 --print-column 1 \
         edit "Open it in VSCodium" \
         apply "Show diff, commit, push and rebuild now" \

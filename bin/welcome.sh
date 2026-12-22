@@ -72,7 +72,7 @@ for step in $steps; do
                 continue
             fi
             # gh creates an SSH key, uploads it and signs in through the browser.
-            # The same key lets Super+Shift+S push ~/nixos-config.
+            # The same key lets Win+Shift+S push ~/nixos-config.
             in_terminal "gh auth login --hostname github.com --git-protocol ssh --web"
             ;;
         files)
@@ -118,12 +118,12 @@ mkdir -p "$state"
 date -Iseconds > "$marker"
 zenity --info --title "$title" --width 440 --text "All set.
 
-Super+D  open an app
-Super+T  terminal
-Super+E  files
-Super+X  settings, updates, this system's configuration
-Super+Shift+S  save and apply: commit, push, rebuild
-Super+Shift+/  every shortcut, searchable
+Win+D  open an app
+Win+T  terminal
+Win+E  files
+Win+X  settings, updates, this system's configuration
+Win+Shift+S  save and apply: commit, push, rebuild
+Win+Shift+/  every shortcut, searchable
 Ctrl+Alt+Delete  lock, log out, restart, shut down
 
 Run Welcome from the app launcher to see this again." || true

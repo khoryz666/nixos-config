@@ -50,7 +50,7 @@ address = "Kuala Lumpur"
 [plugins]
 auto_update = "none" # no git sources to update; bump the pins in home.nix instead
 enabled = [
-  "kenn/keybind-cheatsheet", # Super+Shift+/: every niri and fcitx5 shortcut, searchable
+  "kenn/keybind-cheatsheet", # Win+Shift+/: every niri and fcitx5 shortcut, searchable
   "raycursive/niri-displays", # Settings > Displays: changes last until logout
   "rylos/usb-manager", # Settings > Disks: mount, unlock and eject USB drives
   "noctalia/wallhaven", # Settings > Wallpaper: browse and save to ~/Pictures/Wallpapers

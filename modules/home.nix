@@ -1,6 +1,6 @@
 # Home Manager for the user. Links the app config files to the checkout in
 # ~/nixos-config, not to the read-only Nix store, so every edit (by hand or by
-# the app) is a git change. Super+Shift+S commits, pushes and rebuilds.
+# the app) is a git change. Win+Shift+S commits, pushes and rebuilds.
 # Single files are linked, not whole folders, because helix, nushell and
 # opencode write runtime files (grammars, history, sessions) next to them.
 { config, pkgs, lib, sourceRev, host, ... }:
@@ -8,7 +8,7 @@ let
   repo = "${config.home.homeDirectory}/nixos-config";
   link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
   apply = pkgs.writeShellApplication {
-    name = "apply"; # Super+Shift+S, see ../bin/apply.sh
+    name = "apply"; # Win+Shift+S, see ../bin/apply.sh
     runtimeInputs = with pkgs; [ git openssh gnugrep coreutils ] ++ [ checkout ];
     text = builtins.readFile ../bin/apply.sh;
   };
@@ -19,7 +19,7 @@ let
     text = builtins.readFile ../bin/checkout.sh;
   };
   settings = pkgs.writeShellApplication {
-    name = "settings"; # control panel, Super+X
+    name = "settings"; # control panel, Win+X
     runtimeInputs = with pkgs; [ zenity wezterm system-config-printer fprintd ];
     text = builtins.readFile ../bin/settings.sh;
   };
@@ -106,7 +106,7 @@ in
   '';
 
   # Login: attach the checkout to GitHub history. Nothing is pushed or
-  # installed without Super+Shift+S.
+  # installed without Win+Shift+S.
   systemd.user.services.nixos-config-checkout = {
     Unit = { Description = "Attach ~/nixos-config to GitHub"; After = [ "network-online.target" ]; };
     Service = { Type = "oneshot"; RemainAfterExit = true; ExecStart = "${checkout}/bin/checkout"; };

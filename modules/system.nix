@@ -85,7 +85,7 @@ in
     };
   };
 
-  # File manager, Super+E. Noctalia's sibling, themed by it.
+  # File manager, Win+E. Noctalia's sibling, themed by it.
   programs.luciole.enable = true;
 
   # Chrome, VSCodium and Telegram keep saved passwords in the login keyring.
@@ -145,7 +145,7 @@ in
   services.printing.enable = true;
   services.avahi = { enable = true; nssmdns4 = true; };
 
-  # Weekly cleanup. Updates are manual: Super+Shift+S or Settings > Updates.
+  # Weekly cleanup. Updates are manual: Win+Shift+S or Settings > Updates.
   nix.gc = { automatic = true; dates = "weekly"; options = "--delete-older-than 14d"; };
   nix.optimise.automatic = true;
 
