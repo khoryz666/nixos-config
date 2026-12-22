@@ -39,9 +39,8 @@ skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
 | `opencode.json` | Formatter, snapshots, compaction, permissions, ponytail. |
 | `cli.json` | Terminal settings: ayu dark theme, sessions, tabs, diffs, alerts. |
 | `env.sh` | Shell environment: `EDITOR=hx`. |
-| `skills/` | Custom and vendored skills. |
+| `skills/` | Custom and adapted skills. |
 | `learned/preferences.md` | Curated preferences loaded every session. |
-| `THIRD_PARTY.md` | Vendored skill sources and licences. |
 
 ## Skills
 
@@ -55,7 +54,7 @@ skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
 - **`playwright-screenshot`** — drive a web app, take screenshots, prove a fix before/after.
 - **`playwright-video`** — captioned demo videos: clips per role, desktop and phone, joined with ffmpeg.
 
-Vendored from Anthropic's Apache-2.0 skills, adapted for OpenCode; see `THIRD_PARTY.md`.
+Adapted from [anthropics/skills](https://github.com/anthropics/skills) and modified for personal use.
 
 - **`docx`** — create, read, edit and template Word documents.
 - **`pdf`** — extract, merge, split, watermark, fill and OCR PDFs.
@@ -89,5 +88,8 @@ Optional: draw.io Desktop for exports; LibreOffice for PDF and spreadsheet check
 
 ## License
 
-MIT. The `drawio`, `docx`, `pdf`, `pptx` and `xlsx` skills are Apache 2.0;
-see each skill's `LICENSE.txt` and `THIRD_PARTY.md`.
+MIT, except the skills below, which are Apache 2.0 and modified for personal use.
+Each keeps its `LICENSE.txt`.
+
+- `docx`, `pdf`, `pptx`, `xlsx`: [anthropics/skills](https://github.com/anthropics/skills), Anthropic
+- `drawio`: [jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp), © 2025 JGraph Ltd

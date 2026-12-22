@@ -110,6 +110,3 @@ JSON array. Not for Mermaid.
 | Blank diagram | root ids `0` and `1`, run repair |
 | Layout no-op | check preset or JSON array, update Desktop |
 | GPU error | `--disable-gpu` |
-
-Adapted from [jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp)
-(Apache 2.0, © 2025 JGraph Ltd). See `LICENSE.txt` and `NOTICE`.
