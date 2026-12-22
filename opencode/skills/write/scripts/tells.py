@@ -2,7 +2,7 @@
 """Point at voice-rule breaks in prose, paragraph by paragraph.
 
 Usage: tells.py DOC...   (DOC is .md, .txt or .odt)
-Checks AI tells, banned connectives, semicolons, em dashes, exclamation marks,
+Checks AI tells, banned connectives, semicolons, centre dots, em dashes, exclamation marks,
 first person, contractions and "There is/are" openers, plus sentences over 35
 words, in paragraphs of 20 or more words. Exits 1 on findings.
 """
@@ -20,7 +20,7 @@ BANNED = ["Moreover", "Thus", "Additionally", "In conclusion"]
 CHECKS = [(f"AI tell “{t}”", re.compile(rf"\b{re.escape(t)}\b", re.I)) for t in AI_TELLS] + [
     (f"connective “{c}”", re.compile(rf"\b{c}\b")) for c in BANNED] + [
     ("em dash", re.compile("—")), ("exclamation", re.compile(r"!(?!\[)")),
-    ("semicolon", re.compile(";")),
+    ("semicolon", re.compile(";")), ("centre dot", re.compile("[·•]")),
     ("first person", FIRST_PERSON), ("contraction", CONTRACTIONS),
     ("“There is/are” opener", re.compile(r"(?:^|(?<=[.!?]\s))There (?:is|are|was|were)\b"))]
 LONG = 35
