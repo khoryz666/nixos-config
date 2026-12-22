@@ -18,7 +18,8 @@ title() { gum style --bold --margin "1 0" "$1"; }
 
 [ "$(id -u)" = 0 ] || exec sudo --preserve-env=FLAKE,SOURCE "$0" "$@"
 [ -d /sys/firmware/efi ] || { echo "Start the installer in UEFI mode, not legacy BIOS." >&2; exit 1; }
-curl -fsI -m 10 https://cache.nixos.org/nix-cache-info > /dev/null \
+# Retried: the first lookup on a network that has just come up can be slow.
+curl -fsI -m 10 --retry 2 https://cache.nixos.org/nix-cache-info > /dev/null \
     || { echo "Connect to Wi-Fi first, from the top right corner." >&2; exit 1; }
 
 title "Install on this ThinkPad"
@@ -45,7 +46,12 @@ title "Choose a disk passphrase. You type it each time the laptop starts."
 layout=$(mktemp -d)
 sed "s|device = \"/dev/[a-z0-9]*\";|device = \"$path\";|" "$SOURCE/hosts/$host/disk.nix" > "$layout/disk.nix"
 grep -q "device = \"$path\";" "$layout/disk.nix" || { echo "disk.nix has no device line to replace." >&2; exit 1; }
-disko --mode destroy,format,mount --yes-wipe-all-disks "$layout/disk.nix"
+# disko traces every step it takes, which buries its passphrase prompt. The
+# trace goes to a log instead; the prompt is not traced, so it stays on screen.
+exec 3> /tmp/install-disk.log
+BASH_XTRACEFD=3 disko --mode destroy,format,mount --yes-wipe-all-disks "$layout/disk.nix" \
+    || { echo "Formatting stopped. The steps are in /tmp/install-disk.log." >&2; exit 1; }
+exec 3>&-
 
 title "Installing. This takes a while."
 nixos-install --flake "$FLAKE#$host" --no-root-passwd
