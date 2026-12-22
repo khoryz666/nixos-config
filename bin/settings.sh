@@ -54,7 +54,6 @@ case "${1:-}" in
     night) noctalia msg nightlight-toggle ;;
     sound) noctalia msg panel-open control-center audio ;;
     battery) noctalia msg panel-open control-center power ;;
-    wallpaper) noctalia msg panel-open noctalia/wallhaven:browser ;;
     look) noctalia msg settings-open ;;
     backups) desk backups ;;
     restore) desk backups restore ;;

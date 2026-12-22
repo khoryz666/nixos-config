@@ -120,8 +120,8 @@ in
   # clipboard history, polkit prompts. Started by niri; config in ../noctalia.
   programs.noctalia = {
     enable = true;
-    # 5.7.0 (as in nixos-unstable) for plugin API 60: the official wallhaven
-    # plugin needs 59. Drop this once nixpkgs here has 5.7.0 or newer.
+    # 5.7.0 (as in nixos-unstable) for plugin API 60: our desk plugin needs 57
+    # (key repeat in panels). Drop this once nixpkgs here has 5.7.0 or newer.
     # The lock screen checks passwords against the noctalia-lock PAM service
     # (default: login), so it can take a fingerprint while login does not.
     package = (
@@ -164,7 +164,7 @@ in
     wezterm
     # gdbus, which Noctalia's USB plugin calls to talk to udisks2
     glib.bin
-    # Noctalia's wallhaven plugin crops downloads with it
+    # `magick`, which opencode's pdf skill uses to crop page images
     imagemagick
     # niri starts this on demand for X11-only apps (Steam, games); no X server otherwise
     xwayland-satellite

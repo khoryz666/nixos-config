@@ -62,26 +62,24 @@ in
   # retries. Only the plugins enabled in ../noctalia/config.toml are fetched; to
   # add one, list its folder here and its id there. To update, bump rev and hash.
   # catalog.toml goes, so Noctalia lists the folders present, not the whole repo.
-  # keybind-cheatsheet is no longer used (desk has its own), but it stays in the
-  # list below: taking it out changes the hash. Drop it at the next bump.
   xdg.dataFile = lib.mapAttrs' (name: src: lib.nameValuePair "noctalia-plugins/${name}" {
     source = pkgs.fetchFromGitHub (src // {
       owner = "noctalia-dev";
       postFetch = "rm -f $out/catalog.toml";
     });
   }) {
-    official = {
-      repo = "official-plugins";
-      rev = "4d299c298adda811d188f34f139eb0aa722a4614";
-      sparseCheckout = [ "wallhaven" ];
-      hash = "sha256-sXh6m46ceAkX1TJ/nAkQ7bsS4IgvgGXIej6hO/FOYSI=";
-    };
     community = {
       repo = "community-plugins";
       rev = "a8d4cf374391b3fdab5ab52847b5e5c803447acf";
-      sparseCheckout = [ "keybind-cheatsheet" "niri-displays" "usb-manager" ];
-      hash = "sha256-JwUXraG86Lz3xAvspvTD4j2thHBzc3DxDCKfYY1s2QU=";
+      sparseCheckout = [ "niri-displays" "usb-manager" ];
+      hash = "sha256-uJfh9xNkG1XSytybB7rVtrqePYXlxrpDY36lW/D5L44=";
     };
+  } // {
+    # The one wallpaper, drawn in ../noctalia/wallpaper.svg and rendered here at
+    # 4K (16:10, as ThinkPads are). Noctalia shows it and themes the desktop from it.
+    "wallpaper.png".source = pkgs.runCommand "wallpaper.png" { nativeBuildInputs = [ pkgs.resvg ]; } ''
+      resvg --width 3840 --height 2400 ${../noctalia/wallpaper.svg} $out
+    '';
   };
 
   # Settings changed in Noctalia's window go to ~/.local/state. Linking the file
@@ -139,27 +137,6 @@ in
     ] (_: "google-chrome.desktop");
   };
 
-  # Wallpapers: a fixed set of calm 4K pictures from wallhaven, fetched at build
-  # time (not kept in the repo). Noctalia shows a random one at every start and
-  # themes the desktop from it, see ../noctalia/config.toml.
-  home.file = lib.mapAttrs' (name: hash: lib.nameValuePair "Pictures/Wallpapers/${name}" {
-    source = pkgs.fetchurl {
-      url = "https://w.wallhaven.cc/full/${builtins.substring 0 2 name}/wallhaven-${name}";
-      inherit hash;
-    };
-  }) {
-    "21ooly.jpg" = "sha256-b97T/emptGrx4FIerSsblVjS+1WqV4zZ2+W22gNRSik="; # layered hills in warm haze
-    "7jx17y.jpg" = "sha256-BkP7n/xIKzCIF2ONJC+AP+iWfd+BBhyw2R2vzgnNa9o="; # pier in pastel fog
-    "7jx5l3.jpg" = "sha256-D6aGHH3keYkHtYuU+/Z9RVPCrD0qZYpyWk9WJtfDrxM="; # red hut on a misty moor
-    "5yp859.png" = "sha256-rybwG+6oygQLSvpaltmut0epwBVjhXZrDX2fOMiu0Xs="; # golden sea at sunrise
-    "vpeek5.png" = "sha256-PRiTzSX+tIrqkCb5l3GYKClZcDq9C/ZSDAEIcUO4NMw="; # torii gate in white mist
-    "e83lkr.jpg" = "sha256-xIlQmNfG61W/HFesugfzKmM20UatDUFE9G5+m9UmHwA="; # violet lake, illustrated
-    "lyw6jp.jpg" = "sha256-cZY0GaLmv/7E1XjeYhhuRGVTu2cmd8g1WQQEqzM7ylU="; # sage cliffs and sailboat, illustrated
-    "xejzlz.jpg" = "sha256-/cm/hl7Ojy/cGtn6/cJZgVhG/B9s72IBZJ8rlczLsBg="; # pink dawn over a still lake
-    "ly251q.jpg" = "sha256-jXhiJAPViZFD4qkYH7Oij6xpSlTPVA7ZA+jUgFHU6DA="; # green forest in mist
-    "6le786.png" = "sha256-adsyPlveYkGlbodTzgcgB51cJ0UES39G4ChJRYgNRDs="; # moth under the moon, dark minimal
-    "21jo2y.png" = "sha256-vUeeBdZ6KE7LpXggtdj+XqO32qUTGeXv4BBYegYvJQk="; # blue lake and pines at dusk
-  };
 
   # ~/Downloads, ~/Documents and friends exist from the first login.
   xdg.userDirs = { enable = true; createDirectories = true; };

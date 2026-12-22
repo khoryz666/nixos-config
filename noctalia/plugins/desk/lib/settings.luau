@@ -22,7 +22,6 @@ M.rows = {
   { id = "sound", group = 2, name = "Sound", value = "sound", also = "volume speaker microphone audio" },
   { id = "battery", group = 2, name = "Battery", value = "battery", also = "power mode performance saver" },
 
-  { id = "wallpaper", group = 3, name = "Wallpaper", also = "background picture" },
   { id = "look", group = 3, name = "Bar, colours and lock screen", also = "theme font desktop noctalia" },
 
   { id = "backups", group = 4, name = "Backups", also = "usb syncthing copy" },

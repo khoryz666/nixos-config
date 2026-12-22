@@ -221,7 +221,7 @@ pins. The Zotero line in `modules/software.nix` fails the build when the Firefox
 engine inside Zotero changes version, so that the new one gets a look first.
 `grep -rn "shortcut:" modules` lists the other known limits.
 
-Noctalia's plugins from others (displays, USB drives, Wallhaven) are
+Noctalia's plugins from others (displays, USB drives) are
 pinned in `modules/home.nix` and do not change with Settings > Updates. To
 update them, put the latest commit in `rev` and an empty `hash = "";`. The
 next build fails and prints the right hash to paste in.
@@ -266,7 +266,8 @@ want, such as `ln -s ~/nixos-config/helix ~/.config/helix`.
 
 `flake.nix` pins every input in `flake.lock` and builds one system per folder
 in `hosts/`. At boot, the login screen starts niri, which starts the Noctalia
-shell, Setup and Chinese input. The desktop colours follow the wallpaper.
+shell, Setup and Chinese input. The desktop colours come from the one
+wallpaper, `noctalia/wallpaper.svg`.
 
 | Path | What it holds |
 |---|---|
@@ -275,7 +276,7 @@ shell, Setup and Chinese input. The desktop colours follow the wallpaper.
 | `modules/system.nix` | boot, users, login, desktop, sound, fingerprint, power |
 | `modules/software.nix` | programs, containers, VMs, Flatpak, Syncthing, backups |
 | `modules/chinese.nix` | Chinese input and fonts |
-| `modules/home.nix` | links config folders into `~/.config`, scripts, wallpapers, theme |
+| `modules/home.nix` | links config folders into `~/.config`, scripts, wallpaper, theme |
 | `git/` `helix/` `nushell/` `niri/` `wezterm/` `noctalia/` `luciole/` `vscodium/` | plain config files |
 | `noctalia/plugins/desk/` | our own panels, see [docs/desk.md](docs/desk.md) |
 | `opencode/` | opencode config and skills, see `opencode/README.md` |
