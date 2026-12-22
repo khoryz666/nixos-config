@@ -18,20 +18,27 @@ in_terminal() {
 desk() { noctalia msg panel-open "hongye/desk:$1" ${2:+"$2"}; }
 
 values() {
-    local wifi bluetooth sound scale battery mode days fingers version file
-    wifi=$(nmcli -t -f ACTIVE,SSID dev wifi list --rescan no 2>/dev/null | sed -n 's/^yes://p' | head -n1 || true)
+    local wifi bluetooth sound scale battery mode days fingers version file out
+    # The slow questions go out together, each to its own file: one after
+    # another they took seconds the first time (power profiles alone 4.7 s).
+    out=$(mktemp -d)
+    nmcli -t -f ACTIVE,SSID dev wifi list --rescan no 2>/dev/null | sed -n 's/^yes://p' | head -n1 > "$out/wifi" &
     # "on" or "off". Without an adapter Noctalia prints an error here instead.
-    bluetooth=$(noctalia msg bluetooth-status 2>/dev/null | grep -xE 'on|off' || true)
-    sound=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null \
-        | awk '{ print /MUTED/ ? "Muted" : sprintf("%d%%", $2 * 100 + 0.5) }' || true)
-    scale=$(niri msg --json outputs 2>/dev/null | jq -r '[.[] | .logical.scale // empty | . * 100 | round | "\(.)%"] | join(", ")' || true)
+    noctalia msg bluetooth-status 2>/dev/null | grep -xE 'on|off' > "$out/bluetooth" &
+    wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null \
+        | awk '{ print /MUTED/ ? "Muted" : sprintf("%d%%", $2 * 100 + 0.5) }' > "$out/sound" &
+    niri msg --json outputs 2>/dev/null | jq -r '[.[] | .logical.scale // empty | . * 100 | round | "\(.)%"] | join(", ")' > "$out/scale" &
+    powerprofilesctl get 2>/dev/null | sed 's/power-saver/Power saver/; s/balanced/Balanced/; s/performance/Performance/' > "$out/mode" &
+    fprintd-list "$USER" 2>/dev/null | grep -c ' - #' > "$out/fingers" &
+    wait
+    wifi=$(cat "$out/wifi"); bluetooth=$(cat "$out/bluetooth"); sound=$(cat "$out/sound")
+    scale=$(cat "$out/scale"); mode=$(cat "$out/mode"); fingers=$(cat "$out/fingers")
+    rm -rf "$out"
     battery=""
     for file in /sys/class/power_supply/BAT*/capacity; do
         if [ -r "$file" ]; then battery="$(cat "$file")%"; fi
     done
-    mode=$(powerprofilesctl get 2>/dev/null | sed 's/power-saver/Power saver/; s/balanced/Balanced/; s/performance/Performance/' || true)
     days=$(( ($(date +%s) - $(jq '.nodes.nixpkgs.locked.lastModified' "$repo/flake.lock" 2>/dev/null || date +%s)) / 86400 ))
-    fingers=$(fprintd-list "$USER" 2>/dev/null | grep -c ' - #' || true)
     version=$(nixos-version 2>/dev/null | cut -d. -f1,2 || true)
     jq -n --arg wifi "${wifi:-Not connected}" --arg bluetooth "$bluetooth" --arg sound "$sound" --arg displays "$scale" \
         --arg battery "$mode${battery:+, $battery}" --arg days "$days" \
