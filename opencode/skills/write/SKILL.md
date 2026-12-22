@@ -7,68 +7,82 @@ description: >-
 
 # write
 
-Applies to everything the user can read: chat replies, READMEs, docs, markdown,
-reports, slides and speaker notes. Where a format skill (`docx`, `pptx`, `xlsx`,
-`pdf`, `docs`) is also loaded, it owns layout, styling and file mechanics. This
-skill owns the words.
+Covers everything the user reads: chat, READMEs, docs, reports, slides and
+notes. A loaded format skill (`docx`, `pptx`, `xlsx`, `pdf`, `drawio`) owns
+file mechanics. This skill owns the words and the look.
+
+## Output
+
+- Straight to the point. Each fact once. No preamble, recap or sign-off.
+- Plain and clean. Black text on white, one font, few sizes, generous
+  whitespace. Add colour only where it makes something easier to read, such as
+  telling chart series apart or marking one critical value.
+- No decoration. No emoji, icons, badges, accent bars or ornamental rules.
+- No `·` or `•` typed as separators. Use a line break, a comma or a real list.
+- Structure beats prose. A flow, hierarchy, pipeline or relationship that boxes
+  and arrows show clearly is drawn, not described. Sentences only add what the
+  diagram cannot show. In a markdown file, draw it with the `drawio` skill as
+  an editable `name.drawio.svg` beside the file and embed it with
+  `![name](name.drawio.svg)`. In chat, draw it in a code block:
+
+  ```
+  request ──▶ parser ──▶ index
+                 │
+                 ▼
+               cache
+  ```
+
+- Tables for comparisons, lists for parallel items, prose for reasoning.
 
 ## Voice
 
-- Short sentences, plain words, concrete verbs. Cut what the reader won't use.
+- Short sentences, plain words, concrete verbs.
 - Present tense for what the system does, past tense for what was done or
   measured.
-- No filler, no marketing adjectives: delve, leverage, robust, seamless,
-  pivotal, crucial, comprehensive, holistic, multifaceted, landscape (metaphor),
-  realm, navigate, foster, facilitate, utilize, not only…but also, serves as,
+- No filler or marketing words: delve, leverage, robust, seamless, pivotal,
+  crucial, comprehensive, holistic, multifaceted, landscape (metaphor), realm,
+  navigate, foster, facilitate, utilize, not only…but also, serves as,
   underscores, highlights, paving the way, cutting-edge, revolutionary,
   unprecedented, in today's world, it is important to note.
-- No em dashes, no exclamation marks, no rhetorical questions.
+- No em dashes, exclamation marks or rhetorical questions.
 - British spelling in prose (`-ise`, `-isation`, `-lled`). Never respell code,
-  identifiers, flags, paths, package names or quoted output.
-- Hedges only for uncertain evidence: may, can, likely, about.
+  identifiers, paths, package names or quoted output.
+- Hedge only uncertain evidence with may, can, likely or about.
 
 ## Punctuation
 
-- Body prose carries no colons and no semicolons. Split the sentence or write
-  `such as A, B and C`.
-- Exempt: code and commands, config, YAML and JSON, URLs, times, ratios,
-  citations, short labels (`Status:`, `Owner:`), commit subjects, table cells
-  and slide labels.
+Prose has no colons and no semicolons. Split the sentence or write `such as A,
+B and C`. Exempt are code, config, URLs, times, ratios, citations, short labels
+(`Status:`), commit subjects, table cells and slide labels.
 
 ## Person
 
-- Reports: third person. The author is `the author`; the work is `this
-  project`, `the module`, `the system`. `I` only in acknowledgements.
-- Chat, docs and slides: first person where it is natural ("I changed the
-  parser").
-- Letters, resumés and similar documents follow their own convention.
+- Reports use third person. The author is `the author`, the work is `this
+  project`, `the module` or `the system`. `I` only in acknowledgements.
+- Chat, docs and slides use first person where natural.
+- Letters and resumés follow their own convention.
 
-## Paragraphs
+## Shape
 
-- Claim, then mechanism or evidence, then consequence. Carry the consequence
-  with `This means that`, `This allows`, `This is useful because`.
-- Sequence in time order: `first`, `After that`, `Next`, `Then`, `Finally`.
-- Docs: purpose first. What it is for, how to use it, how to build or change it.
-  Follow the repo's format; no author names, hashes, history or AI attribution.
-- Slides: one idea per slide, fragments rather than sentences. Full prose goes
-  in the speaker notes.
-- Spreadsheets: labels and captions only.
+- Paragraphs go claim, then evidence, then consequence (`This means that`,
+  `This allows`, `This is useful because`).
+- Time order uses `first`, `After that`, `Next`, `Then`, `Finally`.
+- Docs open with purpose, then usage, then how to build or change it. Follow
+  the repo's format. No author names, hashes, history or AI attribution.
+- Slides carry one idea each, in fragments. Full prose goes in speaker notes.
+- Spreadsheets carry labels and captions only.
 
-## Reports and academic prose
+## Reports
 
 `references/report-voice.md` holds the measured voice. Build sentences from
-`references/report-templates.md`, which groups the author's own slot patterns by
-function. Load one section, not the whole file. Pick 3-6 patterns per paragraph
-and fill the slots from the source text.
+`references/report-templates.md`, loading one section, picking 3 to 6 patterns
+per paragraph and filling the slots from the source.
 
-For a draft, `scripts/tells.py` flags rule breaks and `scripts/style_profile.py`
-prints the measured numbers. Both read `.md`, `.txt` and `.odt`, skip tables,
-code and references, and use only the Python standard library. `<skill>` in a
-command means this skill's directory.
+`scripts/tells.py DRAFT` flags rule breaks and `scripts/style_profile.py
+REPORT` prints the measured numbers. Both read `.md`, `.txt` and `.odt`.
+`<skill>` means this skill's directory.
 
 ## Decisions
-
-For a choice for the owner:
 
 ```markdown
 **Decide:** the question
@@ -76,18 +90,14 @@ For a choice for the owner:
 - Either way: shared steps
 ```
 
-## Keep docs aligned
+## Keep docs aligned and DRY
 
-One fact, one home: a plan owns *when*, a guide owns *how*, the README owns
-*commands*. For every number, feature, status and process claim, find its
-backing: code, a recorded result, a commit, or a rerunnable command. Remove
-claims nothing backs. `python3 <skill>/scripts/facts.py results/ README.md
-report.odt` lists numbers no backing file contains (roundings count). When one
-doc changes, re-check every doc that repeats the fact. Back up `.odt`/`.docx`
-before editing and preserve fields and citations.
-
-## Keep docs DRY
-
-Each fact lives once; other docs link to it. Merge duplicates and delete extras.
-`python3 <skill>/scripts/repeats.py DOC...` finds sentences stated twice
-(`.md`, `.txt`, `.odt`).
+- One fact, one home. A plan owns *when*, a guide owns *how*, the README owns
+  *commands*. Other docs link to it.
+- Every number, feature and status claim needs backing in code, a recorded
+  result, a commit or a rerunnable command. Remove what nothing backs.
+- When one doc changes, re-check every doc that repeats the fact.
+- Back up `.odt` and `.docx` before editing and keep fields and citations.
+- `python3 <skill>/scripts/facts.py results/ README.md report.odt` lists
+  numbers no backing file contains. `python3 <skill>/scripts/repeats.py DOC...`
+  finds sentences stated twice.
