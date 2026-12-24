@@ -17,7 +17,7 @@ M.rows = {
   { id = "printers", group = 1, name = "Printers", also = "print scan" },
   { id = "disks", group = 1, name = "USB drives", also = "eject mount stick" },
 
-  { id = "displays", group = 2, name = "Displays", value = "displays", also = "monitor screen scale projector" },
+  { id = "displays", group = 2, name = "Displays, until you log out", value = "displays", also = "monitor screen scale projector" },
   { id = "night", group = 2, name = "Night light", also = "blue warm eyes", still = true },
   { id = "sound", group = 2, name = "Sound", value = "sound", also = "volume speaker microphone audio" },
   { id = "battery", group = 2, name = "Battery", value = "battery", also = "power mode performance saver" },
