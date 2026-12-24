@@ -324,6 +324,7 @@ area() {
         git/*) echo Git ;;
         zed/*) echo Zed ;;
         opencode/*) echo "AI tools" ;;
+        quickemu/*) echo "Virtual machines" ;;
         site/*) echo Website ;;
         bin/*) echo Scripts ;;
         docs/* | README.md) echo Notes ;;
