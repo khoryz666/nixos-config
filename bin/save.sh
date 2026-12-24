@@ -276,7 +276,7 @@ area() {
         modules/* | flake.nix) echo System ;;
         hosts/*) echo Laptop ;;
         helix/*) echo Editor ;;
-        wezterm/*) echo Terminal ;;
+        ghostty/*) echo Terminal ;;
         nushell/*) echo Shell ;;
         niri/*) echo "Keys and windows" ;;
         noctalia/*) echo Desktop ;;

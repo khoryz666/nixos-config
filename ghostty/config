@@ -1,0 +1,10 @@
+# Colours: Noctalia writes them from the wallpaper to ~/.config/ghostty/themes/noctalia.
+theme = noctalia
+font-family = JetBrains Mono
+font-size = 12
+window-padding-x = 14
+window-padding-y = 12
+# niri closes the window, and nushell keeps no work that could be lost.
+confirm-close-surface = false
+# `hx` and the running command in the window title tell the key line
+# (noctalia/plugins/desk/hints.luau) what is on screen.

@@ -29,11 +29,11 @@ let
   restore = command "restore" common;
   add-program = command "add-program" common;
   setup = command "setup" (common ++ (with pkgs; [
-    gum networkmanager gh git openssh wezterm xdg-utils fprintd opencode claude-code sqlite
+    gum networkmanager gh git openssh ghostty xdg-utils fprintd opencode claude-code sqlite
   ]) ++ [ save checkout backup-setup ]);
-  factory-reset = command "factory-reset" (common ++ [ pkgs.gum pkgs.wezterm save ]);
+  factory-reset = command "factory-reset" (common ++ [ pkgs.gum pkgs.ghostty save ]);
   settings = command "settings" (common ++ (with pkgs; [
-    wezterm helix networkmanager wireplumber power-profiles-daemon fprintd system-config-printer xdg-utils
+    ghostty helix networkmanager wireplumber power-profiles-daemon fprintd system-config-printer xdg-utils
   ]) ++ [ save setup factory-reset backup-setup ]);
 in
 {
@@ -47,7 +47,7 @@ in
     "opencode/cli.json"
     "opencode/skills"
     "opencode/learned/preferences.md"
-    "wezterm/wezterm.lua"
+    "ghostty/config"
     "noctalia/config.toml"
     "luciole/config.toml"
   ] (path: { source = link path; }) // {

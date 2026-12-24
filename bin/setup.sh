@@ -18,7 +18,7 @@
 set -euo pipefail
 
 state="${XDG_STATE_HOME:-$HOME/.local/state}/nixos-config"
-class=org.wezfurlong.wezterm.setup # the key line knows terminals by "wezterm"
+class=com.mitchellh.ghostty.setup # the key line knows terminals by "ghostty"
 
 # name | title | needed or optional | what it is for
 STEPS=(
@@ -291,7 +291,7 @@ open() {
     if [ -n "$id" ]; then
         niri msg action focus-window --id "$id"
     else
-        setsid -f wezterm start --always-new-process --class "$class" -- setup > /dev/null 2>&1 < /dev/null
+        setsid -f ghostty --class="$class" -e setup > /dev/null 2>&1 < /dev/null
     fi
 }
 
@@ -304,7 +304,7 @@ case "${1:-}" in
         # Noctalia writes the terminal colours at its first start. Wait for them,
         # but not for long: Setup matters more than its colours.
         for _ in $(seq 20); do
-            [ ! -e "$HOME/.config/wezterm/colors/Noctalia.toml" ] || break
+            [ ! -e "$HOME/.config/ghostty/themes/noctalia" ] || break
             sleep 1
         done
         open

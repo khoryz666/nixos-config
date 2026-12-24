@@ -174,7 +174,7 @@ in
     git
     helix
     # programs the niri binds call
-    wezterm
+    ghostty
     # gdbus, which Noctalia's USB plugin calls to talk to udisks2
     glib.bin
     # `magick`, which opencode's pdf skill uses to crop page images
