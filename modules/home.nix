@@ -138,6 +138,12 @@ in
     exec = "setup open";
     icon = "preferences-system";
   };
+  # WhatsApp has no Linux app: the official web version in its own Chrome window.
+  xdg.desktopEntries.whatsapp = {
+    name = "WhatsApp";
+    exec = "google-chrome-stable --app=https://web.whatsapp.com";
+    icon = "google-chrome";
+  };
 
   # Firefox is the default browser. Folders open in Luciole; VSCodium also
   # claims them. Pictures and PDFs open in Firefox, which views them fine,
