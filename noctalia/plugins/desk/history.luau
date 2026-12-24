@@ -113,16 +113,11 @@ function onOpen()
   confirm = false
   history = nil
   problem = nil
-  kit.hints({ { "Up Down", "Move" }, { "Enter", "Go back or see changes" }, { "Esc", "Close" } })
   draw()
   run.json({ "save", "history" }, function(value, err)
     history, problem = value, err
     draw()
   end)
-end
-
-function onClose()
-  kit.hints()
 end
 
 function onKey(chord, pressed)

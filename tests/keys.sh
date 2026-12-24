@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 
 desk=noctalia/plugins/desk
 {
-    grep -ohE '"Win [^"]+"' $desk/keys.luau $desk/hints.luau | tr -d '"'
+    grep -ohE '"Win [^"]+"' $desk/keys.luau | tr -d '"'
     sed -n "/<< 'KEYS'/,/^KEYS/p" bin/setup.sh | grep -oE '^Win [A-Za-z]+  ' | sed 's, *$,,'
     grep -oE '<kbd>Win</kbd>( <kbd>[^<]+</kbd>)+' site/*.html -h | sed 's/<[^>]*>//g'
 } | sort -u | while read -r keys; do

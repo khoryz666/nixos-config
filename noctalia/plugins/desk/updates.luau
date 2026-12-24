@@ -51,13 +51,8 @@ end
 k = kit.new(draw)
 
 function onOpen()
-  kit.hints({ { "Tab", "Next" }, { "Enter", "Choose" }, { "Esc", "Close" } })
   run.refresh()
   draw()
-end
-
-function onClose()
-  kit.hints()
 end
 
 function onKey(chord, pressed)

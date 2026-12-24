@@ -134,12 +134,7 @@ function onOpen()
   all = nil -- read again, the file may have changed
   k.values.find = ""
   k.current = nil
-  kit.hints({ { "Up Down", "Move" }, { "Esc", "Close" } })
   draw()
-end
-
-function onClose()
-  kit.hints()
 end
 
 function onKey(chord, pressed)

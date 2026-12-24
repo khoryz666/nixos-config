@@ -15,5 +15,3 @@ notify-on-command-finish-action = no-bell,notify
 notify-on-command-finish-after = 10s
 # niri closes the window, and nushell keeps no work that could be lost.
 confirm-close-surface = false
-# `hx` and the running command in the window title tell the key line
-# (noctalia/plugins/desk/hints.luau) what is on screen.

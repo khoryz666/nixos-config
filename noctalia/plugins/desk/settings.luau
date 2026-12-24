@@ -64,16 +64,11 @@ end
 k = kit.new(draw)
 
 function onOpen()
-  kit.hints({ { "Up Down", "Move" }, { "Right", "Go in" }, { "Left", "Go back" }, { "Enter", "Open" }, { "Esc", "Close" } })
   draw()
   run.json({ "settings", "values" }, function(read)
     values = read or {}
     draw()
   end)
-end
-
-function onClose()
-  kit.hints()
 end
 
 function onKey(chord, pressed)

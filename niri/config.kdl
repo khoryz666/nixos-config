@@ -47,7 +47,7 @@ spawn-at-startup "fcitx5" "-d" "--replace" // niri does not run XDG autostart
 spawn-at-startup "setup" "login"
 
 hotkey-overlay {
-    // Setup teaches the keys, and the key line keeps them in view.
+    // Setup teaches the keys, and Win+/ lists them.
     skip-at-startup
 }
 
