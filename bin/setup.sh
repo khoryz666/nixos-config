@@ -18,7 +18,7 @@
 set -euo pipefail
 
 state="${XDG_STATE_HOME:-$HOME/.local/state}/nixos-config"
-class=com.mitchellh.ghostty.setup # the key line knows terminals by "ghostty"
+class=com.mitchellh.ghostty.setup # the key line knows Setup by this name
 
 # name | title | needed or optional | what it is for
 STEPS=(

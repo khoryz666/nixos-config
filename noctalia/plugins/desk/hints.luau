@@ -44,6 +44,13 @@ local TERMINAL = {
   { "Tab", "Complete" }, { "Up", "Last command" }, { "Ctrl R", "Search commands" },
   { "Ctrl Shift C", "Copy" }, { "Ctrl Shift V", "Paste" }, { "Win /", "Keys" },
 }
+local SETUP = {
+  { "Up Down", "Move" }, { "Enter", "Choose" }, { "Esc", "Go back" }, { "Win Left", "Left window" }, { "Win /", "Keys" },
+}
+-- A log or a list of changes, in `less`.
+local READER = {
+  { "Up Down", "Move" }, { "Space", "Next page" }, { "/", "Find" }, { "q", "Close" }, { "Win /", "Keys" },
+}
 local FILES = {
   { "Enter", "Go in" }, { "Alt Up", "Go up" }, { "Ctrl F", "Find" }, { "F2", "Rename" },
   { "Del", "Trash" }, { "Ctrl L", "Go to path" }, { "Win /", "Keys" },
@@ -53,8 +60,11 @@ local BROWSER = {
   { "Ctrl W", "Close tab" }, { "Win /", "Keys" },
 }
 
--- { pattern for the app id in lower case, keys }
+-- { pattern for the app id in lower case, keys }. The first match wins, so the two
+-- special terminals (bin/setup.sh, bin/settings.sh) come before the plain one.
 local APPS = {
+  { "ghostty.setup", SETUP },
+  { "ghostty.reader", READER },
   { "ghostty", TERMINAL },
   { "luciole", FILES },
   { "chrome", BROWSER },
