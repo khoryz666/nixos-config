@@ -51,6 +51,23 @@ case "${1:-}" in
         fi
         cp -a -- "$copy" "$path"
         ;;
+    folder)
+        # For a whole folder, or a file whose name is forgotten: the newest copy
+        # of that folder, or of the nearest one above it that has a copy.
+        path=$(inside "${2:?folder}")
+        numbers=$(find "$snapshots" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort -rn)
+        while [ "$path" != . ]; do
+            for number in $numbers; do
+                if [ -d "$snapshots/$number/snapshot/$path" ]; then
+                    jq -n --arg folder "$snapshots/$number/snapshot/$path" '{folder: $folder}'
+                    exit 0
+                fi
+            done
+            path=$(dirname -- "$path")
+        done
+        echo "There are no copies yet." >&2
+        exit 1
+        ;;
     status)
         # Read by the Backups panel. The stamp is written by the backup service
         # in modules/software.nix, because the drive is usually unplugged.
@@ -70,5 +87,5 @@ case "${1:-}" in
             {snapshot: (if $latest == "" then "" else ($latest | tonumber | strflocaltime("%Y-%m-%d %H:%M")) end),
              usb: $usb, days: $days, paired: $paired}'
         ;;
-    *) echo "restore list FILE | put COPY FILE | status" >&2; exit 2 ;;
+    *) echo "restore list FILE | put COPY FILE | folder PATH | status" >&2; exit 2 ;;
 esac

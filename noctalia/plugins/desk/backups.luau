@@ -64,7 +64,7 @@ local function find()
   copies = nil
   run.json({ "restore", "list", k.values.file }, function(value, err)
     copies = value or {}
-    message = err or #copies == 0 and "No earlier copies of this file. Check its name." or nil
+    message = err or #copies == 0 and "No earlier copies of a file with this name. For a folder, or a name you forgot, browse the copies." or nil
     chosen = 1
     if #copies > 0 then
       k:focus("copy1")
@@ -86,6 +86,19 @@ local function put()
   end)
 end
 
+local function browse()
+  run.json({ "restore", "folder", k.values.file }, function(value, err)
+    if value == nil then
+      message = err
+      k.draw()
+      return
+    end
+    noctalia.openPath(value.folder)
+    noctalia.notify("The newest copies are open in Files", "Copy what you need into your own folder.")
+    panel.close()
+  end)
+end
+
 local function restoreView()
   local rows = {}
   for i, copy in copies or {} do
@@ -103,12 +116,13 @@ local function restoreView()
     ui.column({ paddingH = 12 }, { k:input({ id = "file", label = "File", value = "~/Documents/", enter = find }) }),
     message and ui.row({ paddingH = 12 }, { kit.text(message, { maxLines = 2 }) }) or nil,
     #rows > 0 and ui.column({ gap = 2 }, rows) or nil,
-    #rows > 0 and k:buttons(
-      { id = "put", text = `Put back {copies[chosen].when}`, enter = put },
-      { id = "open", text = "Open to check", enter = function()
+    k:buttons(
+      #rows > 0 and { id = "put", text = `Put back {copies[chosen].when}`, enter = put } or nil,
+      #rows > 0 and { id = "open", text = "Open to check", enter = function()
         noctalia.openPath(copies[chosen].copy)
-      end }
-    ) or nil,
+      end } or nil,
+      { id = "browse", text = "Browse the copies", enter = browse }
+    ),
     ui.row({ paddingH = 12 }, { kit.text("The file you have now is kept beside it.") })
   ))
 end
