@@ -360,7 +360,7 @@ cmd_status() {
         echo '{"linked": false, "files": [], "ahead": 0, "behind": [], "applied": true}'
         return
     fi
-    local files="[]" entry list=() days ahead behind applied=true other=false title added
+    local files="[]" entry list=() days ahead behind applied=true other=false aside=false title added
     while IFS= read -r -d '' entry; do list+=("${entry:3}"); done \
         < <(git status --porcelain -z --untracked-files=all --no-renames)
     if [ "${#list[@]}" -gt 0 ]; then
@@ -376,12 +376,13 @@ cmd_status() {
     behind=$(git log --format=%s HEAD..origin/main 2>/dev/null | jq -R . | jq -s .)
     days=$(( ($(date +%s) - $(jq '.nodes.nixpkgs.locked.lastModified' flake.lock)) / 86400 ))
     if [ -s "$state/applied" ] && [ "$(cat "$state/applied")" != "$(git rev-parse HEAD)" ]; then applied=false; fi
+    [[ "$(git stash list -n 1 --format=%gs)" != *": Discarded "* ]] || aside=true
     # An older system picked in the boot menu, or a try. A restart ends either.
     [ "$(readlink -f /run/current-system)" = "$(readlink -f /nix/var/nix/profiles/system)" ] || other=true
     jq -n --argjson files "$files" --argjson count "${#list[@]}" --argjson ahead "$ahead" \
-        --argjson behind "$behind" --argjson days "$days" --argjson applied "$applied" --argjson other "$other" \
+        --argjson behind "$behind" --argjson days "$days" --argjson applied "$applied" --argjson other "$other" --argjson aside "$aside" \
         --arg title "$title" --arg me "$(label "$(machine)")" \
-        '{linked: true, files: $files, count: $count, title: $title, ahead: $ahead, behind: $behind, days: $days, applied: $applied, other: $other, me: $me}'
+        '{linked: true, files: $files, count: $count, title: $title, ahead: $ahead, behind: $behind, days: $days, applied: $applied, other: $other, aside: $aside, me: $me}'
 }
 
 # Only learns what is new on GitHub. Never touches files.

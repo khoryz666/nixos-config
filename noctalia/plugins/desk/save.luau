@@ -298,7 +298,8 @@ local function screen()
       end }, { id = "close", text = "Later", enter = close })
   end
   return simple("Everything is saved", "Change a file or a setting, then come back.",
-    { id = "history", text = "History", enter = open("history") }, { id = "files", text = "Open system files", enter = open("files") })
+    { id = "history", text = "History", enter = open("history") }, { id = "files", text = "Open system files", enter = open("files") },
+    status.aside and { id = "undo", text = "Bring back what you discarded", enter = onUndo } or nil)
 end
 
 local function draw()
