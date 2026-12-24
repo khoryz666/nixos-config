@@ -4,7 +4,7 @@
 -- INTENT
 -- - The first screen fits in one look. It is chosen by hand for someone new, so
 --   resist adding to it: a longer list teaches less.
--- - The search reads niri/config.kdl, so it is always right. Its words come from
+-- - The search covers the first screen and all of niri/config.kdl. Its words come from
 --   hotkey-overlay-title or from the comment at the end of the line there. Give
 --   every new bind one of the two.
 
@@ -40,7 +40,14 @@ local all = nil
 
 -- One bind is one line: KEYS options { action; } // comment
 local function readAll()
-  local out, inside = {}, false
+  local out, known, inside = {}, {}, false
+  -- The first screen too: Alt Tab is niri's own and is in no file.
+  for _, group in ESSENTIAL do
+    for _, entry in group[2] do
+      table.insert(out, entry)
+      known[entry[1]] = true
+    end
+  end
   local text = noctalia.readFile(CONFIG) or ""
   for line in string.gmatch(text, "[^\n]+") do
     if string.find(line, "^binds {") then
@@ -57,6 +64,9 @@ local function readAll()
         local about = string.match(rest, 'hotkey%-overlay%-title="([^"]*)"')
           or string.match(rest, "}%s*//%s*(.+)$")
           or string.gsub(string.match(rest, "{%s*(.-);?%s*}") or "", "-", " ")
+        if known[table.concat(parts, " ")] then
+          continue
+        end
         table.insert(out, { table.concat(parts, " "), string.upper(string.sub(about, 1, 1)) .. string.sub(about, 2) })
       end
     end
