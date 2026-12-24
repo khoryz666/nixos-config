@@ -31,7 +31,7 @@ let
   open-note = command "open-note" (with pkgs; [ coreutils jq procps obsidian ]);
   setup = command "setup" (common ++ (with pkgs; [
     gum networkmanager gh git openssh ghostty xdg-utils fprintd opencode claude-code sqlite
-  ]) ++ [ save checkout backup-setup ]);
+  ]) ++ [ save checkout restore backup-setup ]);
   factory-reset = command "factory-reset" (common ++ [ pkgs.gum pkgs.ghostty save ]);
   settings = command "settings" (common ++ (with pkgs; [
     ghostty helix networkmanager wireplumber power-profiles-daemon fprintd system-config-printer xdg-utils
