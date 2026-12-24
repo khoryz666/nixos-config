@@ -64,10 +64,10 @@ local function readAll()
   return out
 end
 
-local function line(entry)
-  return ui.row({ key = entry[1], gap = 12, align = "center", minHeight = 34 }, {
+local function line(entry, lit)
+  return ui.row({ key = entry[1], gap = 12, align = "center", minHeight = 34, paddingH = 8, radius = 8, fill = lit and "primary" or nil }, {
     ui.row({ width = 170, align = "center" }, { kit.caps(entry[1]) }),
-    ui.label({ text = entry[2], fontSize = 14, maxLines = 1, flexGrow = 1 }),
+    ui.label({ text = entry[2], fontSize = 14, maxLines = 1, flexGrow = 1, color = lit and "on_primary" or "on_surface" }),
   })
 end
 
@@ -90,7 +90,7 @@ local function body(query)
   local rows = {}
   for _, entry in all do
     if string.find(string.lower(entry[1] .. " " .. entry[2]), query, 1, true) then
-      table.insert(rows, line(entry))
+      table.insert(rows, line(entry, k:add(entry[1], {}))) -- an item, so Down scrolls to it
     end
   end
   if #rows == 0 then
@@ -99,7 +99,7 @@ local function body(query)
       kit.text("Try what it does, such as move or screenshot."),
     })
   end
-  return ui.scroll({ gap = 2, flexGrow = 1 }, rows)
+  return ui.scroll({ gap = 2, flexGrow = 1, revealKey = k.current }, rows)
 end
 
 local function draw()
@@ -123,7 +123,7 @@ function onOpen()
   all = nil -- read again, the file may have changed
   k.values.find = ""
   k.current = nil
-  kit.hints({ { "Esc", "Close" } })
+  kit.hints({ { "Up Down", "Move" }, { "Esc", "Close" } })
   draw()
 end
 
