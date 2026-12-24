@@ -147,6 +147,7 @@ in
     enable = true;
     defaultApplications = {
       "inode/directory" = "dev.noctalia.luciole.desktop";
+      "inode/mount-point" = "dev.noctalia.luciole.desktop"; # the top folder of a USB drive; without it xdg-open falls back to Firefox
     } // lib.genAttrs [
       "x-scheme-handler/http" "x-scheme-handler/https" "x-scheme-handler/about" "x-scheme-handler/unknown"
       "text/html" "application/xhtml+xml"

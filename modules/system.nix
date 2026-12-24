@@ -96,6 +96,10 @@ in
   # File manager, Win+E. Noctalia's sibling, themed by it.
   programs.luciole.enable = true;
 
+  # Formats USB drives and writes ISOs to them ("Restore Disk Image"). Mount and
+  # eject stay in the USB plugin and Luciole.
+  programs.gnome-disks.enable = true;
+
   # No keyring. The niri module turns GNOME Keyring on, so it is turned off here.
   # INTENT: it kept its own copy of the login password, and asked for the old one
   # at every login after a change. The disk is encrypted, so apps keep their
