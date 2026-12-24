@@ -1,6 +1,6 @@
 # nixos-config
 
-A keyboard driven Linux laptop with nothing to memorise, kept in one Git repository.
+A keyboard driven Linux laptop with nothing to memorise, kept in one Git repository. **Win+/** finds any key by what it does.
 
 **[Try it, install it and learn to use it on the website.](https://khoryz666.github.io/nixos-config/)** This page is for changing it.
 

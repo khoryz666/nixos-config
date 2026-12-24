@@ -43,8 +43,6 @@ pre { margin: 14px 0 0; padding: 16px 18px; border-radius: 10px; background: var
 kbd { display: inline-block; min-width: 26px; height: 24px; padding: 0 7px; border-radius: 5px; background: var(--cap); color: var(--pale); font: 500 13px/24px Plex, system-ui, sans-serif; text-align: center }
 .keys { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center }
 .keys span { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap }
-/* The line at the bottom of the reading pages, like the one on the desktop */
-.line { position: sticky; bottom: 0; margin-top: auto; padding: 10px 20px; background: var(--panel); color: #b9c1c6; font-size: 14px }
 
 /* Hills between sections. The 2px overlaps hide the hairline browsers leave. */
 .hill { display: block; flex: none; width: 100%; height: clamp(60px, 11vw, 140px); margin: -2px 0 }
@@ -55,7 +53,7 @@ kbd { display: inline-block; min-width: 26px; height: 24px; padding: 0 7px; bord
 .ground { position: absolute; inset: auto 0 0; height: 46%; display: flex; flex-direction: column }
 .ground i { flex: 1; background: var(--hill1) }
 .sun { position: absolute; right: 12%; top: 48px; width: clamp(64px, 12vw, 152px); aspect-ratio: 1; border-radius: 50%; background: var(--sun) }
-.screen { position: relative; height: clamp(360px, 40vw, 512px); overflow: hidden; border-radius: 14px 14px 0 0; background: var(--sky); color: var(--pale); box-shadow: 0 30px 60px -20px rgba(18, 28, 38, .55); scroll-margin-bottom: 110px }
+.screen { position: relative; height: clamp(360px, 40vw, 512px); overflow: hidden; border-radius: 14px; background: var(--sky); color: var(--pale); box-shadow: 0 30px 60px -20px rgba(18, 28, 38, .55); scroll-margin-bottom: 110px }
 .screen > svg { position: absolute; inset: 0; width: 100%; height: 100% }
 .bar { position: absolute; inset: 0 0 auto; height: 34px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; background: var(--panel); font-size: 14px; font-weight: 500 }
 .bar b { width: 22px; height: 22px; border-radius: 50%; background: var(--lit); color: var(--ink); font: 500 13px/22px Plex, system-ui, sans-serif; text-align: center }
@@ -70,8 +68,8 @@ kbd { display: inline-block; min-width: 26px; height: 24px; padding: 0 7px; bord
 .choice { display: inline-block; margin: 0 6px 6px 0; padding: 9px 18px; border-radius: 8px; background: var(--cap); font-weight: 500 }
 .lit { background: var(--lit); color: var(--ink) }
 .was { color: #f0958a } .now { color: #8fc7a3 }
-.dock { position: sticky; bottom: 0; z-index: 2 }
-.dock > div { min-height: 92px; padding: 16px 22px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; background: var(--panel); border-radius: 0 0 14px 14px; outline: 0 }
+.dock { position: sticky; bottom: 0; z-index: 2; margin-top: 14px }
+.dock > div { min-height: 92px; padding: 16px 22px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; background: var(--panel); border-radius: 14px; outline: 0 }
 .dock button { display: inline-flex; align-items: center; gap: 6px; min-height: 50px; padding: 0; border: 0; background: none; color: #dfe5e9; font: 500 16px Plex, system-ui, sans-serif; cursor: pointer }
 .big { min-width: 44px; height: 42px; margin-right: 0; padding: 0 12px; border-radius: 8px; background: #e9edf0; color: var(--ink); box-shadow: 0 5px 0 #7d8a93; font-weight: 600; font-size: 17px; line-height: 42px }
 .big.win { background: var(--sun); box-shadow: 0 5px 0 #b39c80 }
@@ -131,10 +129,10 @@ thead th { color: #c3ced7 } tbody th { font-weight: 600 } tbody tr:last-child > 
 .lists p span { flex: none; width: 142px; display: inline-flex; gap: 4px }
 .most-title { margin-top: 72px; font-size: clamp(30px, 3.8vw, 44px) }
 
-/* Phones have no keyboard: no key line, no keyboard drawing, and the line under
-   the demo stays put so it does not cover half the screen. */
+/* Phones have no keyboard: no keyboard drawing, and the keys under
+   the demo stay put so they do not cover half the screen. */
 @media (max-width: 760px) {
-  .line, .kb { display: none !important }
+  .kb { display: none !important }
   .dock { position: relative }
   .sun { top: 4px; right: 24px; width: 50px }
 }
