@@ -23,6 +23,7 @@ in
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+  boot.kernelPackages = pkgs.linuxPackages_latest; # newest stable kernel; the default is the LTS one
   # A calm screen for the disk passphrase instead of boot text.
   # INTENT: looks only. If a laptop ever fails to ask for its passphrase, pick the
   # previous boot entry and remove these three lines. Esc shows the boot text.
