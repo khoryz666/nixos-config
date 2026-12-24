@@ -5,12 +5,18 @@
 
 [shell]
 polkit_agent = true # admin password prompts (mounting disks); off by default
-setup_wizard_enabled = false # plugins/desk/setup.luau is the first-login setup; theme is set below
+setup_wizard_enabled = false # bin/setup.sh is the first-login setup; theme is set below
 # ISO 8601 dates and 24-hour time with seconds, everywhere in the shell.
 time_format = "{:%H:%M:%S}"
 date_format = "%Y-%m-%d"
 
 font_family = "IBM Plex Sans"
+
+# The key for clipboard and notification history, made by modules/home.nix. The
+# default asks a keyring, and there is none.
+[storage]
+key_source = "file"
+key_file = "~/.local/state/nixos-config/noctalia-key"
 
 # The top bar.
 # INTENT: it speaks only when something needs the user. Always there: spaces, the
@@ -125,7 +131,7 @@ address = "Kuala Lumpur"
 [plugins]
 auto_update = "none" # no git sources to update; bump the pins in home.nix instead
 enabled = [
-  "hongye/desk", # Setup, Settings, Save, History, Keys, Bluetooth, Backups and the key line
+  "hongye/desk", # Settings, Save, History, Keys, Bluetooth, Backups and the key line
   "raycursive/niri-displays", # Settings > Displays: changes last until logout
   "rylos/usb-manager", # Settings > Disks: mount, unlock and eject USB drives
 ]

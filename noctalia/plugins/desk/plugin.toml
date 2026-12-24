@@ -2,7 +2,7 @@
 #
 # INTENT
 # - Luau here only draws and passes keys on. All work is done by the commands in
-#   bin/ (save, settings, bt, restore, add-program, welcome), which also run in a
+#   bin/ (save, settings, bt, restore, add-program), which also run in a
 #   terminal. If a panel misbehaves, run its command first: that tells you which
 #   half is wrong.
 # - The files are live. noctalia/config.toml points at ~/nixos-config, so saving
@@ -33,7 +33,7 @@ plugin_api = 57 # the newest feature used: buttons in notices, and key repeat
 author = "hongye"
 license = "MIT"
 icon = "layout-dashboard"
-description = "Setup, Settings, Save, History, Keys, Bluetooth, Backups and the key line."
+description = "Settings, Save, History, Keys, Bluetooth, Backups and the key line."
 
 # Watches the system and tells the rest. Everything below reads its state.
 [[service]]
@@ -69,17 +69,6 @@ include_in_global_search = true
 
 # Panels. They all list the same capture_keys, because lib/kit.luau moves the
 # focus itself. "exclusive" gives a panel the keyboard the moment it opens.
-
-[[panel]]
-id = "setup"
-entry = "setup.luau"
-width = 940
-height = 560
-placement = "floating"
-position = "center"
-keyboard_focus = "exclusive"
-dismiss_on_outside_click = false # the lesson opens windows behind it
-capture_keys = ["up", "down", "left", "right", "return", "tab", "shift+tab", "shift+iso_left_tab", "del"]
 
 [[panel]]
 id = "settings"

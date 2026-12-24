@@ -21,7 +21,8 @@
     quickemu # VMs of any distro or Windows: `quickget windows 11`, then `quickemu --vm windows-11.conf`
 
     # apps
-    google-chrome obsidian zotero telegram-desktop discord zoom-us
+    (google-chrome.override { commandLineArgs = "--password-store=basic"; }) # no keyring, see system.nix
+    obsidian zotero telegram-desktop discord zoom-us
     drawio obs-studio libreoffice simple-scan
 
     # what a browser cannot open: any video or music file, and archives
