@@ -12,6 +12,9 @@ date_format = "%Y-%m-%d"
 
 font_family = "IBM Plex Sans"
 
+# The user's picture is the logo, chosen by [hooks] below. A circle cuts the leaf.
+circular_avatar = false
+
 # Bigger icons. Noctalia has no size for panel icons alone, so all of it grows.
 [accessibility]
 ui_scale = 1.2
@@ -109,7 +112,7 @@ connect_when_enabled = true
 [theme]
 source = "wallpaper"
 wallpaper_scheme = "m3-content" # stays close to the picture's own colours
-mode = "dark"
+mode = "auto" # light from sunrise to sunset at [location], dark at night
 
 [theme.templates]
 builtin_ids = ["gtk3", "gtk4", "helix", "luciole", "niri", "ghostty"]
@@ -171,3 +174,8 @@ open_after_mount = true
 # One fixed wallpaper, from noctalia/wallpaper.svg (see modules/home.nix).
 [wallpaper.default]
 path = "~/.local/share/wallpaper.png"
+
+# The logo and Claude Code follow light and dark too. See bin/day-night.sh.
+[hooks]
+started = ["day-night $(noctalia msg theme-mode-get)"]
+theme_mode_changed = ["day-night $NOCTALIA_THEME_MODE"]

@@ -28,6 +28,7 @@ let
   bt = command "bt" (common ++ [ pkgs.bluez ]);
   restore = command "restore" common;
   add-program = command "add-program" common;
+  day-night = command "day-night" (with pkgs; [ coreutils gnugrep gnused ]);
   open-note = command "open-note" (with pkgs; [ coreutils jq procps obsidian ]);
   setup = command "setup" (common ++ (with pkgs; [
     gum networkmanager gh git openssh ghostty xdg-utils fprintd opencode claude-code sqlite
@@ -117,7 +118,7 @@ in
     Install.WantedBy = [ "default.target" ];
   };
 
-  home.packages = [ pkgs.opencode save apply bt restore add-program setup settings factory-reset backup-setup ];
+  home.packages = [ pkgs.adw-gtk3 pkgs.opencode day-night save apply bt restore add-program setup settings factory-reset backup-setup ];
 
   xdg.desktopEntries.settings = {
     name = "Settings";
@@ -186,15 +187,16 @@ in
   # `tldr tar`: short examples for a command. Fetches its pages on first use.
   programs.tealdeer = { enable = true; enableAutoUpdates = false; settings.updates.auto_update = true; };
 
-  # Dark GTK 3 theme and libadwaita dark mode. Colours come from the wallpaper:
-  # Noctalia writes noctalia.css next to these files at every wallpaper change.
+  # Colours come from the wallpaper: Noctalia writes noctalia.css next to these
+  # files. It also sets the GTK theme and color-scheme, light by day and dark by
+  # night. Do not set those here, or every save would undo it.
   gtk = {
     enable = true;
-    theme = { name = "adw-gtk3-dark"; package = pkgs.adw-gtk3; };
     gtk3.extraCss = ''@import url("noctalia.css");'';
     gtk4.extraCss = ''@import url("noctalia.css");'';
   };
-  dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
+  # Celluloid asks for dark at all times unless told not to.
+  dconf.settings."io/github/celluloid-player/celluloid".dark-theme-enable = false;
   # Scrollbars that stay visible. GTK has this for all apps only, not per app.
   dconf.settings."org/gnome/desktop/interface".overlay-scrolling = false;
   # No beeps for errors and dialogs, same as Mint.

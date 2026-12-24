@@ -7,7 +7,7 @@
   "vim_mode": false,
   "icon_theme": "Zed (Default)",
   // Colours: Noctalia writes them from the wallpaper to ~/.config/zed/themes/noctalia.json.
-  "theme": "Noctalia Dark",
+  "theme": { "mode": "system", "light": "Noctalia Light", "dark": "Noctalia Dark" },
   "buffer_font_family": "JetBrains Mono",
   "ui_font_family": "IBM Plex Sans",
 
