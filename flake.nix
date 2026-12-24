@@ -20,9 +20,13 @@
       url = "github:noctalia-dev/luciole"; # file manager, not in nixpkgs yet
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    ytcut = {
+      url = "github:khoryz666/ytcut"; # our own terminal music player
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, home-manager, disko, nixos-hardware, nix-flatpak, luciole, ... }:
+  outputs = { self, nixpkgs, home-manager, disko, nixos-hardware, nix-flatpak, luciole, ytcut, ... }:
     let
       username = "hongye";
       mkHost = host: nixpkgs.lib.nixosSystem {
@@ -40,6 +44,7 @@
           home-manager.nixosModules.home-manager
           {
             networking.hostName = host; # lets `nixos-rebuild --flake .` find it
+            nixpkgs.overlays = [ ytcut.overlays.default ];
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "hm-bak";
