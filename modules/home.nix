@@ -28,6 +28,7 @@ let
   bt = command "bt" (common ++ [ pkgs.bluez ]);
   restore = command "restore" common;
   add-program = command "add-program" common;
+  open-note = command "open-note" (with pkgs; [ coreutils jq procps obsidian ]);
   setup = command "setup" (common ++ (with pkgs; [
     gum networkmanager gh git openssh ghostty xdg-utils fprintd opencode claude-code sqlite
   ]) ++ [ save checkout backup-setup ]);
@@ -144,6 +145,14 @@ in
     exec = "google-chrome-stable --app=https://web.whatsapp.com";
     icon = "google-chrome";
   };
+  # Obsidian's own entry does not claim Markdown files.
+  xdg.desktopEntries.open-note = {
+    name = "Obsidian";
+    exec = "${open-note}/bin/open-note %f";
+    icon = "obsidian";
+    mimeType = [ "text/markdown" ];
+    noDisplay = true; # only for opening files; the launcher has Obsidian already
+  };
 
   # Firefox is the default browser. Folders open in Luciole; VSCodium also
   # claims them. Pictures and PDFs open in Firefox, which views them fine,
@@ -154,6 +163,7 @@ in
     defaultApplications = {
       "inode/directory" = "dev.noctalia.luciole.desktop";
       "inode/mount-point" = "dev.noctalia.luciole.desktop"; # the top folder of a USB drive; without it xdg-open falls back to Firefox
+      "text/markdown" = "open-note.desktop";
     } // lib.genAttrs [
       "x-scheme-handler/http" "x-scheme-handler/https" "x-scheme-handler/about" "x-scheme-handler/unknown"
       "text/html" "application/xhtml+xml"
