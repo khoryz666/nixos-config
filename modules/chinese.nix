@@ -31,18 +31,26 @@ in
         "Groups/0/Items/0".Name = "keyboard-us";
         "Groups/0/Items/1".Name = "rime";
       };
-      # Candidate window theme, written by Noctalia from the wallpaper's colours.
-      settings.addons.classicui.globalSection = {
-        Theme = "noctalia";
-        DarkTheme = "noctalia";
-        Font = "Noto Sans CJK SC 12";
-      };
     };
   };
 
   # Rime writes its build, learned words and the grammar model into this
   # folder, so only these files are linked. Rime rebuilds itself when fcitx5 starts.
   home-manager.users.${username} = {
+    # Candidate window: the "noctalia" theme, which Noctalia writes from the
+    # wallpaper's colours and which highlights the chosen word. This is the
+    # user file, not /etc/xdg, because Noctalia's fcitx5 template writes the
+    # user file and fcitx5 then ignores the system one (and its font). With
+    # both theme lines already set here, the template leaves the file alone.
+    xdg.configFile."fcitx5/conf/classicui.conf" = {
+      force = true; # replaces the copy Noctalia wrote before this was managed
+      text = ''
+        Theme=noctalia
+        DarkTheme=noctalia
+        Font="Noto Sans CJK SC 16"
+        MenuFont="Noto Sans CJK SC 13"
+      '';
+    };
     xdg.dataFile = {
       "fcitx5/rime/default.yaml".source = "${pkgs.rime-wanxiang}/share/rime-data/wanxiang_suggested_default.yaml";
     };
