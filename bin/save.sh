@@ -312,7 +312,8 @@ cmd_status() {
         [ -z "$added" ] || title="Add $added"
     fi
     ahead=$(git rev-list --count origin/main..HEAD 2>/dev/null || echo 0)
-    days=$(( ($(date +%s) - $(jq '.nodes.nixpkgs.locked.lastModified' flake.lock)) / 86400 ))
+    # Since the last update, not the age of nixpkgs: that can be a week old on the day it arrives.
+    days=$(( ($(date +%s) - $(git log -1 --format=%at -- flake.lock)) / 86400 ))
     if [ -s "$state/applied" ] && [ "$(cat "$state/applied")" != "$(git rev-parse HEAD)" ]; then applied=false; fi
     [[ "$(git stash list -n 1 --format=%gs)" != *": Discarded "* ]] || aside=true
     # An older system picked in the boot menu, or a try. A restart ends either.

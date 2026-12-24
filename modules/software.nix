@@ -61,6 +61,9 @@
   # dns_enabled: compose services reach each other by name.
   virtualisation.podman = { enable = true; defaultNetwork.settings.dns_enabled = true; };
   virtualisation.docker.enable = true;
+  # Docker starts at its first use. At boot it waits for Wi-Fi, and the login
+  # screen waits for it. The cost: `--restart always` containers wait for that too.
+  virtualisation.docker.enableOnBoot = false;
   users.users.${username}.extraGroups = [ "docker" "kvm" "scanner" "lp" ]; # Docker; quickemu VMs; scanners (hardware.sane below)
 
   # Same as Mint's zram-tools: zstd, half of RAM, priority 100.

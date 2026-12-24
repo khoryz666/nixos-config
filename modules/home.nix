@@ -28,14 +28,14 @@ let
   bt = command "bt" (common ++ [ pkgs.bluez ]);
   restore = command "restore" common;
   add-program = command "add-program" common;
-  day-night = command "day-night" (with pkgs; [ coreutils gnugrep gnused ]);
+  day-night = command "day-night" (with pkgs; [ coreutils gnugrep gnused resvg systemd ]);
   open-note = command "open-note" (with pkgs; [ coreutils jq procps obsidian ]);
   setup = command "setup" (common ++ (with pkgs; [
     gum networkmanager gh git openssh ghostty xdg-utils fprintd opencode claude-code sqlite
   ]) ++ [ save checkout restore backup-setup ]);
   factory-reset = command "factory-reset" (common ++ [ pkgs.gum pkgs.ghostty save ]);
   settings = command "settings" (common ++ (with pkgs; [
-    ghostty helix networkmanager wireplumber power-profiles-daemon fprintd system-config-printer xdg-utils
+    git ghostty helix networkmanager wireplumber power-profiles-daemon fprintd system-config-printer xdg-utils
   ]) ++ [ save setup factory-reset backup-setup ]);
 in
 {

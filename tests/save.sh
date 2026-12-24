@@ -91,6 +91,7 @@ is "a failed build undoes the commit" "start mine" "$(git -C "$top/b" log -1 --f
 fresh
 on b update
 is "an update is sent" Update "$(git -C "$top/hub" log -1 --format=%s main)"
+is "and is from today, however old nixpkgs is" 0 "$(NIXOS_CONFIG="$top/b" XDG_STATE_HOME="$top/state-b" XDG_RUNTIME_DIR="$top/run-b" bash "$save" status | jq .days)"
 fresh
 BUILD_FAILS=1 fails on b update
 is "a failed update leaves nothing" "start " "$(git -C "$top/b" log -1 --format=%s) $(git -C "$top/b" status --porcelain)"

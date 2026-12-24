@@ -11,9 +11,9 @@
   # Drivers needed before the disk is mounted: NVMe or SATA, btrfs, and USB for
   # keyboards and installer sticks. KVM loads itself for the CPU it finds.
   boot.initrd.availableKernelModules = [ "nvme" "ahci" "btrfs" "xhci_pci" "thunderbolt" "usb_storage" "sd_mod" ];
-  # Each loads only on its own CPU vendor.
+  # AMD only: Intel's is 17 MB more to read at every boot. On an Intel laptop,
+  # change amd to intel.
   hardware.cpu.amd.updateMicrocode = true;
-  hardware.cpu.intel.updateMicrocode = true;
 
   # Timeshift-style snapshots: hourly/daily/weekly/monthly timelines for the
   # system and home, with old ones cleaned up. The .snapshots subvolumes come
