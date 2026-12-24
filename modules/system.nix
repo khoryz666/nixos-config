@@ -110,6 +110,7 @@ in
   # because only the password unlocks the keyring with saved passwords. greetd
   # runs login's stack, and Noctalia's lock gets its own (see below).
   services.fprintd.enable = true;
+  services.fprintd.tod = { enable = true; driver = pkgs.libfprint-2-tod1-elan;};
   security.pam.services.login.fprintAuth = false;
   security.pam.services.noctalia-lock = { };
 
