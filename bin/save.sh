@@ -479,7 +479,8 @@ case "${1:-}" in
     discard) cmd_discard ;;
     undiscard) cmd_undiscard ;;
     history) cmd_history ;;
-    show) git show --stat --patch "${2:?which save?}" ;;
+    # -+F: git's pager closes at once when the text fits on one screen.
+    show) GIT_PAGER='less -+F' git show --stat --patch "${2:?which save?}" ;;
     log) less "$log" ;;
     machine) machine ;;
     *)
