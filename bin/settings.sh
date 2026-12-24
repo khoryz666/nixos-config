@@ -46,7 +46,7 @@ values() {
         --arg fingers "${fingers:-0}" --arg version "$version" --arg machine "$(save machine 2>/dev/null || true)" '
         def cap: (.[0:1] | ascii_upcase) + .[1:];
         {wifi: $wifi, bluetooth: ($bluetooth | cap), sound: $sound, displays: $displays, battery: $battery,
-         updates: (if $days == "0" then "Today" elif $days == "1" then "Yesterday" else "\($days) days ago" end),
+         updates: (if $days == "0" then "From today" elif $days == "1" then "1 day old" else "\($days) days old" end),
          fingerprint: (if $fingers == "0" then "None" elif $fingers == "1" then "1 finger" else "\($fingers) fingers" end),
          about: ("NixOS " + $version), machine: $machine}'
 }
