@@ -1,6 +1,6 @@
 # INTENT
 # - Usable on the first day. The mode is named for what the keys do now: MOVE,
-#   TYPE or SELECT. The key line at the bottom of the screen says how to change it.
+#   TYPE or SELECT.
 # - Nothing that makes Helix itself different is remapped, so :tutor and every
 #   guide on the web still apply. Only Ctrl+S, C, V and A work as elsewhere.
 # - Line numbers count from 1, because errors and Save name a line.

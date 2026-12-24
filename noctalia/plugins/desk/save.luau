@@ -23,7 +23,6 @@
 local kit = require("./lib/kit.luau")
 local run = require("./lib/run.luau")
 
-local HINTS = { { "Tab", "Next" }, { "Enter", "Choose" }, { "Esc", "Close" } }
 local STEPS = {
   { "secrets", "Check for keys and tokens" },
   { "fetch", "Get what is new" },
@@ -273,7 +272,6 @@ function onOpen()
   isOpen = true
   k.values.name = nil
   suggested = nil
-  kit.hints(HINTS)
   panel.setWantsSecondTicks(true) -- the seconds beside the current step
   run.refresh()
   draw()
@@ -289,7 +287,6 @@ end
 function onClose()
   isOpen = false
   panel.setWantsSecondTicks(false)
-  kit.hints()
 end
 
 function onKey(chord, pressed)

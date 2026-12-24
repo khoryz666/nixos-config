@@ -80,11 +80,6 @@ function M.line()
   return ui.separator({ thickness = 1, color = "outline_variant", orientation = "horizontal" })
 end
 
--- What the key line shows while a panel is open. Call with nothing on close.
-function M.hints(pairs_)
-  noctalia.state.set("hints", pairs_ or {})
-end
-
 local Kit = {}
 Kit.__index = Kit
 

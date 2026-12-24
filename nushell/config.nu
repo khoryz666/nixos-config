@@ -14,8 +14,7 @@ $env.PROMPT_MULTILINE_INDICATOR = "  "
 # Tables without frames. The columns line up on their own.
 $env.config.table.mode = "none"
 
-# The running command goes into the window title. The key line reads it to know
-# when Helix is open, so keep this on.
+# The running command goes into the window title.
 $env.config.shell_integration.osc2 = true
 
 # direnv: load .envrc on every prompt (installed by nixos-config, with nix-direnv)

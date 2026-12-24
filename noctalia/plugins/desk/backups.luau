@@ -132,17 +132,12 @@ end
 k = kit.new(draw)
 
 function onOpen(context)
-  kit.hints({ { "Tab", "Next" }, { "Enter", "Choose" }, { "Esc", "Close" } })
   k.values = {}
   show(context == "restore" and "restore" or "copies")()
   run.json({ "restore", "status" }, function(value)
     data = value
     draw()
   end)
-end
-
-function onClose()
-  kit.hints()
 end
 
 function onKey(chord, pressed)

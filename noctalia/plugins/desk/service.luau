@@ -2,7 +2,7 @@
 -- service: watches the system and publishes what it sees. No drawing.
 --
 -- INTENT
--- - One watcher, many readers. The bar, the key line and the panels only read
+-- - One watcher, many readers. The bar and the panels only read
 --   noctalia.state, so they can never disagree with each other.
 -- - Speak only when the user can act: a save finished or failed, the backup
 --   is old, an update is due. Each is said once, and the bar
@@ -12,7 +12,6 @@
 -- STATE it publishes
 --   status    `save status`, see bin/save.sh
 --   progress  the running or last save, see write_progress in bin/save.sh
---   focus     { app, title, windows, overview } from niri
 --   online    false when there is no network
 -- STATE it reads
 --   refresh   set by a panel after a change, to look again now
@@ -104,80 +103,11 @@ function onNotice(_, panelId)
   noctalia.togglePanel("hongye/desk:" .. panelId)
 end
 
--- --------------------------------------------------------------- the windows
-
-local windows = {} -- id -> window
-local focused = nil
-local overview = false
-local activeSpace = nil
-
-local function publishFocus()
-  local count = 0
-  for _, window in windows do
-    if window.workspace_id == activeSpace then
-      count += 1
-    end
-  end
-  local window = focused and windows[focused] or nil
-  noctalia.state.set("focus", {
-    app = window and window.app_id or "",
-    title = window and window.title or "",
-    windows = count,
-    overview = overview,
-  })
-end
-
-local function onNiri(event, data)
-  if event == "reset" then
-    windows, focused, overview, activeSpace = {}, nil, false, nil
-  elseif event == "WindowsChanged" then
-    windows, focused = {}, nil
-    for _, window in data.windows do
-      windows[window.id] = window
-      if window.is_focused then
-        focused = window.id
-      end
-    end
-  elseif event == "WindowOpenedOrChanged" then
-    windows[data.window.id] = data.window
-    if data.window.is_focused then
-      focused = data.window.id
-    end
-  elseif event == "WindowClosed" then
-    windows[data.id] = nil
-    if focused == data.id then
-      focused = nil
-    end
-  elseif event == "WindowFocusChanged" then
-    -- nil while a panel such as Open holds the keyboard. The key line uses that.
-    focused = data.id
-  elseif event == "OverviewOpenedOrClosed" then
-    overview = data.is_open
-  elseif event == "WorkspacesChanged" then
-    for _, space in data.workspaces do
-      if space.is_focused then
-        activeSpace = space.id
-      end
-    end
-  elseif event == "WorkspaceActivated" then
-    if data.focused then
-      activeSpace = data.id
-    end
-  else
-    return
-  end
-  publishFocus()
-end
-
 -- -------------------------------------------------------------------- running
 
-noctalia.state.set("hints", {})
 noctalia.state.watch("refresh", function()
   readStatus()
 end)
-if noctalia.compositor.subscribe(nil, onNiri) == nil then
-  noctalia.log("no niri event stream, so the key line shows only its default keys")
-end
 
 noctalia.setUpdateInterval(2000)
 function update()

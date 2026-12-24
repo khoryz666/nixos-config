@@ -22,7 +22,7 @@ key_file = "~/.local/state/nixos-config/noctalia-key"
 # INTENT: it speaks only when something needs the user. Always there: spaces, the
 # time, whether the system is saved, the battery. The rest appears when it is
 # true: a microphone or screen in use, a connected device, no Wi-Fi. Everything
-# that was a button here has a key, and the key line at the bottom shows it.
+# that was a button here has a key, and Keys (Win /) lists it.
 [bar.main]
 position = "top"
 thickness = 36
@@ -137,7 +137,7 @@ address = "Kuala Lumpur"
 [plugins]
 auto_update = "none" # no git sources to update; Settings > Updates moves them
 enabled = [
-  "hongye/desk", # Settings, Save, History, Keys, Backups and the key line
+  "hongye/desk", # Settings, Save, History, Keys and Backups
   "raycursive/niri-displays", # Settings > Displays: changes last until logout
   "rylos/usb-manager", # Settings > Disks: mount, unlock and eject USB drives
 ]
