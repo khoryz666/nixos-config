@@ -38,7 +38,10 @@ local function draw()
   k:start()
   local left, right = {}, {}
   for i, name in settings.groups do
-    table.insert(left, k:row({ id = "group" .. i, name = name, chosen = i == group, enter = goIn }))
+    table.insert(left, k:row({ id = "group" .. i, name = name, chosen = i == group, enter = function()
+      group = i -- a click can land on a group that is not open yet
+      goIn()
+    end }))
   end
   for _, row in settings.rows do
     if row.group == group then
