@@ -167,6 +167,7 @@ in
       # than this also opens Open. Lower it if that happens.
       global.overload_tap_timeout = 300; # ms
       main.leftmeta = "overload(meta, f18)";
+      main.capslock = "overload(meta, f18)"; # a second Win, in easier reach
     };
   };
 

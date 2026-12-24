@@ -188,6 +188,7 @@ Win R       Change the width of a window
 Win Q       Close a window
 
 Win on its own opens any app. The line at the bottom shows the keys you can use.
+Caps Lock works as a second Win.
 
 Try them now, then come back with Win Left.
 KEYS
