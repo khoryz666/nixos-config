@@ -1,10 +1,12 @@
 // desk: the small desktop on the home page.
 //
 // INTENT
-// - It proves the claim above it: read the line, press the key, never remember.
-//   So every key the line shows works, and no key works that it does not show.
-// - The words come from noctalia/plugins/desk/hints.luau. When the real line
-//   changes, change LINE here. A few keys are left out to keep the demo short.
+// - It lets a visitor try the laptop: press a key, see what it opens.
+// - The line of keys under the screen is this page's own control. The laptop has
+//   no such line, so it stands apart from the screen. Every key it shows works,
+//   and no key works that it does not show.
+// - niri/config.kdl decides the Win keys. When one changes there, change LINE
+//   here. A few keys are left out to keep the demo short.
 // - Browsers and the visitor's own desktop take the Win key, so letters work alone
 //   here, and Win itself is clicked. The page says so under the demo.
 // - What each screen looks like is in index.html, under data-screen. This file only
