@@ -17,7 +17,8 @@
     playwright-test # `playwright` CLI for node
 
     # containers
-    podman-compose
+    podman-compose docker-compose # `docker compose` for rootful Docker
+    quickemu # VMs of any distro or Windows: `quickget windows 11`, then `quickemu --vm windows-11.conf`
 
     # apps
     google-chrome obsidian zotero telegram-desktop discord zoom-us
@@ -54,17 +55,14 @@
   programs.firefox.enable = true;
   programs.steam.enable = true;
 
-  # Rootless Podman, with a `docker` alias for commands that expect it.
-  # Docker would need the root-equivalent docker group.
+  # Rootless Podman and rootful Docker side by side: `podman` and `docker` are
+  # separate engines with separate images. Docker is rootful for the widest
+  # compatibility (/var/run/docker.sock, low ports, --privileged); the docker
+  # group is root-equivalent, accepted for that.
   # dns_enabled: compose services reach each other by name.
-  virtualisation.podman = { enable = true; dockerCompat = true; defaultNetwork.settings.dns_enabled = true; };
-  virtualisation.libvirtd = {
-    enable = true;
-    qemu.swtpm.enable = true;
-    qemu.vhostUserPackages = [ pkgs.virtiofsd ]; # virtiofs shared folders
-  };
-  programs.virt-manager.enable = true;
-  users.users.${username}.extraGroups = [ "libvirtd" "kvm" "scanner" "lp" ]; # VMs; scanners (hardware.sane below)
+  virtualisation.podman = { enable = true; defaultNetwork.settings.dns_enabled = true; };
+  virtualisation.docker.enable = true;
+  users.users.${username}.extraGroups = [ "docker" "kvm" "scanner" "lp" ]; # Docker; quickemu VMs; scanners (hardware.sane below)
 
   # Same as Mint's zram-tools: zstd, half of RAM, priority 100.
   zramSwap = { enable = true; algorithm = "zstd"; memoryPercent = 50; priority = 100; };

@@ -4,7 +4,7 @@
 # Changes made in Noctalia's own settings window go to ~/.local/state, not here.
 
 [shell]
-polkit_agent = true # admin password prompts (virt-manager, mounting disks); off by default
+polkit_agent = true # admin password prompts (mounting disks); off by default
 setup_wizard_enabled = false # plugins/desk/setup.luau is the first-login setup; theme is set below
 # ISO 8601 dates and 24-hour time with seconds, everywhere in the shell.
 time_format = "{:%H:%M:%S}"
