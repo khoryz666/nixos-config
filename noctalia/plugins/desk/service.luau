@@ -88,8 +88,11 @@ local function readProgress()
   if progress.state == "done" then
     noctalia.notify(progress.name, progress.pending and "Saved on this laptop. It goes to GitHub when you are online." or "Saved and running.")
     readStatus()
+  elseif progress.state == "tried" then
+    noctalia.notify("Running until you restart", "It is not saved yet. Press Win S to keep it.")
+    readStatus()
   elseif progress.state ~= "running" then
-    noctalia.notifyError("Not saved", progress.error, {
+    noctalia.notifyError(progress.title or "Not saved", progress.error, {
       actions = { { id = "open", label = "See why" } },
       onAction = "onNotice",
       context = "save",

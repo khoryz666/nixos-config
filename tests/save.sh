@@ -89,4 +89,15 @@ on b discard
 is "discard after try" "" "$(git -C "$top/b" status --porcelain)"
 on b undiscard
 is "undo a discard" "new changed" "$(cat "$top/b/new" "$top/b/f" | xargs)"
+fresh
+echo changed > "$top/b/f"
+on b try
+is "a try does not say saved" tried "$(progress .state)"
+SWITCH_CODE=126 fails on b try
+is "a try not approved" "Not running" "$(progress .title)"
+SWITCH_CODE=126 fails on b run --name b
+is "a save not approved" "Saved, not running" "$(progress .title)"
+SWITCH_CODE=4 fails on b run --name b
+is "a service that did not start" "Saved, with a problem" "$(progress .title)"
+is "it counts as applied" "$(git -C "$top/b" rev-parse HEAD)" "$(cat "$top/state-b/nixos-config/applied")"
 echo "All passed."

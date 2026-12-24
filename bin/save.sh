@@ -262,17 +262,24 @@ become_root() {
 
 switch_over() {
     at switch "Switching this laptop"
-    local code=0
+    local code=0 kept="Your save is kept." off="Saved, not running" broken="Saved, with a problem"
+    [ "$1" = switch ] || { kept="Your changes are still here." off="Not running" broken="Running, with a problem"; }
     become_root "$1" "$built" >> "$log" 2>&1 || code=$?
     case "$code" in
-        0) ;;
-        126 | 127) stop failed "Not approved, so this laptop still runs the last system. Your save is kept." ;;
+        0 | 4) ;;
+        126 | 127) stop failed "Not approved, so this laptop still runs the last system. $kept" "$(titled "$off")" ;;
         # switch-to-configuration: 4 is "running, but some units failed". Lower
         # codes stop before anything changes, such as a boot entry not written.
-        4) stop failed "The new system is in place, but a service did not start. The full log names it." ;;
-        *) stop failed "Could not switch, so this laptop still runs the last system. Your save is kept. The full log says why." ;;
+        *) stop failed "Could not switch, so this laptop still runs the last system. $kept The full log says why." "$(titled "$off")" ;;
     esac
-    [ "$1" = switch ] || return 0
+    [ "$1" != switch ] || record
+    [ "$code" = 0 ] || stop failed "The new system is running, but a service did not start. The full log names it." "$(titled "$broken")"
+}
+
+# The heading for a failure. Without one the panel says "Not saved".
+titled() { jq -n --arg title "$1" '{title: $title}'; }
+
+record() {
     git rev-parse HEAD > "$state/applied"
     # A ref for each laptop records which save it runs. History reads them. They
     # are not commits, so they never clutter main or cause a conflict.
@@ -407,7 +414,9 @@ cmd_try() {
     git add -A -N # a flake sees only files git knows about
     build
     switch_over test
-    finish
+    step="done"
+    write_progress tried
+    echo "Running until you restart. Not saved."
 }
 
 cmd_update() {
