@@ -195,6 +195,8 @@ in
     gtk4.extraCss = ''@import url("noctalia.css");'';
   };
   dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
+  # Scrollbars that stay visible. GTK has this for all apps only, not per app.
+  dconf.settings."org/gnome/desktop/interface".overlay-scrolling = false;
   # No beeps for errors and dialogs, same as Mint.
   dconf.settings."org/gnome/desktop/sound".event-sounds = false;
 
