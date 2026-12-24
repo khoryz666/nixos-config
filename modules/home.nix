@@ -169,6 +169,9 @@ in
   # Home Manager does not manage nushell here.
   programs.direnv = { enable = true; nix-direnv.enable = true; };
 
+  # `tldr tar`: short examples for a command. Fetches its pages on first use.
+  programs.tealdeer = { enable = true; enableAutoUpdates = false; settings.updates.auto_update = true; };
+
   # VSCodium settings and keybindings are plain files in ../vscodium, linked
   # below so an edit in the app is a git change. Extensions go in
   # programs.vscodium.profiles.default.extensions as nixpkgs packages.
