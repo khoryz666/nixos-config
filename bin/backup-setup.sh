@@ -4,6 +4,14 @@
 # backs up whenever the drive is plugged in.
 set -euo pipefail
 
+# The drive first: a password without a backup must not look like a finished setup.
+if [ ! -e /dev/disk/by-label/backup ]; then
+    echo "Plug in the backup drive first." >&2
+    echo "Format one partition as ext4 with the label backup:" >&2
+    echo "  sudo mkfs.ext4 -L backup /dev/sdX1" >&2
+    exit 1
+fi
+
 if [ ! -s /etc/restic/password ]; then
     echo "Write this password down somewhere other than this laptop (a password"
     echo "manager or paper). It is kept only in /etc/restic here, so if the laptop"
@@ -24,13 +32,6 @@ if [ ! -s /etc/restic/password ]; then
     sudo install -d -m 755 /etc/restic
     sudo install -m 600 /dev/null /etc/restic/password
     printf '%s\n' "$first" | sudo tee /etc/restic/password >/dev/null
-fi
-
-if [ ! -e /dev/disk/by-label/backup ]; then
-    echo "Plug in the backup drive first." >&2
-    echo "Format one partition as ext4 with the label backup:" >&2
-    echo "  sudo mkfs.ext4 -L backup /dev/sdX1" >&2
-    exit 1
 fi
 
 sudo systemctl start restic-backups-usb || {
