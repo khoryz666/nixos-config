@@ -12,6 +12,7 @@ local run = require("./lib/run.luau")
 local settings = require("./lib/settings.luau")
 
 local ACTIONS = {
+  { id = "none", title = "Add a program", also = "install new app software package", about = "Type add and its name, such as add blender", glyph = "package" },
   { id = "panel:save", title = "Save changes", also = "apply commit push rebuild", glyph = "device-floppy" },
   { id = "session:lock", title = "Lock", also = "", glyph = "lock" },
   { id = "session:suspend", title = "Sleep", also = "suspend", glyph = "moon" },
@@ -94,7 +95,7 @@ function onQuery(query)
   for _, action in ACTIONS do
     local s = score(text, action.title, action.also)
     if s ~= nil then
-      table.insert(results, { id = action.id, title = action.title, subtitle = "Action", glyph = action.glyph, score = s * 0.9 })
+      table.insert(results, { id = action.id, title = action.title, subtitle = action.about or "Action", glyph = action.glyph, score = s * 0.9 })
     end
   end
   for _, device in devices do
