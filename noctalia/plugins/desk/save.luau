@@ -129,7 +129,7 @@ local function failed(progress)
   end
   local place = progress.file ~= nil and progress.file ~= ""
   return page(
-    ui.column({ gap = 8, paddingH = 12 }, { kit.state(kit.STOP, "Not saved"), kit.title(progress.error) }),
+    ui.column({ gap = 8, paddingH = 12 }, { kit.state(kit.STOP, progress.title or "Not saved"), kit.title(progress.error) }),
     where(progress),
     -- Past the build, the save exists and only the switch is missing.
     progress.step ~= "switch"
