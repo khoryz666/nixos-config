@@ -149,6 +149,11 @@ do_wifi() {
         nmcli --wait 25 dev wifi connect "$name" > /dev/null || { echo "Could not join $name."; return 1; }
         return 0
     fi
+    if [[ "$security" == *802.1X* ]]; then
+        echo "$name also asks for a user name, as work and university networks do."
+        echo "Setup cannot join those. Use another network, or your phone's hotspot, for now."
+        return 1
+    fi
     pass=$(secret "Password for $name") || return 1
     [ -n "$pass" ] || return 1
     echo "Joining $name."
