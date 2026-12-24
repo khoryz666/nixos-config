@@ -15,6 +15,11 @@ scrolloff = 8
 color-modes = true
 true-color = true
 undercurl = true
+popup-border = "all"
+end-of-line-diagnostics = "hint" # what is wrong, at the end of its line
+
+[editor.inline-diagnostics]
+cursor-line = "warning" # and in full below the line the cursor is on
 
 [editor.soft-wrap]
 enable = true
