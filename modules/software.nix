@@ -27,6 +27,7 @@
 
     # what a browser cannot open: any video or music file, and archives
     celluloid file-roller
+    ytcut # terminal music player that adds songs from YouTube; from flake.nix
     # media and documents
     ffmpeg ocrmypdf tesseract
     # Whole-disk snapshots, for when Settings > Restore a file is not enough
