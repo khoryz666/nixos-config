@@ -438,7 +438,10 @@ cmd_back() {
     deliver
 }
 
-cmd_discard() { git stash push -q -u -m "Discarded $(date +%F\ %T)"; }
+cmd_discard() {
+    git add -A # `try` leaves new files half added, and stash refuses those
+    git stash push -q -m "Discarded $(date +%F\ %T)"
+}
 cmd_undiscard() { git stash pop -q; }
 
 cmd_history() {
