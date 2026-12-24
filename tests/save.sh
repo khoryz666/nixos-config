@@ -87,6 +87,7 @@ echo changed > "$top/b/f"
 on b try
 on b discard
 is "discard after try" "" "$(git -C "$top/b" status --porcelain)"
+is "a discard can be found again" true "$(NIXOS_CONFIG="$top/b" XDG_STATE_HOME="$top/state-b" XDG_RUNTIME_DIR="$top/run-b" bash "$save" status | jq .aside)"
 on b undiscard
 is "undo a discard" "new changed" "$(cat "$top/b/new" "$top/b/f" | xargs)"
 fresh
