@@ -11,19 +11,12 @@ in
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+  boot.loader.timeout = 3; # seconds; an arrow key stops the countdown, Enter skips it
   boot.kernelPackages = pkgs.linuxPackages_latest; # newest stable kernel; the default is the LTS one
   # A calm screen for the disk passphrase instead of boot text.
   # INTENT: looks only. If a laptop ever fails to ask for its passphrase, pick the
   # previous boot entry and remove these lines, down to consoleLogLevel. Esc shows the boot text.
-  boot.plymouth = {
-    enable = true;
-    theme = "spinner";
-    # The night logo, because this screen is always dark. 72 px with its margin
-    # is as big as the 48 px NixOS logo it replaces.
-    logo = pkgs.runCommand "logo.png" { nativeBuildInputs = [ pkgs.resvg ]; } ''
-      resvg --width 72 --height 72 ${../logo/dark.svg} $out
-    '';
-  };
+  boot.plymouth = { enable = true; theme = "spinner"; };
   boot.kernelParams = [ "quiet" ];
   boot.consoleLogLevel = 3;
 
@@ -68,6 +61,11 @@ in
     settings.cursor.size = 24;
     passwordlessSyncUsers = [ username ]; # Noctalia copies wallpaper and colours here without a password prompt
   };
+  # The login screen comes as soon as it can. greetd's own type, idle, first waits
+  # up to 5 s for every other service. NetworkManager counts as started at once,
+  # because logins wait for that too, but not for a connection.
+  systemd.services.greetd.serviceConfig.Type = lib.mkForce "simple";
+  systemd.services.NetworkManager.serviceConfig.Type = "exec";
   services.pipewire = { enable = true; pulse.enable = true; };
   services.gvfs.enable = true; # trash and network places in Luciole; udisks2 for the USB plugin
 

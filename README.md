@@ -20,7 +20,7 @@ Edit `~/nixos-config`, then press **Win+S**. Make one change per save, so each o
 | the Windows 11 VM: memory, display | `quickemu/windows-11.conf`. Applies at the next start of the VM |
 | panels and bar | `noctalia/plugins/desk/`. Read the rules in its `plugin.toml` first |
 | wallpaper and desktop colours | `noctalia/wallpaper.svg`. Light by day and dark by night: `mode` in `noctalia/config.toml` |
-| the day and night logo | `logo/`. Shown at boot and as your picture in the control centre |
+| the day and night logo | `logo/`. Shown as your picture in the control centre and on the login screen |
 | boot, users, sound, power | `modules/system.nix` |
 | Chinese input and fonts | `modules/chinese.nix` |
 | ThinkPad model, snapshots, disk layout | `modules/laptop.nix`, `modules/disk.nix` |
@@ -55,7 +55,7 @@ git stash pop   # marks the lines to choose from
 This follows `nixos-unstable` and the newest stable kernel, so there is no release to move to. No version is chosen by hand anywhere: Settings > Updates brings the newest of everything, and `flake.lock` records what it brought, so it can be undone.
 
 - If the build fails, nothing changes. The error names the option at fault.
-- If an update misbehaves, pick the previous entry in the boot menu.
+- If an update misbehaves, pick the previous entry in the boot menu. It shows for three seconds: an arrow key stops the countdown.
 - Leave `system.stateVersion` and `home.stateVersion` alone. They record the first install, not the current version.
 
 ## Factory reset

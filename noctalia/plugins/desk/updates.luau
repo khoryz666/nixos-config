@@ -39,7 +39,7 @@ local function draw()
     end }
   end
   k:finish(ui.column({ gap = 18, paddingV = 6 }, {
-    kit.head("Updates", status ~= nil and status.days ~= nil and `Your versions are from {ago(status.days)}.` or nil),
+    kit.head("Updates", status ~= nil and status.days ~= nil and `The last update was {ago(status.days)}.` or nil),
     ui.row({ paddingH = 12 }, { ui.column({ flexGrow = 1 }, { kit.well({
       ui.label({ text = "This brings new versions of every program. It can take a while, and you can keep working. If it fails, this laptop stays as it is.", fontSize = 14, maxLines = 4 }),
     }) }) }),

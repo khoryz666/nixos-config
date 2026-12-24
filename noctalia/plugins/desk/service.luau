@@ -38,7 +38,7 @@ local function readStatus()
     -- A week, because browser and kernel fixes arrive only with an update.
     if (status.days or 0) >= 7 and not toldUpdate then
       toldUpdate = true
-      noctalia.notify("Update is due", `Your versions are {status.days} days old. Security fixes only arrive with an update.`, {
+      noctalia.notify("Update is due", `The last one was {status.days} days ago. Security fixes only arrive with an update.`, {
         actions = { { id = "open", label = "Update" } },
         onAction = "onNotice",
         context = "updates",

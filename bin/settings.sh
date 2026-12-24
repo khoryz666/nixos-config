@@ -38,14 +38,15 @@ values() {
     for file in /sys/class/power_supply/BAT*/capacity; do
         if [ -r "$file" ]; then battery="$(cat "$file")%"; fi
     done
-    days=$(( ($(date +%s) - $(jq '.nodes.nixpkgs.locked.lastModified' "$repo/flake.lock" 2>/dev/null || date +%s)) / 86400 ))
+    days=$(git -C "$repo" log -1 --format=%at -- flake.lock 2>/dev/null || true)
+    days=$(( ($(date +%s) - ${days:-$(date +%s)}) / 86400 )) # as in save.sh
     version=$(nixos-version 2>/dev/null | cut -d. -f1,2 || true)
     jq -n --arg wifi "${wifi:-Not connected}" --arg bluetooth "$bluetooth" --arg sound "$sound" --arg displays "$scale" \
         --arg battery "$mode${battery:+, $battery}" --arg days "$days" \
         --arg fingers "${fingers:-0}" --arg version "$version" '
         def cap: (.[0:1] | ascii_upcase) + .[1:];
         {wifi: $wifi, bluetooth: ($bluetooth | cap), sound: $sound, displays: $displays, battery: $battery,
-         updates: (if $days == "0" then "From today" elif $days == "1" then "1 day old" else "\($days) days old" end),
+         updates: (if $days == "0" then "Today" elif $days == "1" then "Yesterday" else "\($days) days ago" end),
          fingerprint: (if $fingers == "0" then "None" elif $fingers == "1" then "1 finger" else "\($fingers) fingers" end),
          about: ("NixOS " + $version)}'
 }

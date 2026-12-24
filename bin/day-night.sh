@@ -14,6 +14,14 @@ config="${XDG_CONFIG_HOME:-$HOME/.config}"
 mkdir -p "$config/noctalia"
 printf '# Written by day-night.\n[shell]\navatar_path = "~/nixos-config/logo/%s.svg"\n' "$mode" > "$config/noctalia/logo.toml"
 
+# The login screen cannot read the home folder. AccountsService keeps a copy for
+# it, under a name without .svg, so it must be a PNG to be recognised.
+png="${XDG_RUNTIME_DIR:-/tmp}/logo.png"
+{ resvg --width 256 --height 256 "$HOME/nixos-config/logo/$mode.svg" "$png" \
+    && busctl call org.freedesktop.Accounts "/org/freedesktop/Accounts/User$(id -u)" \
+        org.freedesktop.Accounts.User SetIconFile s "$png"
+} || echo "day-night: the login screen keeps its old picture" >&2
+
 # Claude Code: its theme "custom:ayu" is Ayu Light or Ayu Dark. It reads the file
 # again when it changes. Without the theme library there is nothing to do.
 ayu="$HOME/.claude/plugins/marketplaces/claude-themes-library/themes/ayu/ayu-$mode/themes/ayu-$mode.json"
