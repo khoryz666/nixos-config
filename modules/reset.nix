@@ -16,6 +16,11 @@
     script = builtins.readFile ../bin/factory-reset-boot.sh;
   };
 
+  # Mount /home before accounts are made. INTENT: NixOS makes accounts and their
+  # home folders in the initrd. With /home mounted later, a new home folder was
+  # made underneath it and hidden, so the login after a reset had none and failed.
+  fileSystems."/home".neededForBoot = true;
+
   # Says that the running system can do it. The command looks for this file.
   environment.etc."factory-reset".text = "This system can erase itself at the next start.\n";
 }
