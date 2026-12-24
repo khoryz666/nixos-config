@@ -4,7 +4,14 @@
 // - Only differences from Zed's defaults. Edits made in Zed's settings window land here.
 {
   // Colours: Noctalia writes them from the wallpaper to ~/.config/zed/themes/noctalia.json.
-  "theme": "Noctalia Dark",
+  "helix_mode": true,
+  "vim_mode": false,
+  "icon_theme": "Zed (Default)",
+  "theme": {
+    "mode": "system",
+    "light": "Ayu Light",
+    "dark": "Ayu Dark"
+  },
   "buffer_font_family": "JetBrains Mono",
   "ui_font_family": "IBM Plex Sans",
 
