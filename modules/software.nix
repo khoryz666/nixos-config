@@ -75,7 +75,7 @@
   };
 
   # Files a config repo cannot carry. Syncthing syncs ~/Documents with the
-  # other machine; pair devices at http://127.0.0.1:8384 after login.
+  # other machine, once the folder is shared with it: Setup > Documents.
   services.syncthing = {
     enable = true;
     user = username;

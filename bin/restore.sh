@@ -56,11 +56,17 @@ case "${1:-}" in
         # in modules/software.nix, because the drive is usually unplugged.
         latest=$(find "$snapshots" -mindepth 1 -maxdepth 1 -printf '%T@\n' 2>/dev/null | sort -n | tail -n1 | cut -d. -f1 || true)
         usb=$(cat /var/lib/backup-usb/last 2>/dev/null || true)
-        peers=$(grep -o '<device id="[^"]\+"' "$HOME/.config/syncthing/config.xml" 2>/dev/null | sort -u | wc -l) # see done_files in setup.sh
-        jq -n --arg latest "${latest:-}" --arg usb "$usb" --argjson peers "${peers:-0}" \
+        # A paired laptop gets nothing until Documents is shared with it. This
+        # laptop is listed under the folder too, so sharing means two devices.
+        paired=$(awk '
+            /<folder / { documents = /path="[^"]*\/Documents\/?"/; devices = 0 }
+            documents && /<device id="[^"]+"/ && ++devices > 1 { shared = 1 }
+            /<\/folder>/ { documents = 0 }
+            END { print shared ? "true" : "false" }' "$HOME/.config/syncthing/config.xml" 2>/dev/null || true)
+        jq -n --arg latest "${latest:-}" --arg usb "$usb" --argjson paired "${paired:-false}" \
             --argjson plugged "$([ -e /dev/disk/by-label/backup ] && echo true || echo false)" '
             {snapshot: (if $latest == "" then "" else ($latest | tonumber | strflocaltime("%Y-%m-%d %H:%M")) end),
-             usb: $usb, plugged: $plugged, paired: ($peers > 1)}'
+             usb: $usb, plugged: $plugged, paired: $paired}'
         ;;
     *) echo "restore list FILE | put COPY FILE | status" >&2; exit 2 ;;
 esac

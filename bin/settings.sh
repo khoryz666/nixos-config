@@ -74,7 +74,7 @@ case "${1:-}" in
     diff) setsid -f ghostty -e save show "${2:?save}" > /dev/null 2>&1 ;;
     log) setsid -f ghostty -e save log > /dev/null 2>&1 ;;
     backup) in_terminal "backup-setup" ;;
-    pair) xdg-open "http://127.0.0.1:8384/" > /dev/null 2>&1 ;;
+    pair) in_terminal "setup files" ;;
     keys) desk keys ;;
     setup) setup open ;;
     reset) factory-reset < /dev/null ;;

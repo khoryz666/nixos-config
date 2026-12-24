@@ -55,9 +55,7 @@ done_wifi() { [ "$(nmcli -t networking connectivity 2> /dev/null)" = full ]; }
 done_github() { gh auth token --hostname github.com > /dev/null 2>&1; }
 done_keys() { [ -e "$state/did-keys" ]; }
 done_fingerprint() { grep -q ' - #' <<< "$(fingers)"; }
-# Each device is listed again under every folder it shares, and the defaults hold
-# an empty one, so distinct ids are counted. This laptop is one of them.
-done_files() { [ "$(grep -o '<device id="[^"]\+"' "$HOME/.config/syncthing/config.xml" 2> /dev/null | sort -u | wc -l)" -gt 1 ]; }
+done_files() { [ "$(restore status 2> /dev/null | jq .paired)" = true ]; }
 done_backup() { [ -s /var/lib/backup-usb/last ]; } # written when a backup has finished
 done_ai() { opencode_ok && claude_ok; }
 done_apps() { [ -e "$state/did-apps" ]; }
@@ -206,7 +204,13 @@ do_fingerprint() {
 }
 
 do_files() {
-    echo "Syncthing opens in the browser. Add your other laptop there."
+    cat << 'FILES'
+Syncthing opens in the browser. Have both laptops on and online.
+
+1. Add Remote Device: the ID of the other laptop. It is there under Actions, Show ID.
+2. Add Folder: the path is ~/Documents. Under Sharing, tick the other laptop.
+3. On the other laptop, accept both questions. The path there is ~/Documents too.
+FILES
     browse "http://127.0.0.1:8384/"
     pause "Press Enter when you are done."
 }
