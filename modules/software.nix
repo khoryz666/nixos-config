@@ -23,6 +23,7 @@
     # apps
     (google-chrome.override { commandLineArgs = "--password-store=basic"; }) # no keyring, see system.nix
     obsidian zotero telegram-desktop discord zoom-us
+    zed-editor # code editor; settings and extensions are in ../zed
     drawio obs-studio libreoffice simple-scan
 
     # what a browser cannot open: any video or music file, and archives

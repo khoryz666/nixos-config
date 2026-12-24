@@ -1,0 +1,8 @@
+[
+  {
+    "context": "Workspace",
+    "bindings": {
+      "ctrl-escape": "workspace::NewCenterTerminal" // a terminal as a tab, not in the bottom panel
+    }
+  }
+]

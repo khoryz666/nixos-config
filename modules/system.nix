@@ -106,11 +106,11 @@ in
   # at every login after a change. The disk is encrypted, so apps keep their
   # sign-ins in plain files in the home folder. The cost, accepted for that: any
   # program running as the user can read them. Each app that would ask for a
-  # keyring is told not to: Chrome (software.nix), VSCodium and Noctalia
-  # (home.nix, ../noctalia/config.toml), gh (../bin/setup.sh).
+  # keyring is told not to: Chrome (software.nix), Noctalia
+  # (../noctalia/config.toml), gh (../bin/setup.sh).
   services.gnome.gnome-keyring.enable = false;
 
-  # Prebuilt binaries (VS Code extensions, vendored tools) expect a standard
+  # Prebuilt binaries (language servers Zed downloads, vendored tools) expect a standard
   # FHS loader path that NixOS does not have.
   programs.nix-ld.enable = true;
 
@@ -204,7 +204,7 @@ in
 
   # Wayland only: no X server. Make apps pick their native Wayland backend.
   environment.sessionVariables = {
-    NIXOS_OZONE_WL = "1"; # Chromium/Electron: Chrome, VSCodium, Discord, Obsidian, draw.io
+    NIXOS_OZONE_WL = "1"; # Chromium/Electron: Chrome, Discord, Obsidian, draw.io
     QT_QPA_PLATFORM = "wayland;xcb"; # Qt: Telegram, OBS, Zoom; xcb only if Wayland fails
     SDL_VIDEODRIVER = "wayland,x11";
     _JAVA_AWT_WM_NONREPARENTING = "1"; # Java GUIs under xwayland-satellite

@@ -16,7 +16,7 @@ Edit `~/nixos-config`, then press **Win+S**. Make one change per save, so each o
 | a program nixpkgs does not have ready made | `pkgs/` |
 | shortcuts | `niri/config.kdl` |
 | editor, shell, terminal, Git | `helix/`, `nushell/`, `ghostty/`, `git/`. These apply at once |
-| VSCodium | `vscodium/`. Extensions are in `modules/home.nix` |
+| Zed, its extensions | `zed/`. Applies at once |
 | panels, bar and key line | `noctalia/plugins/desk/`. Read the rules in its `plugin.toml` first |
 | wallpaper and desktop colours | `noctalia/wallpaper.svg` |
 | boot, users, sound, power | `modules/system.nix` |

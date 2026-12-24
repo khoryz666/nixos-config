@@ -322,7 +322,7 @@ area() {
         noctalia/*) echo Desktop ;;
         luciole/*) echo Files ;;
         git/*) echo Git ;;
-        vscodium/*) echo VSCodium ;;
+        zed/*) echo Zed ;;
         opencode/*) echo "AI tools" ;;
         site/*) echo Website ;;
         bin/*) echo Scripts ;;

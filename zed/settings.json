@@ -1,0 +1,43 @@
+// INTENT
+// - Looks like the rest of the desktop and shows only what is used. Hidden
+//   buttons keep their keys and are in the command list (Ctrl+Shift+P).
+// - Only differences from Zed's defaults. Edits made in Zed's settings window land here.
+{
+  // Colours: Noctalia writes them from the wallpaper to ~/.config/zed/themes/noctalia.json.
+  "theme": "Noctalia Dark",
+  "buffer_font_family": "JetBrains Mono",
+  "ui_font_family": "IBM Plex Sans",
+
+  // VS Code's shortcuts.
+  "base_keymap": "VSCode",
+  "autosave": { "after_delay": { "milliseconds": 1000 } },
+  "soft_wrap": "editor_width",
+
+  // Nothing is sent out. AI runs in the terminal instead: claude, opencode.
+  "telemetry": { "diagnostics": false, "metrics": false },
+  "disable_ai": true,
+
+  "window_decorations": "server", // niri closes and moves windows
+  "title_bar": {
+    "show_onboarding_banner": false,
+    "show_sign_in": false,
+    "show_user_menu": false,
+    "show_user_picture": false
+  },
+  "tab_bar": {
+    "show_nav_history_buttons": false,
+    "show_tab_bar_buttons": false
+  },
+  "toolbar": { "quick_actions": false, "selections_menu": false },
+  "project_panel": { "dock": "left" },
+  "collaboration_panel": { "button": false },
+
+  // Colours and language support. Downloaded at the first start.
+  "auto_install_extensions": {
+    "kdl": true,
+    "luau": true,
+    "nix": true,
+    "nu": true,
+    "toml": true
+  }
+}

@@ -51,12 +51,11 @@ in
     "ghostty/config"
     "noctalia/config.toml"
     "luciole/config.toml"
+    "zed/settings.json"
+    "zed/keymap.json"
   ] (path: { source = link path; }) // {
     # Display settings for this machine, included by ../niri/config.kdl.
     "niri/outputs.kdl".source = link "hosts/${host}/niri-output.kdl";
-    # VSCodium writes through these links, so edits are git changes.
-    "VSCodium/User/settings.json".source = link "vscodium/settings.json";
-    "VSCodium/User/keybindings.json".source = link "vscodium/keybindings.json";
   };
 
   # Noctalia plugins, pinned here rather than cloned by Noctalia at first login:
@@ -154,8 +153,8 @@ in
     noDisplay = true; # only for opening files; the launcher has Obsidian already
   };
 
-  # Firefox is the default browser. Folders open in Luciole; VSCodium also
-  # claims them. Pictures and PDFs open in Firefox, which views them fine,
+  # Firefox is the default browser. Folders open in Luciole.
+  # Pictures and PDFs open in Firefox, which views them fine,
   # instead of draw.io or LibreOffice. Video, music and archives open in
   # Celluloid and File Roller, which claim them.
   xdg.mimeApps = {
@@ -187,19 +186,6 @@ in
 
   # `tldr tar`: short examples for a command. Fetches its pages on first use.
   programs.tealdeer = { enable = true; enableAutoUpdates = false; settings.updates.auto_update = true; };
-
-  # VSCodium settings and keybindings are plain files in ../vscodium, linked
-  # below so an edit in the app is a git change. Extensions go in
-  # programs.vscodium.profiles.default.extensions as nixpkgs packages.
-  programs.vscodium = {
-    enable = true;
-    argvSettings.password-store = "basic"; # no keyring, see ./system.nix
-    profiles.default = {
-      userSettings = { }; # empty: the linked files below are the source
-      keybindings = [ ];
-      extensions = [ pkgs.vscode-extensions.mkhl.direnv ]; # loads each project's .envrc
-    };
-  };
 
   # Dark GTK 3 theme and libadwaita dark mode. Colours come from the wallpaper:
   # Noctalia writes noctalia.css next to these files at every wallpaper change.

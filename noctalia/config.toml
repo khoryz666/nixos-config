@@ -104,7 +104,7 @@ mode = "dark"
 
 [theme.templates]
 builtin_ids = ["gtk3", "gtk4", "helix", "luciole", "niri", "ghostty"]
-community_ids = ["fcitx5", "opencode"]
+community_ids = ["fcitx5", "opencode", "zed"]
 
 # The login screen follows the same wallpaper and colours.
 [shell.greeter_sync]
