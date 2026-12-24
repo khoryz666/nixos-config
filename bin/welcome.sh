@@ -36,7 +36,7 @@ fingerprint_ok() { grep -q ' - #' <<< "$(fingers)"; }
 # an empty one, so distinct ids are counted. This laptop is one of them.
 files_ok() { [ "$(grep -o '<device id="[^"]\+"' "$HOME/.config/syncthing/config.xml" 2>/dev/null | sort -u | wc -l)" -gt 1 ]; }
 backup_ok() { [ -s /etc/restic/password ]; }
-ai_ok() { [ -s "${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json" ]; }
+ai_ok() { [ -s "${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json" ] && [ -s "$HOME/.claude/.credentials.json" ]; }
 
 # Reads a secret once and removes it.
 take() {
@@ -152,7 +152,7 @@ case "${1:-}" in
             fingerprint) in_terminal "echo 'Touch the reader until it says enroll-completed.'; fprintd-enroll" ;;
             files) xdg-open "http://127.0.0.1:8384/" > /dev/null 2>&1 ;;
             backup) in_terminal "backup-setup" ;;
-            ai) in_terminal "opencode auth login" ;;
+            ai) in_terminal "opencode auth login; echo 'Next is Claude Code. Sign in, then type /exit.'; claude" ;;
             apps)
                 for app in google-chrome-stable Telegram discord; do setsid -f "$app" > /dev/null 2>&1 || true; done
                 ;;
