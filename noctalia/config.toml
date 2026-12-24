@@ -126,7 +126,7 @@ enabled = true
 [location]
 address = "Kuala Lumpur"
 
-# Plugins. The two from others replace wdisplays and GNOME Disks. Their files
+# Plugins. The two from others are for displays and USB drives. Their files
 # come pinned from modules/home.nix, so nothing is downloaded at login and updates arrive with the rest of the system.
 [plugins]
 auto_update = "none" # no git sources to update; bump the pins in home.nix instead
