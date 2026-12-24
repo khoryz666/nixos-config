@@ -43,12 +43,23 @@ local function ask(save)
 end
 
 local function confirmPage()
-  local undone = {}
+  local undone, rows = {}, {}
   for _, save in history.saves do
     if save.rev == chosen.rev then
       break
     end
-    table.insert(undone, ui.label({ text = save.name, fontSize = 14, maxLines = 1 }))
+    table.insert(undone, save)
+  end
+  -- A long list scrolls, so its rows are items that Up and Down reach.
+  for i, save in undone do
+    if #undone > 8 then
+      rows[i] = k:row({ id = "undo-" .. save.rev, name = save.name, enter = function()
+        run.go({ "settings", "diff", save.rev })
+        panel.close()
+      end })
+    else
+      rows[i] = ui.label({ text = save.name, fontSize = 14, maxLines = 1 })
+    end
   end
   local status = noctalia.state.get("status")
   local unsaved = status ~= nil and (status.count or 0) > 0
@@ -67,7 +78,7 @@ local function confirmPage()
   end
   return ui.column({ gap = 18 }, {
     kit.head(`Go back to {chosen.name}?`, "This makes a new save that undoes these. They stay in History."),
-    ui.row({ paddingH = 12 }, { ui.column({ flexGrow = 1 }, { #undone > 8 and ui.column({ height = 220, clip = true }, { ui.scroll({ gap = 4, flexGrow = 1 }, undone) }) or kit.well(undone) }) }),
+    ui.row({ paddingH = 12 }, { ui.column({ flexGrow = 1 }, { #undone > 8 and ui.column({ height = 220, clip = true }, { ui.scroll({ gap = 4, flexGrow = 1, revealKey = "row-" .. (k.current or "") }, rows) }) or kit.well(rows) }) }),
     k:buttons(
       unsaved and { id = "back", text = "Save your changes first", enter = function()
         noctalia.togglePanel("hongye/desk:save")

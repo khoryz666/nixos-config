@@ -191,6 +191,11 @@ local function conflict(progress)
 end
 
 local function changes(status)
+  local count = status.count
+  local save = function()
+    start({ "save", "run", "--name", k.values.name ~= "" and k.values.name or status.title })
+  end
+  local name = k:input({ id = "name", label = "Name", value = status.title, enter = save }) -- first, so Tab goes on to the files
   local rows = {}
   for _, file in status.files do
     local lines = {}
@@ -203,27 +208,25 @@ local function changes(status)
     if file.more > 0 then
       table.insert(lines, kit.text(`{file.more} more lines`, { fontSize = 13 }))
     end
+    -- Items only when the list scrolls, so Tab is short for a small save.
+    local lit = #status.files > 3 and k:add(file.file, { enter = open("edit", file.file, "1") })
     table.insert(rows, ui.column({ key = file.file, gap = 10, paddingH = 12 }, {
       kit.line(),
       ui.row({ gap = 18 }, {
-        ui.column({ width = 210, gap = 2 }, {
-          ui.label({ text = file.area, fontSize = 14, fontWeight = "medium" }),
-          kit.text(file.file, { fontSize = 12, maxLines = 1 }),
+        ui.column({ width = 210, gap = 2, paddingH = 8, paddingV = 4, radius = 8, fill = lit and "primary" or nil }, {
+          ui.label({ text = file.area, fontSize = 14, fontWeight = "medium", color = lit and "on_primary" or "on_surface" }),
+          kit.text(file.file, { fontSize = 12, maxLines = 1, color = lit and "on_primary/0.8" or "on_surface_variant" }),
         }),
         ui.column({ gap = 3, flexGrow = 1 }, lines),
       }),
     }))
   end
-  local count = status.count
-  local save = function()
-    start({ "save", "run", "--name", k.values.name ~= "" and k.values.name or status.title })
-  end
   return page(
     kit.head(count == 1 and "Save 1 change" or `Save {count} changes`),
-    ui.column({ paddingH = 12 }, { k:input({ id = "name", label = "Name", value = status.title, enter = save }) }),
+    ui.column({ paddingH = 12 }, { name }),
     -- A tall list scrolls, so the buttons never leave the screen. The height sits on
     -- a clipping column: on the scroll itself Noctalia lets it grow with its rows.
-    #rows > 3 and ui.column({ height = 270, clip = true }, { ui.scroll({ gap = 12, flexGrow = 1 }, rows) })
+    #rows > 3 and ui.column({ height = 270, clip = true }, { ui.scroll({ gap = 12, flexGrow = 1, revealKey = k.current }, rows) })
       or ui.column({ gap = 12 }, rows),
     k:buttons(
       { id = "save", text = "Save and apply", enter = save },
