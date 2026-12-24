@@ -13,6 +13,7 @@
 --   status    `save status`, see bin/save.sh
 --   progress  the running or last save, see write_progress in bin/save.sh
 --   online    false when there is no network
+--   dark      true at night, when the desktop is dark
 -- STATE it reads
 --   refresh   set by a panel after a change, to look again now
 
@@ -112,6 +113,7 @@ end)
 noctalia.setUpdateInterval(2000)
 function update()
   readProgress()
+  noctalia.state.set("dark", noctalia.isDarkMode())
   if ticks % 5 == 0 then
     readStatus()
     readOnline()

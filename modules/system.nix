@@ -14,8 +14,16 @@ in
   boot.kernelPackages = pkgs.linuxPackages_latest; # newest stable kernel; the default is the LTS one
   # A calm screen for the disk passphrase instead of boot text.
   # INTENT: looks only. If a laptop ever fails to ask for its passphrase, pick the
-  # previous boot entry and remove these three lines. Esc shows the boot text.
-  boot.plymouth = { enable = true; theme = "spinner"; };
+  # previous boot entry and remove these lines, down to consoleLogLevel. Esc shows the boot text.
+  boot.plymouth = {
+    enable = true;
+    theme = "spinner";
+    # The night logo, because this screen is always dark. 72 px with its margin
+    # is as big as the 48 px NixOS logo it replaces.
+    logo = pkgs.runCommand "logo.png" { nativeBuildInputs = [ pkgs.resvg ]; } ''
+      resvg --width 72 --height 72 ${../logo/dark.svg} $out
+    '';
+  };
   boot.kernelParams = [ "quiet" ];
   boot.consoleLogLevel = 3;
 

@@ -19,7 +19,8 @@ Edit `~/nixos-config`, then press **Win+S**. Make one change per save, so each o
 | Zed, its extensions | `zed/`. Applies at once |
 | the Windows 11 VM: memory, display | `quickemu/windows-11.conf`. Applies at the next start of the VM |
 | panels and bar | `noctalia/plugins/desk/`. Read the rules in its `plugin.toml` first |
-| wallpaper and desktop colours | `noctalia/wallpaper.svg` |
+| wallpaper and desktop colours | `noctalia/wallpaper.svg`. Light by day and dark by night: `mode` in `noctalia/config.toml` |
+| the day and night logo | `logo/`. Shown at boot and as your picture in the control centre |
 | boot, users, sound, power | `modules/system.nix` |
 | Chinese input and fonts | `modules/chinese.nix` |
 | ThinkPad model, snapshots, disk layout | `modules/laptop.nix`, `modules/disk.nix` |

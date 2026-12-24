@@ -45,7 +45,7 @@ local function draw()
   )))
 end
 
-for _, key in { "status", "progress", "online" } do
+for _, key in { "status", "progress", "online", "dark" } do
   noctalia.state.watch(key, draw)
 end
 draw()
