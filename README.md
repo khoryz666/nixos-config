@@ -17,6 +17,7 @@ Edit `~/nixos-config`, then press **Win+S**. Make one change per save, so each o
 | shortcuts | `niri/config.kdl` |
 | editor, shell, terminal, Git | `helix/`, `nushell/`, `ghostty/`, `git/`. These apply at once |
 | Zed, its extensions | `zed/`. Applies at once |
+| the Windows 11 VM: memory, display | `quickemu/windows-11.conf`. Applies at the next start of the VM |
 | panels, bar and key line | `noctalia/plugins/desk/`. Read the rules in its `plugin.toml` first |
 | wallpaper and desktop colours | `noctalia/wallpaper.svg` |
 | boot, users, sound, power | `modules/system.nix` |

@@ -87,6 +87,9 @@ in
   # makes Noctalia write through it, so every change is a git change.
   xdg.stateFile."noctalia/settings.toml".source = link "noctalia/settings.toml";
 
+  # The VM's settings only. Its disk and ISOs stay in ~/VMs/windows-11: too big for git.
+  home.file."VMs/windows-11.conf".source = link "quickemu/windows-11.conf";
+
   # The links above need the checkout, so a new machine gets one straight away:
   # a copy of the repo this system was built from, without network. The login
   # service attaches it to the GitHub history once online (see .git/adopt).
@@ -143,6 +146,12 @@ in
     name = "WhatsApp";
     exec = "google-chrome-stable --app=https://web.whatsapp.com";
     icon = "google-chrome";
+  };
+  xdg.desktopEntries.windows-11 = {
+    name = "Windows 11";
+    exec = "quickemu --vm windows-11.conf";
+    icon = "qemu";
+    settings.Path = "${config.home.homeDirectory}/VMs"; # the .conf has relative paths
   };
   # Obsidian's own entry does not claim Markdown files.
   xdg.desktopEntries.open-note = {
