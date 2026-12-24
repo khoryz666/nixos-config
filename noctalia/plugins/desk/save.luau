@@ -35,7 +35,7 @@ local STEPS = {
 }
 
 local k
-local seen = 0 -- `began` of a failed save the user has already closed
+local seen = 0 -- `began` of a failed save the user has already dealt with
 local waiting = 0 -- when a save was started here and has not reported yet
 local side = "mine"
 local suggested = nil
@@ -123,6 +123,14 @@ local function where(progress)
   })
 end
 
+-- Opens the file, and next time Win+S shows the changes, not the old failure.
+local function fix(progress, line)
+  return function()
+    seen = progress.began
+    open("edit", progress.file, line)()
+  end
+end
+
 local function failed(progress)
   local again = function()
     seen = progress.began
@@ -137,7 +145,7 @@ local function failed(progress)
         and ui.row({ paddingH = 12 }, { kit.text("Your changes are still here. Nothing on GitHub or on this laptop was touched.") })
       or nil,
     k:buttons(
-      place and { id = "open", text = `Open line {progress.line}`, enter = open("edit", progress.file, tostring(progress.line)) } or nil,
+      place and { id = "open", text = `Open line {progress.line}`, enter = fix(progress, tostring(progress.line)) } or nil,
       { id = "again", text = "Back to my changes", enter = again },
       progress.state ~= "secret" and { id = "log", text = "Full log", enter = open("log") } or nil
     )
@@ -177,7 +185,7 @@ local function conflict(progress)
       { id = "use", text = side == "mine" and "Keep this laptop's and save" or "Keep the other one's and save", enter = function()
         start({ "save", "run", "--name", progress.name, "--prefer", side })
       end },
-      { id = "open", text = "Open the file", enter = open("edit", progress.file, "1") }
+      { id = "open", text = "Open the file", enter = fix(progress, "1") }
     )
   )
 end
