@@ -4,16 +4,19 @@
 { pkgs, username, ... }:
 let
   # Wanxiang's sentence model (~400 MB). Upstream re-uploads it under the same
-  # "LTS" URL, so a hash-pinned fetch breaks fresh installs; it is downloaded
-  # at login instead. Rime works without it until the download finishes.
-  # shortcut: never refreshed; delete the file to fetch the current upload.
+  # "LTS" URL, so a hash-pinned fetch breaks fresh installs. Instead each login
+  # downloads it if it is missing or newer there. Rime works without it meanwhile.
   gram = "wanxiang-lts-zh-hans.gram";
   fetchGram = pkgs.writeShellScript "fetch-rime-gram" ''
     set -eu
     dir="$HOME/.local/share/fcitx5/rime"
     mkdir -p "$dir"
-    ${pkgs.curl}/bin/curl -fsSL --retry 10 --retry-all-errors --retry-delay 30 \
+    newer=()
+    [ ! -e "$dir/${gram}" ] || newer=(--time-cond "$dir/${gram}")
+    rm -f "$dir/${gram}.part"
+    ${pkgs.curl}/bin/curl -fsSL --retry 10 --retry-all-errors --retry-delay 30 --remote-time "''${newer[@]}" \
       -o "$dir/${gram}.part" "https://github.com/amzxyz/RIME-LMDG/releases/download/LTS/${gram}"
+    [ -s "$dir/${gram}.part" ] || exit 0 # nothing newer
     mv "$dir/${gram}.part" "$dir/${gram}"
     ${pkgs.fcitx5}/bin/fcitx5-remote -r || true # reload Rime so it picks the model up
   '';
@@ -61,7 +64,7 @@ in
       '';
     };
     systemd.user.services.rime-gram = {
-      Unit = { Description = "Download the Rime grammar model"; ConditionPathExists = "!%h/.local/share/fcitx5/rime/${gram}"; };
+      Unit.Description = "Download the Rime grammar model";
       Service = { Type = "oneshot"; ExecStart = "${fetchGram}"; Restart = "on-failure"; RestartSec = 300; };
       Install.WantedBy = [ "default.target" ];
     };

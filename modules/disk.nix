@@ -1,11 +1,9 @@
 # Disk layout. disko partitions, encrypts, formats and mounts this at install
 # time, and it also supplies fileSystems."/" and "/boot".
-# The install reads this path: /dev/nvme0n1 on any ThinkPad with one NVMe SSD.
-# Older ThinkPads with a SATA SSD use /dev/sda; check with `lsblk`.
-# bin/install.sh asks for the LUKS passphrase and fills in the device and a
-# passwordFile in a temporary copy; the initrd asks for it at every boot.
+# bin/install.sh asks for the disk and the LUKS passphrase and fills both in, in a
+# temporary copy. The initrd asks for the passphrase at every boot.
 # btrfs subvolumes keep /home and /nix out of root snapshots. The nested
-# .snapshots subvolumes are where snapper keeps its snapshots (host default.nix).
+# .snapshots subvolumes are where snapper keeps its snapshots (laptop.nix).
 {
   disko.devices.disk.main = {
     device = "/dev/nvme0n1";

@@ -3,7 +3,7 @@
 # the app) is a git change. Win+S saves, sends and applies it.
 # Single files are linked, not whole folders, because helix, nushell and
 # opencode write runtime files (grammars, history, sessions) next to them.
-{ config, pkgs, lib, sourceRev, github, host, ... }:
+{ config, pkgs, lib, sourceRev, github, anthropic-skills, noctalia-plugins, ... }:
 let
   repo = "${config.home.homeDirectory}/nixos-config";
   link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
@@ -22,9 +22,9 @@ let
   checkout = command "checkout" (with pkgs; [ git openssh coreutils libnotify ]);
   # The root half of a save. Not in home.packages: only `save` calls it.
   system-switch = command "system-switch" (with pkgs; [ coreutils nix systemd ]);
-  save = command "save" (common ++ (with pkgs; [ git openssh less ]) ++ [ checkout system-switch ]);
+  save = command "save" (common ++ (with pkgs; [ git openssh less gitleaks ]) ++ [ checkout system-switch ]);
   apply = command "apply" [ pkgs.git save ]; # Win+Shift+S
-  backup-setup = command "backup-setup" (with pkgs; [ coreutils util-linux ]);
+  backup-setup = command "backup-setup" (with pkgs; [ coreutils util-linux restic ]);
   bt = command "bt" (common ++ [ pkgs.bluez ]);
   restore = command "restore" common;
   add-program = command "add-program" common;
@@ -53,29 +53,19 @@ in
     "luciole/config.toml"
     "zed/settings.json"
     "zed/keymap.json"
-  ] (path: { source = link path; }) // {
-    # Display settings for this machine, included by ../niri/config.kdl.
-    "niri/outputs.kdl".source = link "hosts/${host}/niri-output.kdl";
-  };
+  ] (path: { source = link path; });
 
-  # Noctalia plugins, pinned here rather than cloned by Noctalia at first login:
-  # its clone of the 120 MB community repo fails on a slow connection and never
-  # retries. Only the plugins enabled in ../noctalia/config.toml are fetched; to
-  # add one, list its folder here and its id there. To update, bump rev and hash.
-  # catalog.toml goes, so Noctalia lists the folders present, not the whole repo.
-  xdg.dataFile = lib.mapAttrs' (name: src: lib.nameValuePair "noctalia-plugins/${name}" {
-    source = pkgs.fetchFromGitHub (src // {
-      owner = "noctalia-dev";
-      postFetch = "rm -f $out/catalog.toml";
-    });
-  }) {
-    community = {
-      repo = "community-plugins";
-      rev = "a8d4cf374391b3fdab5ab52847b5e5c803447acf";
-      sparseCheckout = [ "niri-displays" "usb-manager" ];
-      hash = "sha256-uJfh9xNkG1XSytybB7rVtrqePYXlxrpDY36lW/D5L44=";
-    };
-  } // {
+  xdg.dataFile = {
+    # Noctalia plugins from others. Only the ones enabled in ../noctalia/config.toml
+    # are listed; to add one, put its folder here and its id there. Not cloned by
+    # Noctalia itself: that fails on a slow connection and never retries.
+    "noctalia-plugins/community".source = pkgs.runCommand "noctalia-plugins" { } ''
+      mkdir $out
+      cp -r ${noctalia-plugins}/{niri-displays,usb-manager} $out
+    '';
+    # opencode/skills/{docx,pdf,pptx,xlsx}/scripts are links to here. The skills'
+    # texts are ours, their scripts are Anthropic's, moved by Settings > Updates.
+    "anthropic-skills".source = "${anthropic-skills}/skills";
     # The one wallpaper, drawn in ../noctalia/wallpaper.svg and rendered here at
     # 4K (16:10, as ThinkPads are). Noctalia shows it and themes the desktop from it.
     "wallpaper.png".source = pkgs.runCommand "wallpaper.png" { nativeBuildInputs = [ pkgs.resvg ]; } ''

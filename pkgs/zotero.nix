@@ -9,31 +9,35 @@
 #   Flathub's build cannot install that plugin by itself.
 # - A missing optional library must not stop an install, so it only warns.
 #
-# UPDATE: change version and hash together. Take the sha512 for x86_64 from
-# https://github.com/flathub/org.zotero.Zotero/blob/master/org.zotero.Zotero.yaml
-# Going from 10 to 11 may upgrade ~/Zotero for good, so back it up first.
+# UPDATE: by itself. The version and checksum are read from Flathub's recipe, a
+# flake input that Settings > Updates moves. If Flathub ever writes it another
+# way, the update fails here and this laptop keeps the version it has.
 #
 # DEBUG: nix build .#nixosConfigurations.thinkpad.pkgs.zotero
 {
-  lib, stdenv, fetchurl, makeDesktopItem, copyDesktopItems, writeText,
+  zotero-flathub, lib, stdenv, fetchurl, makeDesktopItem, copyDesktopItems, writeText,
   wrapGAppsHook3, autoPatchelfHook, patchelfUnstable,
   gtk3, adwaita-icon-theme, alsa-lib, dbus-glib, libxtst,
   curl, pciutils, libva, libGL, pipewire, speechd-minimal,
 }:
 let
+  # [ url version sha512 ]
+  release = builtins.match
+    ".*url: (https://download[.]zotero[.]org/client/release/[0-9.]+/Zotero-([0-9.]+)_linux-x86_64[.]tar[.]xz)\n +sha512: ([0-9a-f]{128})\n.*"
+    (builtins.readFile "${zotero-flathub}/org.zotero.Zotero.yaml");
   # The store is read-only, so Zotero cannot update itself. Do not offer it.
   policies = writeText "policies.json" (builtins.toJSON { policies.DisableAppUpdate = true; });
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "zotero";
-  version = "10.0.11";
+  version = builtins.elemAt release 1;
 
   src = fetchurl {
-    url = "https://download.zotero.org/client/release/${finalAttrs.version}/Zotero-${finalAttrs.version}_linux-x86_64.tar.xz";
-    sha512 = "060d544c2d7ee551805b0d0556871af923aa985f5a8628eb2c8bb8eaede9e65521b7ba86f720d565e059d54e2ea79c7dbed8ba503390d57cd7bffb86ca331c73";
+    url = builtins.head release;
+    sha512 = builtins.elemAt release 2;
   };
 
-  # The same libraries and flags nixpkgs uses for its prebuilt Firefox ESR 140,
+  # The same libraries and flags nixpkgs uses for its prebuilt Firefox,
   # because that is the engine inside.
   nativeBuildInputs = [ wrapGAppsHook3 autoPatchelfHook patchelfUnstable copyDesktopItems ];
   buildInputs = [ gtk3 adwaita-icon-theme alsa-lib dbus-glib libxtst ];

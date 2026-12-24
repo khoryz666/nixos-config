@@ -9,7 +9,7 @@ set -euo pipefail
 
 cd "$HOME/nixos-config"
 if [ -z "$(git status --porcelain)" ]; then
-    echo "No changes. Taking in saves from your other laptops."
+    echo "No changes. Finishing the last save, if it needs it."
     exec save run
 fi
 git --no-pager diff HEAD

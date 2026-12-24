@@ -12,15 +12,23 @@ Elsewhere, link the whole folder. Move any existing `~/.config/opencode` away
 first:
 
 ```bash
-git clone git@github.com:khoryz666/nixos-config.git ~/code/nixos-config
+git clone git@github.com:khoryz666/nixos-config.git ~/nixos-config
 mv ~/.config/opencode ~/.config/opencode.backup
-ln -s ~/code/nixos-config/opencode ~/.config/opencode
+ln -s ~/nixos-config/opencode ~/.config/opencode
+```
+
+The scripts of `docx`, `pdf`, `pptx` and `xlsx` come from Anthropic. NixOS fetches
+them. Elsewhere, fetch them once:
+
+```bash
+git clone https://github.com/anthropics/skills.git ~/code/anthropic-skills
+ln -s ~/code/anthropic-skills/skills ~/.local/share/anthropic-skills
 ```
 
 OpenCode reads `opencode.json`, `cli.json`, `skills/` and
 `learned/` from `~/.config/opencode`. Press `/reload` if it is already running.
 
-Update with `git -C ~/code/nixos-config pull`. Credentials are not in git; run
+Update with `git -C ~/nixos-config pull`. Credentials are not in git; run
 `opencode auth login` once. Off NixOS, source `env.sh` from your shell rc for
 `EDITOR=hx` (NixOS sets it system-wide):
 
@@ -28,7 +36,7 @@ Update with `git -C ~/code/nixos-config pull`. Credentials are not in git; run
 echo '. ~/.config/opencode/env.sh' >> ~/.bashrc
 ```
 
-A fresh install needs nothing outside this repo. OpenCode supplies its own
+A fresh install needs nothing else. OpenCode supplies its own
 skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
 `~/.claude` and `~/.agents` are not needed.
 
@@ -55,7 +63,8 @@ skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
 | `playwright-screenshot` | Drive a web app, take screenshots, prove a fix before and after |
 | `playwright-video` | Captioned demo videos with one clip per role, joined with ffmpeg |
 
-Adapted from [anthropics/skills](https://github.com/anthropics/skills) and modified for personal use.
+Adapted from [anthropics/skills](https://github.com/anthropics/skills). The texts are here and shortened, the
+scripts are used as they are.
 
 | Skill | Does |
 |---|---|

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # save: the one path a system change takes, from an edited file to a running
-# system that every laptop can copy.
+# system that GitHub holds a copy of.
 #
 # INTENT
 # - One pipeline. Win+S (panel), Win+Shift+S (terminal) and Updates all end up
@@ -8,11 +8,13 @@
 # - No UI here. This prints JSON or writes progress to a file; the panels in
 #   noctalia/plugins/desk only show it. Every command can be run by hand.
 # - main never holds a config that does not build. Order: check for secrets,
-#   commit, take in the other laptop's saves, build, push, switch. A failure
-#   before the push undoes the commit and leaves the edits as they were.
+#   commit, take in edits made on GitHub, build, push, switch. A failure or a
+#   closed window before the push undoes the commit and leaves the edits as they
+#   were.
 # - Nothing the user wrote is destroyed. Discard is a stash. Going back is a new
 #   save. A hard reset runs only where a clean tree was required first.
-# - The laptop's name comes from its hardware, so a new ThinkPad needs no setup.
+# - One laptop. GitHub is its copy, not a meeting point, so there is no choosing
+#   between versions here. The rare clash is settled with git, see README.md.
 #
 # DEBUG
 #   save status | jq            what the panel sees
@@ -30,34 +32,12 @@ host=$(cat /etc/hostname 2>/dev/null || uname -n)
 mkdir -p "$state" "$run"
 cd "$repo"
 
-# ---------------------------------------------------------------- this laptop
-
-# "ThinkPad T14 Gen 3" becomes t14-gen-3-1a2b. The last four characters come
-# from a hash of the machine id, so two laptops of one model stay apart. Write
-# another name into the file to rename this laptop.
-machine() {
-    local file="$state/machine" model slug tail
-    if [ ! -s "$file" ]; then
-        model=$(cat /sys/class/dmi/id/product_version 2>/dev/null || true)
-        model=${model#ThinkPad }
-        slug=$(printf '%s' "$model" | tr '[:upper:] ' '[:lower:]-' | tr -cd 'a-z0-9-')
-        tail=$(sha256sum /etc/machine-id | cut -c1-4)
-        echo "${slug:-$host}-$tail" > "$file"
-    fi
-    cat "$file"
-}
-
-# t14-gen-3-1a2b reads as "T14 Gen 3".
-label() {
-    printf '%s' "${1%-????}" | tr '-' ' ' \
-        | awk '{ for (i = 1; i <= NF; i++) $i = toupper(substr($i, 1, 1)) substr($i, 2); print }'
-}
-
 # ------------------------------------------------------------------- progress
 
 name=""     # what this save is called
 step=""     # secrets, fetch, build, send, switch
-undo=""     # "", keep (put the edits back) or drop (the tree was clean before)
+undo=""     # "", keep (put the edits back), drop (the tree was clean before) or
+            # files (clean before, and changed but not committed yet)
 pending=0   # 1 when GitHub could not be reached
 began=$(date +%s)
 
@@ -83,6 +63,7 @@ undo_commit() {
     case "$undo" in
         keep) git reset -q --soft HEAD^ && git reset -q ;;
         drop) git reset -q --hard HEAD^ ;;
+        files) git reset -q --hard ;;
     esac
     undo=""
 }
@@ -96,12 +77,20 @@ stop() {
     exit 1
 }
 
+# A closed terminal or Ctrl+C. Without this the panel would say "Saving" for good.
+interrupted() {
+    trap '' HUP INT TERM
+    [ ! -d "$(git rev-parse --git-path rebase-merge)" ] || git rebase --abort
+    stop failed "The save was interrupted."
+}
+
 # One save at a time, or two builds would fight over the same commit.
 begin() {
     exec 9> "$run/lock"
     flock -n 9 || { echo "A save is already running." >&2; exit 1; }
     : > "$log"
     trap 'stop failed "Stopped at: $step. The full log says why."' ERR
+    trap interrupted HUP INT TERM
     name=$1
     linked || stop failed "This laptop is not linked to GitHub yet. Connect to the internet and try again."
 }
@@ -120,98 +109,54 @@ require_clean() {
     [ -z "$(git status --porcelain)" ] || stop failed "Save or discard your changes first."
 }
 
-# The repo is public. Looks at added lines only, and names the file and line.
+# The repo is public. gitleaks knows what keys look like. A false alarm is let
+# through with the comment gitleaks:allow at the end of that line.
 check_secrets() {
-    local re hit
-    re='-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|gho_[A-Za-z0-9]{30,}|sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{40,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}'
-    hit=$(git diff --cached -U0 --no-color | awk '
-        /^\+\+\+ / { file = substr($0, 7); next }
-        /^@@ / { split($3, at, ","); line = substr(at[1], 2) - 1; next }
-        /^\+/ { line++; print file "\t" line "\t" substr($0, 2) }' \
-        | grep -E -m1 -- "$re" | cut -f1,2 || true)
+    local hit
+    hit=$(gitleaks git --staged --redact --no-banner --exit-code 0 --report-format json --report-path - . 2>> "$log" \
+        | jq -c 'first(.[]) // empty | {file: .File, line: .StartLine}')
     [ -n "$hit" ] || return 0
     git reset -q
     # The matching text stays out of the message: this file is world readable
     # to every program the user runs, and the panel shows it on screen.
-    stop secret "This line looks like a key or token. Your repository is public, so it stays here." \
-        "$(jq -n --arg file "${hit%%$'\t'*}" --argjson line "${hit##*$'\t'}" '{file: $file, line: $line}')"
+    stop secret "This line looks like a key or token. Your repository is public, so it stays here." "$hit"
 }
 
 commit() {
-    git commit -q -m "$name" -m "Laptop: $(label "$(machine)")"
+    git commit -q -m "$name"
     undo=$1
 }
 
-# git settles only lines by itself. A file that one laptop deleted, or that is not
-# text, still stops the rebase. The chosen side of such a file is taken whole.
-settle() {
-    local file stage=2 side=--ours # in a rebase, 2 is the other laptop and 3 this one
-    [ "$prefer" = other ] || { stage=3 side=--theirs; }
-    while [ -n "$(git diff --name-only --diff-filter=U)" ]; do
-        while IFS= read -r -d '' file; do
-            if git cat-file -e ":$stage:$file" 2> /dev/null; then
-                { git checkout -q "$side" -- "$file" && git add -- "$file"; } || return 1
-            else
-                git rm -q -f -- "$file" || return 1
-            fi
-        done < <(git diff -z --name-only --diff-filter=U)
-        GIT_EDITOR=true git rebase --continue >> "$log" 2>&1 || true
-    done
-    [ ! -d "$(git rev-parse --git-path rebase-merge)" ]
-}
-
-# Put this laptop's saves on top of the other's, so the push is a fast-forward
-# and the build holds both. --prefer settles only what both laptops changed, and
-# this laptop's version is first kept under refs/kept, because a side may be lost.
+# Edits made on GitHub itself go under this save, so the push is a fast-forward
+# and the build holds both.
 take_in() {
-    local option=()
-    at fetch "Taking in saves from your other laptops"
-    if ! git fetch -q origin main '+refs/machines/*:refs/machines/*' 2>> "$log"; then
+    local before files
+    at fetch "Getting what is new"
+    if ! git fetch -q origin main 2>> "$log"; then
         pending=1 # offline: build what is here, the next save sends it
         return 0
     fi
-    # In a rebase the commit being replayed is "theirs", so git's names are the
-    # reverse of what a person means by mine and theirs.
-    case "${prefer:-}" in
-        mine) option=(-X theirs) ;;
-        other) option=(-X ours) ;;
-    esac
-    local mine
-    mine=$(git rev-parse HEAD)
-    [ -z "${prefer:-}" ] || git update-ref "refs/kept/$(date +%Y%m%d-%H%M%S)" "$mine"
-    if git rebase -q "${option[@]}" origin/main >> "$log" 2>&1 || { [ -n "${prefer:-}" ] && settle; }; then
-        # The other side won everything, so there is no commit of ours to undo.
-        [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ] || undo=""
+    before=$(git log -1 --format='%at %s')
+    if git rebase -q origin/main >> "$log" 2>&1; then
+        # Git leaves out a save that GitHub already holds. Then none is to be undone.
+        [ "$(git log -1 --format='%at %s')" = "$before" ] || undo=""
         return 0
     fi
-
-    local file files sides stages
-    file=$(git diff --name-only --diff-filter=U | head -n1)
-    sides=$(awk '
-        /^<<<<<<< / { side = "other"; next }
-        /^\|\|\|\|\|\|\| / { side = ""; next }
-        /^=======$/ { side = "mine"; next }
-        /^>>>>>>> / { exit }
-        side { print side "\t" $0 }' "$file" 2>/dev/null || true)
-    # A file missing on one side has no marked lines to show.
-    stages=$(git ls-files -u -- "$file" | awk '{ print $3 }')
-    grep -q 2 <<< "$stages" || sides=$'mine\tChanged the file'
-    grep -q 3 <<< "$stages" || sides=$'other\tChanged the file'
-    # The rebase stops at the first save that clashes. The choice counts for all.
-    files=$({ git diff --name-only --diff-filter=U
-        git merge-tree --write-tree --name-only --no-messages "$mine" origin/main | tail -n +2 || true; } | sort -u)
+    files=$(git diff --name-only --diff-filter=U | paste -sd ' ')
     git rebase --abort
-    stop conflict "You changed the same line on two laptops." "$(
-        jq -n --arg file "$file" --arg files "$files" --arg sides "$sides" '
-            ($sides | split("\n") | map(select(length > 0) | split("\t"))) as $rows
-            | def side($s): [$rows[] | select(.[0] == $s) | .[1:] | join("\t") | gsub("^\\s+|\\s+$"; "")];
-            {file: $file, files: ($files | split("\n")), mine: side("mine"), other: side("other")}')"
+    stop failed "GitHub has another change to the same lines, in $files. README.md says how to join them."
 }
 
 # Nix prints a long trace. The last "error:" is the cause and the last position
 # inside this repo is where to look.
 build_error() {
     local message where file="" line=0
+    # From the check in modules/system.nix, for files that Nix itself does not read.
+    where=$(sed -n 's/^desktop-config> broken: //p' "$log" | tail -n1)
+    if [ -n "$where" ]; then
+        jq -n --arg where "$where" '$where | capture("^(?<file>[^:]+):(?<line>[0-9]+): (?<error>.*)$") | .line |= tonumber'
+        return
+    fi
     message=$(grep -E '^[[:space:]]*error:[[:space:]]*[^[:space:]]' "$log" | tail -n1 | sed -E 's/^[[:space:]]*error:[[:space:]]*//' || true)
     while IFS= read -r where; do
         [ -e "${where%%:*}" ] || continue
@@ -279,13 +224,7 @@ switch_over() {
 # The heading for a failure. Without one the panel says "Not saved".
 titled() { jq -n --arg title "$1" '{title: $title}'; }
 
-record() {
-    git rev-parse HEAD > "$state/applied"
-    # A ref for each laptop records which save it runs. History reads them. They
-    # are not commits, so they never clutter main or cause a conflict.
-    git update-ref "refs/machines/$(machine)" HEAD
-    [ "$pending" = 1 ] || git push -q -f origin "HEAD:refs/machines/$(machine)" 2>> "$log" || true
-}
+record() { git rev-parse HEAD > "$state/applied"; }
 
 finish() {
     step="done"
@@ -298,7 +237,6 @@ finish() {
 }
 
 deliver() {
-    take_in
     build
     send
     switch_over switch
@@ -313,8 +251,8 @@ area() {
         flake.lock) echo Versions ;;
         modules/software.nix) echo Programs ;;
         modules/chinese.nix) echo "Chinese input" ;;
+        modules/laptop.nix | modules/disk.nix) echo Laptop ;;
         modules/* | flake.nix) echo System ;;
-        hosts/*) echo Laptop ;;
         helix/*) echo Editor ;;
         ghostty/*) echo Terminal ;;
         nushell/*) echo Shell ;;
@@ -358,10 +296,10 @@ suggest() {
 
 cmd_status() {
     if [ -e .git/adopt ] || ! git rev-parse -q --verify HEAD > /dev/null; then
-        echo '{"linked": false, "files": [], "ahead": 0, "behind": [], "applied": true}'
+        echo '{"linked": false, "files": [], "ahead": 0, "applied": true}'
         return
     fi
-    local files="[]" entry list=() days ahead behind applied=true other=false aside=false title added
+    local files="[]" entry list=() days ahead applied=true other=false aside=false title added
     while IFS= read -r -d '' entry; do list+=("${entry:3}"); done \
         < <(git status --porcelain -z --untracked-files=all --no-renames)
     if [ "${#list[@]}" -gt 0 ]; then
@@ -374,41 +312,35 @@ cmd_status() {
         [ -z "$added" ] || title="Add $added"
     fi
     ahead=$(git rev-list --count origin/main..HEAD 2>/dev/null || echo 0)
-    behind=$(git log --format=%s HEAD..origin/main 2>/dev/null | jq -R . | jq -s .)
     days=$(( ($(date +%s) - $(jq '.nodes.nixpkgs.locked.lastModified' flake.lock)) / 86400 ))
     if [ -s "$state/applied" ] && [ "$(cat "$state/applied")" != "$(git rev-parse HEAD)" ]; then applied=false; fi
     [[ "$(git stash list -n 1 --format=%gs)" != *": Discarded "* ]] || aside=true
     # An older system picked in the boot menu, or a try. A restart ends either.
     [ "$(readlink -f /run/current-system)" = "$(readlink -f /nix/var/nix/profiles/system)" ] || other=true
     jq -n --argjson files "$files" --argjson count "${#list[@]}" --argjson ahead "$ahead" \
-        --argjson behind "$behind" --argjson days "$days" --argjson applied "$applied" --argjson other "$other" --argjson aside "$aside" \
-        --arg title "$title" --arg me "$(label "$(machine)")" \
-        '{linked: true, files: $files, count: $count, title: $title, ahead: $ahead, behind: $behind, days: $days, applied: $applied, other: $other, aside: $aside, me: $me}'
-}
-
-# Only learns what is new on GitHub. Never touches files.
-cmd_fetch() {
-    [ -e .git/adopt ] || git fetch -q origin main '+refs/machines/*:refs/machines/*'
+        --argjson days "$days" --argjson applied "$applied" --argjson other "$other" --argjson aside "$aside" \
+        --arg title "$title" \
+        '{linked: true, files: $files, count: $count, title: $title, ahead: $ahead, days: $days, applied: $applied, other: $other, aside: $aside}'
 }
 
 cmd_run() {
-    local title="" prefer=""
+    local title=""
     while [ $# -gt 0 ]; do
         case "$1" in
             --name) title=$2; shift 2 ;;
-            --prefer) prefer=$2; shift 2 ;;
             *) echo "unknown option: $1" >&2; exit 2 ;;
         esac
     done
-    begin "${title:-Save from $(label "$(machine)")}"
+    begin "${title:-Save}"
     at secrets "Checking for keys and tokens"
-    # No edits is fine: this then takes in the other laptop's saves, or retries
-    # one that was not sent or not switched to.
+    # No edits is fine: this then retries a save that was not sent or not
+    # switched to.
     if [ -n "$(git status --porcelain)" ]; then
         git add -A
         check_secrets
         commit keep
     fi
+    take_in
     deliver
 }
 
@@ -426,28 +358,29 @@ cmd_try() {
 cmd_update() {
     begin "Update"
     require_clean
-    at fetch "Getting new versions"
-    nix flake update >> "$log" 2>&1 || {
-        git checkout -q -- flake.lock
-        stop failed "Could not get new versions. Check your connection."
-    }
+    take_in # before the new commit, so the two cannot clash
+    undo=files
+    nix flake update >> "$log" 2>&1 || stop failed "Could not get new versions. Check your connection."
     if [ -n "$(git status --porcelain)" ]; then
         git add flake.lock
         commit drop # a failed update puts the old versions back
+    else
+        undo=""
     fi
     deliver
-    flatpak update --noninteractive -y >> "$log" 2>&1 || true
 }
 
 # Go back by making a new save whose files equal the old one's. History only
-# grows, so the other laptop can follow and this can itself be undone.
+# grows, so this can itself be undone.
 cmd_back() {
     local rev
     rev=$(git rev-parse --verify "$1^{commit}")
     begin "Go back to: $(git log -1 --format=%s "$rev")"
     require_clean
+    take_in # before the new commit, so the two cannot clash
+    undo=files
     git read-tree -u --reset "$rev"
-    git diff --cached --quiet || commit drop
+    if git diff --cached --quiet; then undo=""; else commit drop; fi
     deliver
 }
 
@@ -458,22 +391,14 @@ cmd_discard() {
 cmd_undiscard() { git stash pop -q; }
 
 cmd_history() {
-    local machines
-    machines=$(git for-each-ref refs/machines --format='%(objectname) %(refname:lstrip=2)' \
-        | while read -r rev id; do
-            jq -n --arg rev "$rev" --arg id "$id" --arg label "$(label "$id")" \
-                --argjson behind "$(git rev-list --count "$rev..HEAD" 2>/dev/null || echo 0)" \
-                '{rev: $rev, id: $id, label: $label, behind: $behind}'
-        done | jq -s .)
     git log -n 60 --date=format-local:'%m-%d %H:%M' --format='%H%x1f%cd%x1f%s' HEAD \
-        | jq -R --argjson machines "$machines" 'split("\u001f") as [$rev, $when, $name]
-            | {rev: $rev, when: $when, name: $name, laptops: [$machines[] | select(.rev == $rev)]}' \
-        | jq -s --argjson machines "$machines" --arg me "$(machine)" '{saves: ., machines: $machines, me: $me}'
+        | jq -R --arg applied "$(cat "$state/applied" 2>/dev/null || true)" 'split("\u001f") as [$rev, $when, $name]
+            | {rev: $rev, when: $when, name: $name, running: ($rev == $applied)}' \
+        | jq -s '{saves: .}'
 }
 
 case "${1:-}" in
     status) cmd_status ;;
-    fetch) cmd_fetch ;;
     run) shift; cmd_run "$@" ;;
     try) cmd_try ;;
     update) cmd_update ;;
@@ -484,10 +409,9 @@ case "${1:-}" in
     # -+F: git's pager closes at once when the text fits on one screen.
     show) GIT_PAGER='less -+F' git show --stat --patch "${2:?which save?}" ;;
     log) less "$log" ;;
-    machine) machine ;;
     *)
-        echo "save status | run [--name TEXT] [--prefer mine|other] | try | update | back REV" >&2
-        echo "     discard | undiscard | history | show REV | fetch | log | machine" >&2
+        echo "save status | run [--name TEXT] | try | update | back REV" >&2
+        echo "     discard | undiscard | history | show REV | log" >&2
         exit 2
         ;;
 esac

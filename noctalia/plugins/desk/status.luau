@@ -28,9 +28,6 @@ local function choose()
   if status.other then
     return kit.WAIT, "Not your last save"
   end
-  if #status.behind > 0 then
-    return kit.WAIT, `{#status.behind} behind`
-  end
   if status.ahead > 0 then
     return kit.WAIT, `{status.ahead} to send`
   end

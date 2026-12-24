@@ -75,9 +75,9 @@ python scripts/office/validate.py out.docx --original doc.docx [--author NAME] [
 ### Comments
 
 ```bash
-python scripts/comment.py unpacked/ "Cap is too low"            # when also editing document.xml
-python scripts/comment.py unpacked/ "Agreed" --parent 0
-python scripts/comment.py in.docx "Cap is too low" -o out.docx
+python scripts/comment.py unpacked/ "Cap is too low" --author OpenCode --initials O            # when also editing document.xml
+python scripts/comment.py unpacked/ "Agreed" --parent 0 --author OpenCode --initials O
+python scripts/comment.py in.docx "Cap is too low" -o out.docx --author OpenCode --initials O
 ```
 
 It writes all six comment parts and prints the range markers to place in

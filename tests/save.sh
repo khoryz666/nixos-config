@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs bin/save.sh in throwaway repositories, with stand-ins for Nix and root.
-# Two laptops share one "GitHub". Run it by hand: bash tests/save.sh
+# The laptop is b. Needs jq and gitleaks. Run it by hand: bash tests/save.sh
 set -euo pipefail
 
 save="$(cd "$(dirname "$0")/.." && pwd)/bin/save.sh"
@@ -14,14 +14,16 @@ git config --file "$GIT_CONFIG_GLOBAL" user.email test@example.com
 {
 mkdir "$top/bin"
 stub() { printf '#!/usr/bin/env bash\n%s\n' "$2" > "$top/bin/$1"; chmod +x "$top/bin/$1"; }
-stub nix '[ -z "${BUILD_FAILS:-}" ] || { echo "error: broken" >&2; exit 1; }; echo /nix/store/built'
+stub nix 'if [ "$1" = flake ]; then echo "{\"nodes\": {\"nixpkgs\": {\"locked\": {\"lastModified\": 1}}}}" > flake.lock; exit; fi
+[ -z "${BUILD_SLOW:-}" ] || sleep 3
+[ -z "${BUILD_FAILS:-}" ] || { echo "error: broken" >&2; exit 1; }; echo /nix/store/built'
 stub system-switch 'exit "${SWITCH_CODE:-0}"'
 stub pkexec 'exec "$@"'
 stub checkout 'exit 0'
 }
 export PATH="$top/bin:$PATH"
 
-# fresh: laptops a and b, both at the same save. Files f and g hold one line.
+# fresh: a "GitHub", the laptop b, and a second clone a to edit GitHub with. Files f and g hold one line.
 fresh() {
     rm -rf "$top"/{hub,a,b,state-*,run-*}
     git init -q --bare -b main "$top/hub"
@@ -35,7 +37,7 @@ fresh() {
     )
     git clone -q "$top/hub" "$top/b"
 }
-on() { # on <laptop> <save arguments>
+on() { # on <clone> <save arguments>
     local laptop=$1
     shift
     NIXOS_CONFIG="$top/$laptop" XDG_STATE_HOME="$top/state-$laptop" XDG_RUNTIME_DIR="$top/run-$laptop" \
@@ -48,39 +50,66 @@ is() { # is <what> <expected> <found>
     echo "ok $1"
 }
 
-# Both laptops change f and g.
-clash() {
-    fresh
-    echo from-a | tee "$top/a/f" > "$top/a/g"
-    on a run --name a
-    echo from-b | tee "$top/b/f" > "$top/b/g"
-    fails on b run --name b
-}
-clash
-is "a conflict names every file" "conflict f g" "$(progress '[.state, .files[]] | join(" ")')"
-is "a conflict leaves the edits" from-b "$(cat "$top/b/g")"
-on b run --name b --prefer other
-is "the other side is taken" from-a "$(cat "$top/b/f")"
-is "this side is kept aside" from-b "$(git -C "$top/b" show "$(git -C "$top/b" for-each-ref --format='%(refname)' refs/kept):f")"
-clash
-on b run --name b --prefer mine
-is "this side is taken" from-b "$(git -C "$top/hub" show main:g)"
-clash
-BUILD_FAILS=1 fails on b run --name b --prefer other
-is "a failed build does not undo the other laptop's save" a "$(git -C "$top/b" log -1 --format=%s)"
+# An edit made on GitHub itself, here through the clone a.
+github() { git -C "$top/a" pull -q && echo "$2" > "$top/a/$1" && git -C "$top/a" commit -qam "github $1" && git -C "$top/a" push -q; }
 
-# One laptop deletes the file, the other edits it.
-for side in mine other; do
-    fresh
-    rm "$top/a/f"
-    on a run --name a
-    echo from-b > "$top/b/f"
-    fails on b run --name b
-    is "deleted there, changed here" "0 1" "$(progress '"\(.other | length) \(.mine | length)"')"
-    on b run --name b --prefer "$side"
-    is "a deleted file, prefer $side" "$([ "$side" = mine ] && echo there || echo gone)" \
-        "$([ -e "$top/b/f" ] && echo there || echo gone)"
-done
+fresh
+github f from-github
+echo mine > "$top/b/g"
+on b run --name b
+is "an edit on GitHub is taken in" "from-github mine" "$(git -C "$top/hub" show main:f main:g | xargs)"
+
+fresh
+github f from-github
+echo mine > "$top/b/f"
+fails on b run --name b
+is "a clash with GitHub stops" "failed fetch" "$(progress '.state + " " + .step')"
+is "and leaves the edit" mine "$(cat "$top/b/f")"
+is "and no commit" start "$(git -C "$top/b" log -1 --format=%s)"
+
+fresh
+echo two > "$top/b/f"
+on b run --name two
+github f from-github
+on b back "$(git -C "$top/b" rev-list --max-parents=0 HEAD)"
+is "going back also undoes an edit on GitHub" start "$(git -C "$top/hub" show main:f)"
+
+# The save made offline must survive a failed save that GitHub already holds.
+fresh
+echo first > "$top/b/f"
+git -C "$top/b" commit -qam first
+github g same
+echo same > "$top/b/g"
+BUILD_FAILS=1 fails on b run --name "github g"
+is "an unsent save is not undone" "first" "$(git -C "$top/b" log -1 --format=%s)"
+
+fresh
+echo mine > "$top/b/f"
+BUILD_FAILS=1 fails on b run --name b
+is "a failed build undoes the commit" "start mine" "$(git -C "$top/b" log -1 --format=%s) $(cat "$top/b/f")"
+
+fresh
+on b update
+is "an update is sent" Update "$(git -C "$top/hub" log -1 --format=%s main)"
+fresh
+BUILD_FAILS=1 fails on b update
+is "a failed update leaves nothing" "start " "$(git -C "$top/b" log -1 --format=%s) $(git -C "$top/b" status --porcelain)"
+
+# The terminal is closed in the middle of a build.
+fresh
+echo mine > "$top/b/f"
+BUILD_SLOW=1 on b run --name b &
+for _ in $(seq 50); do [ "$(progress .step 2> /dev/null)" != build ] || break; sleep 0.1; done
+pkill -HUP -f "$save run --name b"
+wait $! || true
+is "a closed window ends the save" "failed start mine" "$(progress .state) $(git -C "$top/b" log -1 --format=%s) $(cat "$top/b/f")"
+
+# Made here, so that no key stands in this file.
+fresh
+printf 'a\nb\nkey = "ghp_%s"\n' "$(sha256sum <<< x | head -c 36)" > "$top/b/new"
+fails on b run --name b
+is "a token stays here" "secret new 3" "$(progress '"\(.state) \(.file) \(.line)"')"
+
 fresh
 echo new > "$top/b/new"
 echo changed > "$top/b/f"

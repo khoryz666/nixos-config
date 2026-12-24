@@ -19,8 +19,8 @@ local function lastLine(text)
   return last
 end
 
--- Noctalia kills a command after 5 s unless told otherwise, which cut a Wi-Fi
--- join or a Bluetooth scan short. 60 s is its most. The commands in bin/ set
+-- Noctalia kills a command after 5 s unless told otherwise, which cut a
+-- Bluetooth connection short. 60 s is its most. The commands in bin/ set
 -- their own shorter limits, so this is only the backstop.
 local LIMIT_MS = 60000
 
@@ -54,6 +54,13 @@ end
 -- Starts something that outlives the panel, such as a build.
 function M.go(argv)
   noctalia.runAsync(argv)
+end
+
+-- The same for a save, from any panel. The Save panel shows it as started before
+-- bin/save.sh has written its first word.
+function M.save(argv)
+  noctalia.state.set("started", noctalia.nowMs())
+  M.go(argv)
 end
 
 function M.refresh()

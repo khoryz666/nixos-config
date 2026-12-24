@@ -99,7 +99,7 @@ function onQuery(query)
     end
   end
   for _, device in devices do
-    local s = score(text, device.name, device.kind)
+    local s = score(text, device.name, "")
     if s ~= nil then
       table.insert(results, {
         id = (device.on and "off:" or "on:") .. device.id,

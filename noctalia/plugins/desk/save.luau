@@ -12,13 +12,11 @@
 --
 -- The screens, first match wins:
 --   running    steps, while bin/save.sh works
---   conflict   the same line changed on two laptops
 --   secret     a key was about to go public
 --   failed     the build broke, with the file and line
 --   unlinked   a fresh laptop before GitHub
 --   changes    name it and save
 --   other      an older version was started, or a change was tried
---   behind     the other laptop has saves
 --   waiting    saved here, not yet sent or not running
 --   saved      nothing to do
 
@@ -28,7 +26,7 @@ local run = require("./lib/run.luau")
 local HINTS = { { "Tab", "Next" }, { "Enter", "Choose" }, { "Esc", "Close" } }
 local STEPS = {
   { "secrets", "Check for keys and tokens" },
-  { "fetch", "Take in saves from your other laptops" },
+  { "fetch", "Get what is new" },
   { "build", "Build" },
   { "send", "Send to GitHub" },
   { "switch", "Switch this laptop" },
@@ -36,14 +34,16 @@ local STEPS = {
 
 local k
 local seen = 0 -- `began` of a failed save the user has already dealt with
-local waiting = 0 -- when a save was started here and has not reported yet
-local side = "mine"
 local suggested = nil
 
 local function start(argv)
-  waiting = noctalia.nowMs()
-  run.go(argv)
+  run.save(argv)
   k.draw()
+end
+
+-- When a save was started from a panel, until bin/save.sh has reported.
+local function waiting()
+  return noctalia.state.get("started") or 0
 end
 
 local function open(...)
@@ -152,44 +152,6 @@ local function failed(progress)
   )
 end
 
-local function names(list)
-  local lines = {}
-  for i = 1, math.min(#list, 6) do
-    table.insert(lines, ui.label({ text = list[i], fontSize = 14, maxLines = 1 }))
-  end
-  if #list > 6 then
-    table.insert(lines, kit.text(`and {#list - 6} more`))
-  end
-  return ui.row({ paddingH = 12 }, { ui.column({ flexGrow = 1 }, { kit.well(lines) }) })
-end
-
-local function conflict(progress)
-  local function pick(which)
-    return function()
-      side = which
-      k.draw()
-    end
-  end
-  local mine = table.concat(progress.mine or {}, "  ")
-  local other = table.concat(progress.other or {}, "  ")
-  local many = #(progress.files or {}) > 1
-  return page(
-    kit.head("Pick one", many and `Both laptops changed these {#progress.files} files. Your choice counts for all of them. Below is the first clash, in {progress.file}.`
-      or `You changed the same line on two laptops, in {progress.file}.`),
-    many and names(progress.files) or nil,
-    ui.column({ gap = 2 }, {
-      k:row({ id = "mine", name = "This laptop", nameWidth = 130, about = mine ~= "" and mine or "Removed it", height = 52, chosen = side == "mine", enter = pick("mine") }),
-      k:row({ id = "other", name = "The other one", nameWidth = 130, about = other ~= "" and other or "Removed it", height = 52, chosen = side == "other", enter = pick("other") }),
-    }),
-    k:buttons(
-      { id = "use", text = side == "mine" and "Keep this laptop's and save" or "Keep the other one's and save", enter = function()
-        start({ "save", "run", "--name", progress.name, "--prefer", side })
-      end },
-      { id = "open", text = "Open the file", enter = fix(progress, "1") }
-    )
-  )
-end
-
 local function changes(status)
   local count = status.count
   local save = function()
@@ -249,18 +211,16 @@ local function screen()
   local progress = noctalia.state.get("progress")
   local status = noctalia.state.get("status")
   if progress ~= nil and progress.state == "running" then
-    waiting = 0
+    noctalia.state.set("started", 0)
     return running(progress)
   end
   -- Between Enter and the first word from bin/save.sh. Four seconds, then the
   -- truth shows again even if the command never started.
-  if noctalia.nowMs() - waiting < 4000 and (progress == nil or progress.began * 1000 < waiting - 1000) then
+  if noctalia.nowMs() - waiting() < 4000 and (progress == nil or progress.began * 1000 < waiting() - 1000) then
     return running({ name = "Saving", step = "secrets", began = noctalia.nowMs() / 1000 })
   end
   if progress ~= nil and progress.began ~= seen then
-    if progress.state == "conflict" then
-      return conflict(progress)
-    elseif progress.state == "failed" or progress.state == "secret" then
+    if progress.state == "failed" or progress.state == "secret" then
       return failed(progress)
     end
   end
@@ -282,14 +242,6 @@ local function screen()
         start({ "save", "run", "--name", "Apply the last save" })
       end },
       { id = "close", text = "Later", enter = close })
-  elseif #status.behind > 0 then
-    return page(
-      kit.head(#status.behind == 1 and "1 save from your other laptop" or `{#status.behind} saves from your other laptop`),
-      names(status.behind),
-      k:buttons({ id = "take", text = "Apply here", enter = function()
-        start({ "save", "run", "--name", "Take in saves" })
-      end }, { id = "close", text = "Later", enter = close })
-    )
   elseif status.ahead > 0 or not status.applied then
     return simple(status.ahead > 0 and "Saved here, not on GitHub yet" or "Saved, not running yet",
       status.ahead > 0 and "It goes to GitHub when you are online." or "This laptop still runs the system from before.",
@@ -329,7 +281,7 @@ end
 
 function update()
   local progress = noctalia.state.get("progress")
-  if isOpen and (waiting > 0 or (progress ~= nil and progress.state == "running")) then
+  if isOpen and (waiting() > 0 or (progress ~= nil and progress.state == "running")) then
     draw()
   end
 end

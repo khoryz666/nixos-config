@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "anthropic-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797968997,
+        "narHash": "sha256-xpSuQcB2C81rJ4PZmTVooP7ZImtxVAbYtRzOsiNC2/I=",
+        "owner": "anthropics",
+        "repo": "skills",
+        "rev": "719bc4d770751e89b8937629f83a2f87bcdef070",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anthropics",
+        "repo": "skills",
+        "type": "github"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -61,22 +77,6 @@
         "type": "github"
       }
     },
-    "nix-flatpak": {
-      "locked": {
-        "lastModified": 1791644091,
-        "narHash": "sha256-nw4/Nzl13+A45km82FF4rXo9O7fGfXNk98UqyTRozog=",
-        "owner": "gmodena",
-        "repo": "nix-flatpak",
-        "rev": "7c7c1739cf476c2f85642f441f967cd91f479d2c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "gmodena",
-        "ref": "v0.8.0",
-        "repo": "nix-flatpak",
-        "type": "github"
-      }
-    },
     "nixos-hardware": {
       "inputs": {
         "nixpkgs": [
@@ -113,15 +113,33 @@
         "type": "github"
       }
     },
+    "noctalia-plugins": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797431404,
+        "narHash": "sha256-cJDeFpjLFszUTJ5JPPT2T3RWjtG10Vxiuc1Yy/8shgM=",
+        "owner": "noctalia-dev",
+        "repo": "community-plugins",
+        "rev": "2aa247e8fcfee57e520048e02eca3e33dfebfe67",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "community-plugins",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
+        "anthropic-skills": "anthropic-skills",
         "disko": "disko",
         "home-manager": "home-manager",
         "luciole": "luciole",
-        "nix-flatpak": "nix-flatpak",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs",
-        "ytcut": "ytcut"
+        "noctalia-plugins": "noctalia-plugins",
+        "ytcut": "ytcut",
+        "zotero-flathub": "zotero-flathub"
       }
     },
     "ytcut": {
@@ -141,6 +159,22 @@
       "original": {
         "owner": "khoryz666",
         "repo": "ytcut",
+        "type": "github"
+      }
+    },
+    "zotero-flathub": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798006283,
+        "narHash": "sha256-c9OHmj5S+egiyMEj8pd4fBPO3+K4IXqOjVuUguo5X34=",
+        "owner": "flathub",
+        "repo": "org.zotero.Zotero",
+        "rev": "321f21fdc072d6c9a0c1c8aceeebf9bb41fe0108",
+        "type": "github"
+      },
+      "original": {
+        "owner": "flathub",
+        "repo": "org.zotero.Zotero",
         "type": "github"
       }
     }

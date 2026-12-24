@@ -1,6 +1,5 @@
-# Software carried over from the Linux Mint machine, plus Flatpak, Syncthing and
-# AppImage support.
-{ pkgs, lib, username, ... }:
+# Programs, containers, backups, printing and AppImage support.
+{ pkgs, lib, username, zotero-flathub, ... }:
 {
   environment.systemPackages = with pkgs; [
     # Helix language servers (see helix/languages.toml) and the Wayland clipboard
@@ -49,9 +48,8 @@
   };
 
   # Zotero ready made from zotero.org, so no laptop compiles it. pkgs/zotero.nix
-  # says why. It still carries Firefox ESR 140, end-of-life since 2026-10-13. That
-  # engine is in Zotero 10 on every platform, so this is the same risk as on Mint.
-  nixpkgs.overlays = [ (final: _: { zotero = final.callPackage ../pkgs/zotero.nix { }; }) ];
+  # says why.
+  nixpkgs.overlays = [ (final: _: { zotero = final.callPackage ../pkgs/zotero.nix { inherit zotero-flathub; }; }) ];
 
   programs.firefox.enable = true;
   programs.steam.enable = true;
@@ -68,26 +66,8 @@
   # Same as Mint's zram-tools: zstd, half of RAM, priority 100.
   zramSwap = { enable = true; algorithm = "zstd"; memoryPercent = 50; priority = 100; };
 
-  # Flatpak apps are declared in Nix and installed at rebuild. Add Flathub app
-  # IDs to services.flatpak.packages. Updates run from Settings > Updates.
-  services.flatpak = {
-    enable = true;
-    packages = [ ];
-  };
-
-  # Files a config repo cannot carry. Syncthing syncs ~/Documents with the
-  # other machine, once the folder is shared with it: Setup > Documents.
-  services.syncthing = {
-    enable = true;
-    user = username;
-    dataDir = "/home/${username}/Documents";
-    configDir = "/home/${username}/.config/syncthing";
-    openDefaultPorts = true;
-  };
-
   # Backups on a USB drive kept somewhere other than the laptop bag. Restore
-  # works from the drive alone, unlike Syncthing or the snapshots on the same
-  # disk. The drive needs one ext4 partition labelled "backup"; Settings sets the
+  # works from the drive alone, unlike the snapshots on the same disk. The drive needs one ext4 partition labelled "backup"; Settings sets the
   # restic password in /etc/restic, never in this repo.
   fileSystems."/mnt/backup" = {
     device = "/dev/disk/by-label/backup";
@@ -109,7 +89,6 @@
       "/home/${username}/.local/share/Trash"
       "/home/${username}/.local/share/Steam"
       "/home/${username}/.local/share/containers"
-      "/home/${username}/.local/share/flatpak"
       "/home/${username}/Downloads"
     ];
     pruneOpts = [ "--keep-daily 7" "--keep-weekly 4" "--keep-monthly 6" ];

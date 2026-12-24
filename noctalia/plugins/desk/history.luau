@@ -1,12 +1,9 @@
 --!nonstrict
--- history: every save, and which laptop runs which.
+-- history: every save, and which one is running.
 --
 -- INTENT
--- - Show that the system is one line of saves and that each ThinkPad sits
---   somewhere on it. That picture is what "reproducible" means here.
 -- - Going back adds a save. The confirm screen says so, because a person will
 --   hesitate to press a button that sounds like losing work.
--- - The names of laptops come from refs, see switch_over in bin/save.sh.
 
 local kit = require("./lib/kit.luau")
 local run = require("./lib/run.luau")
@@ -16,22 +13,6 @@ local history = nil
 local problem = nil
 local chosen = nil -- the save being acted on
 local confirm = false
-
-local function chip(laptop)
-  local me = laptop.id == history.me
-  return ui.row({ paddingH = 9, paddingV = 2, radius = 6, fill = me and kit.SAFE or "surface_container", align = "center" }, {
-    ui.label({ text = me and laptop.label .. ", here" or laptop.label, fontSize = 13, fontWeight = "medium", color = me and "#12171c" or "on_surface" }),
-  })
-end
-
-local function behindText()
-  for _, laptop in history.machines do
-    if laptop.id ~= history.me and laptop.behind > 0 then
-      return laptop.behind == 1 and `{laptop.label} is 1 save behind` or `{laptop.label} is {laptop.behind} saves behind`
-    end
-  end
-  return #history.machines > 1 and "All laptops are up to date" or nil
-end
 
 local function ask(save)
   return function()
@@ -83,7 +64,7 @@ local function confirmPage()
       unsaved and { id = "back", text = "Save your changes first", enter = function()
         noctalia.togglePanel("hongye/desk:save")
       end } or { id = "back", text = "Go back", enter = function()
-        run.go({ "save", "back", chosen.rev })
+        run.save({ "save", "back", chosen.rev })
         noctalia.togglePanel("hongye/desk:save") -- shows the steps
       end },
       { id = "diff", text = "See changes", enter = function()
@@ -112,22 +93,17 @@ local function draw()
   local rows = {}
   for _, save in history.saves do
     local lit = k:add(save.rev, { enter = ask(save) })
-    local chips = {}
-    for _, laptop in save.laptops do
-      table.insert(chips, chip(laptop))
-    end
     table.insert(rows, ui.row({
       key = save.rev, gap = 16, align = "center", paddingH = 12, minHeight = 50, radius = 8,
       fill = lit and "primary" or nil, onClick = k:click(save.rev, ask(save)),
-    }, {
+    }, kit.list(
       ui.label({ text = save.when, fontSize = 14, width = 92, color = lit and "on_primary/0.8" or "on_surface_variant" }),
       ui.label({ text = save.name, fontSize = 14, fontWeight = "medium", maxLines = 1, flexGrow = 1, color = lit and "on_primary" or "on_surface" }),
-      ui.row({ gap = 6, align = "center" }, chips),
-    }))
+      save.running and ui.label({ text = "Running now", fontSize = 13, color = lit and "on_primary" or kit.SAFE }) or nil
+    )))
   end
-  local note = behindText()
   k:finish(ui.column({ gap = 14, flexGrow = 1 }, {
-    ui.row({ align = "end", justify = "space_between", paddingH = 12 }, kit.list(kit.title("History"), note and kit.text(note) or nil)),
+    ui.row({ paddingH = 12 }, { kit.title("History") }),
     ui.scroll({ gap = 2, flexGrow = 1, revealKey = k.current }, rows),
   }))
 end

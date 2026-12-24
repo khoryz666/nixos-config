@@ -43,19 +43,19 @@ values() {
     version=$(nixos-version 2>/dev/null | cut -d. -f1,2 || true)
     jq -n --arg wifi "${wifi:-Not connected}" --arg bluetooth "$bluetooth" --arg sound "$sound" --arg displays "$scale" \
         --arg battery "$mode${battery:+, $battery}" --arg days "$days" \
-        --arg fingers "${fingers:-0}" --arg version "$version" --arg machine "$(save machine 2>/dev/null || true)" '
+        --arg fingers "${fingers:-0}" --arg version "$version" '
         def cap: (.[0:1] | ascii_upcase) + .[1:];
         {wifi: $wifi, bluetooth: ($bluetooth | cap), sound: $sound, displays: $displays, battery: $battery,
          updates: (if $days == "0" then "From today" elif $days == "1" then "1 day old" else "\($days) days old" end),
          fingerprint: (if $fingers == "0" then "None" elif $fingers == "1" then "1 finger" else "\($fingers) fingers" end),
-         about: ("NixOS " + $version), machine: $machine}'
+         about: ("NixOS " + $version)}'
 }
 
 case "${1:-}" in
     "") desk settings ;;
     values) values ;;
     wifi) noctalia msg panel-open control-center network ;;
-    bluetooth) desk bluetooth ;;
+    bluetooth) noctalia msg panel-open control-center bluetooth ;;
     printers) setsid -f system-config-printer > /dev/null 2>&1 ;;
     disks) noctalia msg panel-open rylos/usb-manager:panel ;;
     displays) noctalia msg panel-open raycursive/niri-displays:panel ;;
@@ -75,10 +75,9 @@ case "${1:-}" in
     diff) setsid -f ghostty --class="$reader" -e save show "${2:?save}" > /dev/null 2>&1 ;;
     log) setsid -f ghostty --class="$reader" -e save log > /dev/null 2>&1 ;;
     backup) in_terminal "backup-setup" ;;
-    pair) in_terminal "setup files" ;;
     keys) desk keys ;;
     setup) setup open ;;
     reset) factory-reset < /dev/null ;;
-    about) in_terminal "echo \"\$(save machine)\"; nixos-version; uname -r; cat /sys/class/dmi/id/product_version" ;;
+    about) in_terminal "nixos-version; uname -r; cat /sys/class/dmi/id/product_version" ;;
     *) echo "settings: no such setting: $1" >&2; exit 2 ;;
 esac

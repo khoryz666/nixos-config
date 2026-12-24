@@ -24,7 +24,7 @@ M.rows = {
 
   { id = "look", group = 3, name = "Bar, colours and lock screen", also = "theme font desktop noctalia" },
 
-  { id = "backups", group = 4, name = "Backups", also = "usb syncthing copy" },
+  { id = "backups", group = 4, name = "Backups", also = "usb copy" },
   { id = "restore", group = 4, name = "Restore a file", also = "snapshot undelete recover" },
   { id = "password", group = 4, name = "Password", also = "login" },
   { id = "fingerprint", group = 4, name = "Fingerprint", value = "fingerprint", also = "finger touch" },
