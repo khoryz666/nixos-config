@@ -49,7 +49,7 @@ character = "│"
 skip-levels = 1
 
 [editor.gutters]
-layout = ["diff", "diagnostics", "spacer", "line-numbers"]
+layout = ["diff", "diagnostics", "spacer", "line-numbers", "spacer"]
 
 [editor.lsp]
 display-inlay-hints = false
