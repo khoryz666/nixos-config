@@ -37,13 +37,13 @@ This repository is public. Win+S refuses anything that looks like a private key 
 3. Not a ThinkPad? Copy `hosts/thinkpad` to `hosts/<name>`. Swap in your model from [nixos-hardware](https://github.com/NixOS/nixos-hardware), set the disk in `disk.nix`, and add `nixosConfigurations.<name> = mkHost "<name>";` to `flake.nix`.
 4. Follow the [install steps](https://khoryz666.github.io/nixos-config/install.html) with your fork's address and your user name. For a host of your own, add its name to the command: `nix --experimental-features 'nix-command flakes' run github:you/nixos-config -- <name>`.
 
-## Move to a new NixOS release
+## Rolling release
 
-A new release comes out every May and November.
+This follows `nixos-unstable` and the newest stable kernel, so there is no release to move to. Settings > Updates brings everything.
 
-1. In `flake.nix`, change `nixos-26.11` and `release-26.11` to the new version.
-2. Run Settings > Updates. If the build fails, the error names the option at fault, and the [release notes](https://nixos.org/manual/nixos/stable/release-notes) say what replaced it.
-3. Leave `system.stateVersion` and `home.stateVersion` alone. They record the first install, not the current version.
+- If the build fails, nothing changes. The error names the option at fault.
+- If an update misbehaves, pick the previous entry in the boot menu.
+- Leave `system.stateVersion` and `home.stateVersion` alone. They record the first install, not the current version.
 
 ## Factory reset
 
