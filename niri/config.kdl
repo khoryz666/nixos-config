@@ -16,7 +16,7 @@ input {
 
 // The laptop's own screen. For another one, see its name with `niri msg outputs`.
 output "eDP-1" {
-    scale 1.25
+    scale 1.25 // Steam has its own copy, in modules/system.nix
 }
 
 layout {

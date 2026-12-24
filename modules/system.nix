@@ -202,6 +202,7 @@ in
     QT_QPA_PLATFORM = "wayland;xcb"; # Qt: Telegram, OBS, Zoom; xcb only if Wayland fails
     SDL_VIDEODRIVER = "wayland,x11";
     _JAVA_AWT_WM_NONREPARENTING = "1"; # Java GUIs under xwayland-satellite
+    STEAM_FORCE_DESKTOPUI_SCALING = "1.25"; # same as `scale` in niri/config.kdl
   };
 
   system.stateVersion = "26.11";
