@@ -286,16 +286,6 @@ animations {
 // Find more information on the wiki:
 // https://niri-wm.github.io/niri/Configuration:-Window-Rules
 
-// Work around WezTerm's initial configure bug
-// by setting an empty default-column-width.
-window-rule {
-    // This regular expression is intentionally made as specific as possible,
-    // since this is the default config, and we want no false positives.
-    // You can get away with just app-id="wezterm" if you want.
-    match app-id=r#"^org\.wezfurlong\.wezterm(\.setup)?$"#
-    default-column-width {}
-}
-
 // Open the Firefox picture-in-picture player as floating by default.
 window-rule {
     // This app-id regular expression will work for both:
@@ -362,19 +352,19 @@ binds {
     Win+Slash hotkey-overlay-title="Keys" { spawn "noctalia" "msg" "panel-toggle" "hongye/desk:keys"; }
     Win+Shift+Slash hotkey-overlay-title="Keys" { spawn "noctalia" "msg" "panel-toggle" "hongye/desk:keys"; }
     Win+D hotkey-overlay-title="Open anything" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
-    Win+T hotkey-overlay-title="Terminal" { spawn "wezterm"; }
+    Win+T hotkey-overlay-title="Terminal" { spawn "ghostty"; }
     Win+S hotkey-overlay-title="Save the system" { spawn "noctalia" "msg" "panel-toggle" "hongye/desk:save"; }
     Win+B hotkey-overlay-title="Bluetooth" { spawn "noctalia" "msg" "panel-toggle" "hongye/desk:bluetooth"; }
     Win+N hotkey-overlay-title="Notices" { spawn "noctalia" "msg" "panel-toggle" "control-center" "notifications"; }
     Win+Alt+L hotkey-overlay-title="Lock" { spawn "noctalia" "msg" "session" "lock"; }
     // Mint's shortcuts: terminal, home folder, lock.
-    Ctrl+Alt+T { spawn "wezterm"; } // Open a terminal
+    Ctrl+Alt+T { spawn "ghostty"; } // Open a terminal
     Win+E hotkey-overlay-title="Files" { spawn "luciole"; }
     Ctrl+Alt+L { spawn "noctalia" "msg" "session" "lock"; } // Lock the screen
     Win+X hotkey-overlay-title="Settings" { spawn "noctalia" "msg" "panel-toggle" "hongye/desk:settings"; }
     // The same save as Win+S, in a terminal, with the full diff. Kept because it
     // works when a panel does not.
-    Win+Shift+S hotkey-overlay-title="Save from a terminal, with the full diff" { spawn-sh "wezterm start --always-new-process -- sh -c 'apply; echo; echo Press Enter to close.; read -r _'"; }
+    Win+Shift+S hotkey-overlay-title="Save from a terminal, with the full diff" { spawn-sh "ghostty -e sh -c 'apply; echo; echo Press Enter to close.; read -r _'"; }
     Win+Ctrl+V hotkey-overlay-title="Clipboard history" { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.

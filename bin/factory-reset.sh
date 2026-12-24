@@ -19,7 +19,7 @@ request=/nix/var/factory-reset
 bold() { printf '\n\033[1m%s\033[0m\n\n' "$1"; }
 
 if [ ! -t 0 ] || [ ! -t 1 ]; then
-    setsid -f wezterm start --always-new-process -- factory-reset > /dev/null 2>&1 < /dev/null
+    setsid -f ghostty -e factory-reset > /dev/null 2>&1 < /dev/null
     exit 0
 fi
 

@@ -55,7 +55,7 @@ local BROWSER = {
 
 -- { pattern for the app id in lower case, keys }
 local APPS = {
-  { "wezterm", TERMINAL },
+  { "ghostty", TERMINAL },
   { "luciole", FILES },
   { "chrome", BROWSER },
   { "firefox", BROWSER },

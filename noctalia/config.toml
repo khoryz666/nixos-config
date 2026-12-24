@@ -103,7 +103,7 @@ wallpaper_scheme = "m3-content" # stays close to the picture's own colours
 mode = "dark"
 
 [theme.templates]
-builtin_ids = ["gtk3", "gtk4", "helix", "luciole", "niri", "wezterm"]
+builtin_ids = ["gtk3", "gtk4", "helix", "luciole", "niri", "ghostty"]
 community_ids = ["fcitx5", "opencode"]
 
 # The login screen follows the same wallpaper and colours.

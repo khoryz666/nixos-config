@@ -13,7 +13,7 @@ set -euo pipefail
 repo="$HOME/nixos-config"
 
 in_terminal() {
-    setsid -f wezterm start --always-new-process -- sh -c "$1; echo; printf 'Press Enter to close. '; read -r _" > /dev/null 2>&1
+    setsid -f ghostty -e sh -c "$1; echo; printf 'Press Enter to close. '; read -r _" > /dev/null 2>&1
 }
 desk() { noctalia msg panel-open "hongye/desk:$1" ${2:+"$2"}; }
 
@@ -68,11 +68,11 @@ case "${1:-}" in
     fingerprint) in_terminal "setup fingerprint" ;;
     updates) desk updates ;;
     history) desk history ;;
-    files) setsid -f wezterm start --always-new-process --cwd "$repo" -- hx . > /dev/null 2>&1 ;;
+    files) setsid -f ghostty --working-directory="$repo" -e hx . > /dev/null 2>&1 ;;
     # file and line are given by a failed save, so Enter lands on the mistake.
-    edit) setsid -f wezterm start --always-new-process --cwd "$repo" -- hx "${2:?file}:${3:-1}" > /dev/null 2>&1 ;;
-    diff) setsid -f wezterm start --always-new-process -- save show "${2:?save}" > /dev/null 2>&1 ;;
-    log) setsid -f wezterm start --always-new-process -- save log > /dev/null 2>&1 ;;
+    edit) setsid -f ghostty --working-directory="$repo" -e hx "${2:?file}:${3:-1}" > /dev/null 2>&1 ;;
+    diff) setsid -f ghostty -e save show "${2:?save}" > /dev/null 2>&1 ;;
+    log) setsid -f ghostty -e save log > /dev/null 2>&1 ;;
     backup) in_terminal "backup-setup" ;;
     pair) xdg-open "http://127.0.0.1:8384/" > /dev/null 2>&1 ;;
     keys) desk keys ;;
