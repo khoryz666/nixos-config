@@ -63,10 +63,12 @@ case "${1:-}" in
             documents && /<device id="[^"]+"/ && ++devices > 1 { shared = 1 }
             /<\/folder>/ { documents = 0 }
             END { print shared ? "true" : "false" }' "$HOME/.config/syncthing/config.xml" 2>/dev/null || true)
+        days=0
+        [ -z "$usb" ] || days=$(( ($(date +%s) - $(date -d "$usb" +%s)) / 86400 ))
         jq -n --arg latest "${latest:-}" --arg usb "$usb" --argjson paired "${paired:-false}" \
-            --argjson plugged "$([ -e /dev/disk/by-label/backup ] && echo true || echo false)" '
+            --argjson days "$days" '
             {snapshot: (if $latest == "" then "" else ($latest | tonumber | strflocaltime("%Y-%m-%d %H:%M")) end),
-             usb: $usb, plugged: $plugged, paired: $paired}'
+             usb: $usb, days: $days, paired: $paired}'
         ;;
     *) echo "restore list FILE | put COPY FILE | status" >&2; exit 2 ;;
 esac
