@@ -33,6 +33,7 @@
           ./modules/system.nix
           ./modules/chinese.nix
           ./modules/software.nix
+          ./modules/reset.nix
           disko.nixosModules.disko
           nix-flatpak.nixosModules.nix-flatpak
           luciole.nixosModules.default

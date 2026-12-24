@@ -45,6 +45,10 @@ A new release comes out every May and November.
 2. Run Settings > Updates. If the build fails, the error names the option at fault, and the [release notes](https://nixos.org/manual/nixos/stable/release-notes) say what replaced it.
 3. Leave `system.stateVersion` and `home.stateVersion` alone. They record the first install, not the current version.
 
+## Factory reset
+
+Settings > Factory reset, or `factory-reset` in a terminal, erases your files and sign-ins and keeps the system. It needs no USB stick. To give the laptop to someone else, use the USB installer instead, because it also sets a new disk passphrase.
+
 ## Fix a panel
 
 ![How it fits together](docs/architecture.drawio.svg)
@@ -54,7 +58,7 @@ The panels only draw. The commands in `bin/` do the work and answer in JSON. Run
 ```sh
 save status | jq        # Save, the bar and History
 settings values | jq    # Settings
-welcome status | jq     # Setup
+setup status            # Setup
 bt list | jq            # Bluetooth
 save log                # why the last save stopped
 ```

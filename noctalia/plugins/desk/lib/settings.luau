@@ -34,6 +34,7 @@ M.rows = {
   { id = "files", group = 5, name = "Open system files", also = "config nix nixos edit" },
   { id = "keys", group = 5, name = "Keys", also = "shortcuts keyboard" },
   { id = "setup", group = 5, name = "Setup", also = "welcome github sign in" },
+  { id = "reset", group = 5, name = "Factory reset", also = "erase wipe start over" },
   { id = "about", group = 5, name = "About", value = "about", also = "version" },
 }
 

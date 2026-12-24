@@ -62,10 +62,10 @@ in
 
   programs.niri = {
     enable = true;
+    useNautilus = false; # Luciole is the file chooser, see xdg.portal below
     package = pkgs.niri.override { libgbm = niriLibgbm; };
   };
-  # Login screen in Noctalia's look, on greetd. greetd's PAM includes login, so
-  # the keyring still unlocks with the password.
+  # Login screen in Noctalia's look, on greetd.
   services.displayManager.noctalia-greeter = {
     enable = true;
     cursorTheme = { package = pkgs.bibata-cursors; name = "Bibata-Modern-Classic"; };
@@ -85,17 +85,25 @@ in
   xdg.portal = {
     enable = true;
     extraPortals = [ config.programs.luciole.package pkgs.xdg-desktop-portal-gtk pkgs.xdg-desktop-portal-gnome ];
-    config.common = {
-      default = [ "gnome" "gtk" ];
-      "org.freedesktop.impl.portal.FileChooser" = [ "luciole" "gtk" ];
+    # Set for niri, because the niri module has its own list and that one wins.
+    # The gnome portal stays: niri needs it to share the screen.
+    config.niri = {
+      "org.freedesktop.impl.portal.FileChooser" = lib.mkForce [ "luciole" "gtk" ];
+      "org.freedesktop.impl.portal.Secret" = lib.mkForce "none";
     };
   };
 
   # File manager, Win+E. Noctalia's sibling, themed by it.
   programs.luciole.enable = true;
 
-  # Chrome, VSCodium and Telegram keep saved passwords in the login keyring.
-  services.gnome.gnome-keyring.enable = true;
+  # No keyring. The niri module turns GNOME Keyring on, so it is turned off here.
+  # INTENT: it kept its own copy of the login password, and asked for the old one
+  # at every login after a change. The disk is encrypted, so apps keep their
+  # sign-ins in plain files in the home folder. The cost, accepted for that: any
+  # program running as the user can read them. Each app that would ask for a
+  # keyring is told not to: Chrome (software.nix), VSCodium and Noctalia
+  # (home.nix, ../noctalia/config.toml), gh (../bin/setup.sh).
+  services.gnome.gnome-keyring.enable = false;
 
   # Prebuilt binaries (VS Code extensions, vendored tools) expect a standard
   # FHS loader path that NixOS does not have.
@@ -107,11 +115,15 @@ in
   services.fwupd.enable = true;
   # Fingerprint for sudo, admin prompts and Noctalia's lock screen, once a
   # finger is added (Setup or Settings). The login screen keeps the password,
-  # because only the password unlocks the keyring with saved passwords. greetd
-  # runs login's stack, and Noctalia's lock gets its own (see below).
+  # so a finger alone never opens a laptop that was logged out. greetd runs
+  # login's stack, and Noctalia's lock gets its own (see below). passwd skips
+  # the finger too: Setup answers its questions, and it would wait for a touch.
   services.fprintd.enable = true;
-  services.fprintd.tod = { enable = true; driver = pkgs.libfprint-2-tod1-elan;};
+  # Lenovo's driver for the Elan reader in the ThinkPad E14 and E15 (04f3:0c4b).
+  # The built-in one takes it for a swipe reader and loses the connection.
+  services.fprintd.tod = { enable = true; driver = pkgs.libfprint-2-tod1-elan; };
   security.pam.services.login.fprintAuth = false;
+  security.pam.services.passwd.fprintAuth = false;
   security.pam.services.noctalia-lock = { };
 
   # Pairing and Wi-Fi passwords go through Noctalia's own agents and panels.

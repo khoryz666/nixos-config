@@ -65,7 +65,7 @@ case "${1:-}" in
     backups) desk backups ;;
     restore) desk backups restore ;;
     password) in_terminal "passwd" ;;
-    fingerprint) welcome step fingerprint ;;
+    fingerprint) in_terminal "setup fingerprint" ;;
     updates) desk updates ;;
     history) desk history ;;
     files) setsid -f wezterm start --always-new-process --cwd "$repo" -- hx . > /dev/null 2>&1 ;;
@@ -76,7 +76,8 @@ case "${1:-}" in
     backup) in_terminal "backup-setup" ;;
     pair) xdg-open "http://127.0.0.1:8384/" > /dev/null 2>&1 ;;
     keys) desk keys ;;
-    setup) welcome --all ;;
+    setup) setup open ;;
+    reset) factory-reset < /dev/null ;;
     about) in_terminal "echo \"\$(save machine)\"; nixos-version; uname -r; cat /sys/class/dmi/id/product_version" ;;
     *) echo "settings: no such setting: $1" >&2; exit 2 ;;
 esac

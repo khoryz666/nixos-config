@@ -28,12 +28,13 @@ let
   bt = command "bt" (common ++ [ pkgs.bluez ]);
   restore = command "restore" common;
   add-program = command "add-program" common;
-  welcome = command "welcome" (common ++ (with pkgs; [
-    networkmanager gh git openssh wezterm xdg-utils fprintd opencode claude-code
+  setup = command "setup" (common ++ (with pkgs; [
+    gum networkmanager gh git openssh wezterm xdg-utils fprintd opencode claude-code
   ]) ++ [ save checkout backup-setup ]);
+  factory-reset = command "factory-reset" (common ++ [ pkgs.gum pkgs.wezterm save ]);
   settings = command "settings" (common ++ (with pkgs; [
     wezterm helix networkmanager wireplumber power-profiles-daemon fprintd system-config-printer xdg-utils
-  ]) ++ [ save welcome backup-setup ]);
+  ]) ++ [ save setup factory-reset backup-setup ]);
 in
 {
   xdg.configFile = lib.genAttrs [
@@ -101,6 +102,20 @@ in
     fi
   '';
 
+  # Noctalia encrypts clipboard and notification history. Its key is this file,
+  # because there is no keyring to hold it (see ./system.nix). Made once and kept:
+  # a new key cannot open old history, so history from an older key goes with it.
+  home.activation.noctaliaKey = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    key="${config.xdg.stateHome}/nixos-config/noctalia-key"
+    if [ ! -s "$key" ]; then
+      run mkdir -p "''${key%/*}"
+      run rm -rf "${config.xdg.stateHome}/noctalia/clipboard" "${config.xdg.stateHome}/noctalia/notification_history.enc"
+      if [ -z "''${DRY_RUN:-}" ]; then
+        (umask 077; ${pkgs.coreutils}/bin/od -An -vtx1 -N32 /dev/urandom | ${pkgs.coreutils}/bin/tr -d ' \n' > "$key")
+      fi
+    fi
+  '';
+
   # Login: attach the checkout to GitHub history. Nothing is pushed or
   # installed without Win+S.
   systemd.user.services.nixos-config-checkout = {
@@ -109,7 +124,7 @@ in
     Install.WantedBy = [ "default.target" ];
   };
 
-  home.packages = [ pkgs.opencode save apply bt restore add-program welcome settings backup-setup ];
+  home.packages = [ pkgs.opencode save apply bt restore add-program setup settings factory-reset backup-setup ];
 
   xdg.desktopEntries.settings = {
     name = "Settings";
@@ -117,10 +132,10 @@ in
     exec = "settings";
     icon = "preferences-system";
   };
-  xdg.desktopEntries.welcome = {
+  xdg.desktopEntries.setup = {
     name = "Setup";
     comment = "Password, Wi-Fi, GitHub, keys and sign-ins";
-    exec = "welcome --all";
+    exec = "setup open";
     icon = "preferences-system";
   };
 
@@ -150,6 +165,7 @@ in
   # programs.vscodium.profiles.default.extensions as nixpkgs packages.
   programs.vscodium = {
     enable = true;
+    argvSettings.password-store = "basic"; # no keyring, see ./system.nix
     profiles.default = {
       userSettings = { }; # empty: the linked files below are the source
       keybindings = [ ];

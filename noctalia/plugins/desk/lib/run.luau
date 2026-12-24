@@ -56,16 +56,6 @@ function M.go(argv)
   noctalia.runAsync(argv)
 end
 
--- A secret goes through a file in the user's own runtime folder, which is in
--- memory and private. The command deletes it on first read.
-function M.secret(text)
-  local dir = (noctalia.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/nixos-config"
-  noctalia.mkdirAll(dir)
-  local path = `{dir}/secret-{math.floor(noctalia.nowMs())}`
-  noctalia.writeFile(path, text) -- new files are 0600
-  return path
-end
-
 function M.refresh()
   noctalia.state.set("refresh", noctalia.nowMs())
 end
