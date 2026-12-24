@@ -139,22 +139,30 @@ in
     icon = "preferences-system";
   };
 
-  # Folders open in Luciole; VSCodium also claims them. Pictures and PDFs open
-  # in Chrome, which views them fine, instead of draw.io or LibreOffice. Video,
-  # music and archives open in Celluloid and File Roller, which claim them.
+  # Firefox is the default browser. Folders open in Luciole; VSCodium also
+  # claims them. Pictures and PDFs open in Firefox, which views them fine,
+  # instead of draw.io or LibreOffice. Video, music and archives open in
+  # Celluloid and File Roller, which claim them.
   xdg.mimeApps = {
     enable = true;
     defaultApplications = {
       "inode/directory" = "dev.noctalia.luciole.desktop";
     } // lib.genAttrs [
+      "x-scheme-handler/http" "x-scheme-handler/https" "x-scheme-handler/about" "x-scheme-handler/unknown"
+      "text/html" "application/xhtml+xml"
       "application/pdf"
       "image/png" "image/jpeg" "image/gif" "image/webp" "image/avif" "image/bmp" "image/svg+xml"
-    ] (_: "google-chrome.desktop");
+    ] (_: "firefox.desktop");
   };
 
 
-  # ~/Downloads, ~/Documents and friends exist from the first login.
-  xdg.userDirs = { enable = true; createDirectories = true; };
+  # ~/Downloads, ~/Documents and friends exist from the first login. There is
+  # no ~/Desktop: apps that save to the desktop save to ~/Documents instead.
+  xdg.userDirs = {
+    enable = true;
+    createDirectories = true;
+    desktop = "${config.home.homeDirectory}/Documents";
+  };
 
   # direnv + nix-direnv. The nushell hook lives in ../nushell/config.nu because
   # Home Manager does not manage nushell here.
