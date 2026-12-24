@@ -17,6 +17,7 @@
 --   failed     the build broke, with the file and line
 --   unlinked   a fresh laptop before GitHub
 --   changes    name it and save
+--   other      an older version was started, or a change was tried
 --   behind     the other laptop has saves
 --   waiting    saved here, not yet sent or not running
 --   saved      nothing to do
@@ -263,6 +264,13 @@ local function screen()
       k.values.name = nil -- new changes, so the old suggestion no longer fits
     end
     return changes(status)
+  elseif status.other then
+    return simple("This is not your last save", "You started an older version, or tried a change. The next restart runs the last save again. If that one is broken, go back in History.",
+      { id = "history", text = "History", enter = open("history") },
+      { id = "again", text = "Apply the last save", enter = function()
+        start({ "save", "run", "--name", "Apply the last save" })
+      end },
+      { id = "close", text = "Later", enter = close })
   elseif #status.behind > 0 then
     return page(
       kit.head(#status.behind == 1 and "1 save from your other laptop" or `{#status.behind} saves from your other laptop`),

@@ -25,6 +25,9 @@ local function choose()
   if changes > 0 then
     return kit.WAIT, `{changes} unsaved`
   end
+  if status.other then
+    return kit.WAIT, "Not your last save"
+  end
   if #status.behind > 0 then
     return kit.WAIT, `{#status.behind} behind`
   end
