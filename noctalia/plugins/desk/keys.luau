@@ -14,7 +14,7 @@ local CONFIG = "~/nixos-config/niri/config.kdl"
 
 local ESSENTIAL = {
   { "Every day", {
-    { "Win D", "Open anything" }, { "Win T", "Terminal" }, { "Win E", "Files" }, { "Win X", "Settings" }, { "Win N", "Notices" },
+    { "Win", "Open anything" }, { "Win T", "Terminal" }, { "Win E", "Files" }, { "Win X", "Settings" }, { "Win N", "Notices" },
   } },
   { "Windows", {
     { "Win Left", "Window on the left" }, { "Win Right", "Window on the right" }, { "Win R", "Change width" }, { "Win Q", "Close" },
@@ -33,6 +33,7 @@ local NAMES = {
   Page_Up = "PageUp", Page_Down = "PageDown", XF86AudioRaiseVolume = "VolumeUp", XF86AudioLowerVolume = "VolumeDown",
   XF86AudioMute = "Mute", XF86AudioMicMute = "MicMute", XF86AudioPlay = "Play", XF86AudioStop = "Stop",
   XF86AudioPrev = "Previous", XF86AudioNext = "Next", XF86MonBrightnessUp = "BrightnessUp", XF86MonBrightnessDown = "BrightnessDown",
+  XF86Launch9 = "Win", -- a tap of Win, from keyd
 }
 
 local k

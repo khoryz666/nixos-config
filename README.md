@@ -12,7 +12,7 @@ Edit `~/nixos-config`, then press **Win+S**. Make one change per save, so each o
 
 | To change | Edit |
 |---|---|
-| programs, Flatpak apps, backups | `modules/software.nix`, or press **Win+D** and type `add blender`. Names are at [search.nixos.org](https://search.nixos.org/packages) |
+| programs, Flatpak apps, backups | `modules/software.nix`, or press **Win** and type `add blender`. Names are at [search.nixos.org](https://search.nixos.org/packages) |
 | a program nixpkgs does not have ready made | `pkgs/` |
 | shortcuts | `niri/config.kdl` |
 | editor, shell, terminal, Git | `helix/`, `nushell/`, `ghostty/`, `git/`. These apply at once |

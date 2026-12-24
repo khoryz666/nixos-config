@@ -11,7 +11,7 @@
 
 // key: [what else is held with Win, what it does], most used first
 const DOES = {
-  D: [["", "Open anything"]], T: [["", "Terminal"]], E: [["", "Files"]], X: [["", "Settings"]],
+  Win: [["", "Open anything"]], T: [["", "Terminal"]], E: [["", "Files"]], X: [["", "Settings"]],
   S: [["", "Save the system"], ["Shift", "Save from a terminal, with the full diff"]],
   B: [["", "Bluetooth"]], N: [["", "Notices"]], "/": [["", "Search every key"]],
   Q: [["", "Close the window"]], O: [["", "See everything"]],
@@ -33,7 +33,7 @@ const DOES = {
 };
 for (let n = 1; n <= 9; n++) DOES[n] = [["", `Go to space ${n}`], ["Ctrl", `Move the window to space ${n}`]];
 
-const MOST = "D T E X N Left Right R Q 1 O S B V L /".split(" ");
+const MOST = "Win T E X N Left Right R Q 1 O S B V L /".split(" ");
 
 // [key, width]. A plain string is a key of width 1.
 const ROWS = [
@@ -52,7 +52,7 @@ function show(key) {
   does.replaceChildren(...DOES[key].map(([held, text]) => {
     const line = document.createElement("div");
     const caps = document.createElement("span");
-    for (const name of ["Win", held, key].filter(Boolean)) {
+    for (const name of new Set(["Win", held, key].filter(Boolean))) {
       const cap = document.createElement("kbd");
       cap.textContent = name;
       caps.append(cap);
@@ -73,7 +73,6 @@ for (const keys of ROWS) {
       button.onclick = () => show(key);
     } else {
       button.disabled = true;
-      if (key === "Win") button.className = "most";
       if (key === "") button.ariaLabel = "Space";
     }
     line.append(button);
@@ -90,4 +89,4 @@ document.addEventListener("keydown", (event) => {
   show(key);
 });
 
-show("D");
+show("Win");

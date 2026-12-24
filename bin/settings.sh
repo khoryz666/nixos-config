@@ -2,7 +2,7 @@
 # settings: what each row in Settings (Win+X) opens, and the value beside it.
 #
 # INTENT
-# - One name for each setting, used by the Settings panel, by Open (Win+D) and by
+# - One name for each setting, used by the Settings panel, by Open (Win) and by
 #   hand. The rows themselves are in noctalia/plugins/desk/lib/settings.luau.
 #   A row there with no case here does nothing, so change both together.
 # - Prefer the desktop's own keyboard-friendly panel. A terminal comes second.
