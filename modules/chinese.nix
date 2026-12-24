@@ -53,6 +53,12 @@ in
     };
     xdg.dataFile = {
       "fcitx5/rime/default.yaml".source = "${pkgs.rime-wanxiang}/share/rime-data/wanxiang_suggested_default.yaml";
+      # English punctuation (, . ?) while typing Chinese. Ctrl+Shift+3 switches it.
+      # @1 is ascii_punct, the second switch in wanxiang.schema.yaml.
+      "fcitx5/rime/wanxiang.custom.yaml".text = ''
+        patch:
+          "switches/@1/reset": 1
+      '';
     };
     systemd.user.services.rime-gram = {
       Unit = { Description = "Download the Rime grammar model"; ConditionPathExists = "!%h/.local/share/fcitx5/rime/${gram}"; };
