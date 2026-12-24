@@ -12,6 +12,10 @@ date_format = "%Y-%m-%d"
 
 font_family = "IBM Plex Sans"
 
+# Bigger icons. Noctalia has no size for panel icons alone, so all of it grows.
+[accessibility]
+ui_scale = 1.2
+
 # The key for clipboard and notification history, made by modules/home.nix. The
 # default asks a keyring, and there is none.
 [storage]
@@ -65,6 +69,11 @@ categories = false
 show_settings_button = false
 show_session_button = false
 show_app_origin_indicator = false
+
+# The panel behind the clock, Wi-Fi, Bluetooth, sound and notices. The default
+# 700 is cramped; its height cannot be set.
+[control_center]
+width = 1000
 
 # Power (Ctrl+Alt+Delete). One letter each, the first of the word where it can be.
 [[shell.session.actions]]
