@@ -58,7 +58,7 @@ done_fingerprint() { grep -q ' - #' <<< "$(fingers)"; }
 # Each device is listed again under every folder it shares, and the defaults hold
 # an empty one, so distinct ids are counted. This laptop is one of them.
 done_files() { [ "$(grep -o '<device id="[^"]\+"' "$HOME/.config/syncthing/config.xml" 2> /dev/null | sort -u | wc -l)" -gt 1 ]; }
-done_backup() { [ -s /etc/restic/password ]; }
+done_backup() { [ -s /var/lib/backup-usb/last ]; } # written when a backup has finished
 done_ai() { opencode_ok && claude_ok; }
 done_apps() { [ -e "$state/did-apps" ]; }
 
