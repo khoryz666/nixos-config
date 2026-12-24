@@ -158,6 +158,18 @@ in
     ).overrideAttrs (old: { mesonFlags = (old.mesonFlags or [ ]) ++ [ "-Dpam_service=noctalia-lock" ]; });
   };
 
+  # Win alone opens Open; held with another key it is still Win. niri cannot bind
+  # a lone modifier, so a tap sends F18, which niri/config.kdl knows as XF86Launch9.
+  services.keyd = {
+    enable = true;
+    keyboards.default.settings = {
+      # shortcut: keyd does not see the mouse, so a Win+drag or Win+scroll shorter
+      # than this also opens Open. Lower it if that happens.
+      global.overload_tap_timeout = 300; # ms
+      main.leftmeta = "overload(meta, f18)";
+    };
+  };
+
   # Laptop power, as on Mint: power profiles and battery info.
   services.power-profiles-daemon.enable = true;
   services.upower.enable = true;

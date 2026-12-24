@@ -6,22 +6,22 @@
 // - The words come from noctalia/plugins/desk/hints.luau. When the real line
 //   changes, change LINE here. A few keys are left out to keep the demo short.
 // - Browsers and the visitor's own desktop take the Win key, so letters work alone
-//   here. The page says so under the demo.
+//   here, and Win itself is clicked. The page says so under the demo.
 // - What each screen looks like is in index.html, under data-screen. This file only
 //   decides which one is shown, which row is lit, and what the line says.
 "use strict";
 
 const LINE = {
-  desk: [["D", "Open"], ["T", "Terminal"], ["E", "Files"], ["X", "Settings"], ["S", "Save"], ["/", "Keys"]],
-  term: [["D", "Open"], ["Q", "Close"], ["/", "Keys"]],
-  files: [["Up Down", "Move"], ["D", "Open"], ["Q", "Close"], ["/", "Keys"]],
+  desk: [["Win", "Open"], ["T", "Terminal"], ["E", "Files"], ["X", "Settings"], ["S", "Save"], ["/", "Keys"]],
+  term: [["Win", "Open"], ["Q", "Close"], ["/", "Keys"]],
+  files: [["Up Down", "Move"], ["Win", "Open"], ["Q", "Close"], ["/", "Keys"]],
   open: [["Up Down", "Move"], ["Enter", "Choose"], ["Esc", "Close"]],
   settings: [["Up Down", "Move"], ["Esc", "Close"]],
   save: [["Tab", "Next"], ["Enter", "Choose"], ["Esc", "Close"]],
   keys: [["Esc", "Close"]],
 };
 // Where a key leads. Q and Esc always lead back to the desktop.
-const GO = { D: "open", T: "term", E: "files", X: "settings", S: "save", "/": "keys", Q: "desk", Esc: "desk" };
+const GO = { Win: "open", T: "term", E: "files", X: "settings", S: "save", "/": "keys", Q: "desk", Esc: "desk" };
 const NAMES = { ArrowUp: "Up", ArrowDown: "Down", Escape: "Esc" };
 
 const screen = document.querySelector(".screen");
@@ -36,13 +36,13 @@ function draw(pressed) {
   for (const el of screen.querySelectorAll("[data-screen]")) el.hidden = el.dataset.screen !== at;
   rows().forEach((el, n) => el.classList.toggle("lit", n === row));
   // Sand coloured keys are the ones held with Win on the laptop: single letters
-  // on any screen that offers D.
-  const win = LINE[at].some(([keys]) => keys === "D");
+  // and Win itself, on any screen that offers Win.
+  const win = LINE[at].some(([keys]) => keys === "Win");
   line.replaceChildren(...LINE[at].map(([keys, does]) => {
     const button = document.createElement("button");
     for (const key of keys.split(" ")) {
       const cap = document.createElement("kbd");
-      cap.className = "big" + (win && key.length === 1 ? " win" : "") + (key === pressed ? " hit" : "");
+      cap.className = "big" + (win && (key.length === 1 || key === "Win") ? " win" : "") + (key === pressed ? " hit" : "");
       cap.textContent = key;
       button.append(cap);
     }

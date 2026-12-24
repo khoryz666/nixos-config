@@ -351,7 +351,8 @@ binds {
     // under niri's own name for the action. A bind must stay on one line.
     Win+Slash hotkey-overlay-title="Keys" { spawn "noctalia" "msg" "panel-toggle" "hongye/desk:keys"; }
     Win+Shift+Slash hotkey-overlay-title="Keys" { spawn "noctalia" "msg" "panel-toggle" "hongye/desk:keys"; }
-    Win+D hotkey-overlay-title="Open anything" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+    // Win on its own: keyd turns a tap into this key, see modules/system.nix.
+    XF86Launch9 hotkey-overlay-title="Open anything" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Win+T hotkey-overlay-title="Terminal" { spawn "ghostty"; }
     Win+S hotkey-overlay-title="Save the system" { spawn "noctalia" "msg" "panel-toggle" "hongye/desk:save"; }
     Win+B hotkey-overlay-title="Bluetooth" { spawn "noctalia" "msg" "panel-toggle" "hongye/desk:bluetooth"; }

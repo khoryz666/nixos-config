@@ -22,12 +22,12 @@
 local kit = require("./lib/kit.luau")
 
 local DESKTOP = {
-  { "Win D", "Open" }, { "Win T", "Terminal" }, { "Win E", "Files" }, { "Win X", "Settings" },
+  { "Win", "Open" }, { "Win T", "Terminal" }, { "Win E", "Files" }, { "Win X", "Settings" },
   { "Win S", "Save" }, { "Win /", "Keys" },
 }
 local WINDOW = {
   { "Win Left", "Left window" }, { "Win Right", "Right window" }, { "Win R", "Width" }, { "Win Q", "Close" },
-  { "Win D", "Open" }, { "Win /", "Keys" },
+  { "Win", "Open" }, { "Win /", "Keys" },
 }
 local OVERVIEW = {
   { "Arrows", "Move" }, { "Enter", "Go there" }, { "Win Q", "Close window" }, { "Win O", "Back" },

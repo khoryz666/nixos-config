@@ -1,5 +1,5 @@
 --!nonstrict
--- open: what Win+D finds besides apps.
+-- open: what Open (Win) finds besides apps.
 --
 -- INTENT
 -- - One box for everything: apps (Noctalia's own), settings, actions, Bluetooth

@@ -59,7 +59,7 @@ keyboard = "none"
 output = "all"
 visible = true
 
-# Settings, actions, Bluetooth devices and new programs inside Win+D.
+# Settings, actions, Bluetooth devices and new programs inside Open (Win).
 [[launcher_provider]]
 id = "open"
 entry = "open.luau"

@@ -187,7 +187,7 @@ Win Left    Go to the window on the left
 Win R       Change the width of a window
 Win Q       Close a window
 
-Win D opens any app. The line at the bottom shows the keys you can use.
+Win on its own opens any app. The line at the bottom shows the keys you can use.
 
 Try them now, then come back with Win Left.
 KEYS

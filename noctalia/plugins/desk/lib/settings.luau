@@ -1,5 +1,5 @@
 --!nonstrict
--- The settings, in one list for the Settings panel (Win+X) and Open (Win+D).
+-- The settings, in one list for the Settings panel (Win+X) and Open (Win).
 --
 -- INTENT
 -- - A setting is found in both places under the same name, or in neither.
