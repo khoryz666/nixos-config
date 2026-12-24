@@ -277,10 +277,11 @@ list() {
     trap - INT
     clear
     if done_password && done_github; then return 0; fi
-    if gum confirm "Password or GitHub is not done. Open Setup at the next login?"; then
-        rm -f "$state/setup-quiet"
-    else
+    # Esc counts as No in gum, so No must be the safe answer.
+    if gum confirm --default=false "Password or GitHub is not done. Stop opening Setup at login?"; then
         mkdir -p "$state" && touch "$state/setup-quiet"
+    else
+        rm -f "$state/setup-quiet"
     fi
 }
 
