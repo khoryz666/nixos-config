@@ -61,6 +61,7 @@ settings values | jq    # Settings
 setup status            # Setup
 bt list | jq            # Bluetooth
 save log                # why the last save stopped
+git for-each-ref refs/kept   # your side of each clash between two laptops
 ```
 
 Noctalia logs to `~/.cache/noctalia/noctalia.log`, and saving a `.luau` file reloads that panel at once. If every panel is broken, Win+T still opens a terminal and Win+Shift+S still saves from it.

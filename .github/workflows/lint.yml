@@ -12,7 +12,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: shellcheck bin/ (the build runs it too, but only on the machine)
-        run: shellcheck bin/*.sh
+        run: shellcheck bin/*.sh tests/*.sh
+      - name: test saving, with two laptops
+        run: bash tests/save.sh
       - uses: cachix/install-nix-action@v31
       - name: check the flake
         run: nix flake check --no-build
