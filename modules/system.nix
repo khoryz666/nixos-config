@@ -151,6 +151,7 @@ in
             tag = "v5.7.0";
             hash = "sha256-cYii5OGvs1KscSM72T1zr0BuTxSM6OyaRiGtIzCTwxs=";
           };
+          patches = [ ]; # nixpkgs' patches are for its older version; 5.7.0 already has them
           disabledTests = (old.disabledTests or [ ]) ++ [ "noctalia:plugin_file_cache" ]; # broken in 5.7.0
         })
     ).overrideAttrs (old: { mesonFlags = (old.mesonFlags or [ ]) ++ [ "-Dpam_service=noctalia-lock" ]; });
