@@ -38,7 +38,14 @@ STEPS=(
 # Read whole, then searched: under pipefail, grep -q stopping early can make
 # fprintd-list fail on a closed pipe and turn a yes into a no.
 fingers() { fprintd-list "$USER" 2> /dev/null || true; }
-opencode_ok() { [ -s "${XDG_DATA_HOME:-$HOME/.local/share}/opencode/auth.json" ]; }
+# opencode keeps sign-ins in its database now; auth.json is where older versions
+# kept them. `opencode auth list` would need its background service, and is slow.
+opencode_ok() {
+    local dir="${XDG_DATA_HOME:-$HOME/.local/share}/opencode"
+    [ -s "$dir/auth.json" ] && return 0
+    [ -e "$dir/opencode.db" ] || return 1
+    [ "$(sqlite3 -readonly -cmd '.timeout 2000' "$dir/opencode.db" 'select count(*) from credential' 2> /dev/null)" -gt 0 ] 2> /dev/null
+}
 claude_ok() { [ -s "$HOME/.claude/.credentials.json" ]; }
 
 # Flag left at boot by modules/system.nix while the password is still the first one.

@@ -29,7 +29,7 @@ let
   restore = command "restore" common;
   add-program = command "add-program" common;
   setup = command "setup" (common ++ (with pkgs; [
-    gum networkmanager gh git openssh wezterm xdg-utils fprintd opencode claude-code
+    gum networkmanager gh git openssh wezterm xdg-utils fprintd opencode claude-code sqlite
   ]) ++ [ save checkout backup-setup ]);
   factory-reset = command "factory-reset" (common ++ [ pkgs.gum pkgs.wezterm save ]);
   settings = command "settings" (common ++ (with pkgs; [
