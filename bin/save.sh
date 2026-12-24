@@ -142,8 +142,27 @@ commit() {
     undo=$1
 }
 
+# git settles only lines by itself. A file that one laptop deleted, or that is not
+# text, still stops the rebase. The chosen side of such a file is taken whole.
+settle() {
+    local file stage=2 side=--ours # in a rebase, 2 is the other laptop and 3 this one
+    [ "$prefer" = other ] || { stage=3 side=--theirs; }
+    while [ -n "$(git diff --name-only --diff-filter=U)" ]; do
+        while IFS= read -r -d '' file; do
+            if git cat-file -e ":$stage:$file" 2> /dev/null; then
+                { git checkout -q "$side" -- "$file" && git add -- "$file"; } || return 1
+            else
+                git rm -q -f -- "$file" || return 1
+            fi
+        done < <(git diff -z --name-only --diff-filter=U)
+        GIT_EDITOR=true git rebase --continue >> "$log" 2>&1 || true
+    done
+    [ ! -d "$(git rev-parse --git-path rebase-merge)" ]
+}
+
 # Put this laptop's saves on top of the other's, so the push is a fast-forward
-# and the build holds both. --prefer settles only lines both laptops changed.
+# and the build holds both. --prefer settles only what both laptops changed, and
+# this laptop's version is first kept under refs/kept, because a side may be lost.
 take_in() {
     local option=()
     at fetch "Taking in saves from your other laptops"
@@ -157,9 +176,16 @@ take_in() {
         mine) option=(-X theirs) ;;
         other) option=(-X ours) ;;
     esac
-    git rebase -q "${option[@]}" origin/main >> "$log" 2>&1 && return 0
+    local mine
+    mine=$(git rev-parse HEAD)
+    [ -z "${prefer:-}" ] || git update-ref "refs/kept/$(date +%Y%m%d-%H%M%S)" "$mine"
+    if git rebase -q "${option[@]}" origin/main >> "$log" 2>&1 || { [ -n "${prefer:-}" ] && settle; }; then
+        # The other side won everything, so there is no commit of ours to undo.
+        [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ] || undo=""
+        return 0
+    fi
 
-    local file sides
+    local file files sides stages
     file=$(git diff --name-only --diff-filter=U | head -n1)
     sides=$(awk '
         /^<<<<<<< / { side = "other"; next }
@@ -167,12 +193,19 @@ take_in() {
         /^=======$/ { side = "mine"; next }
         /^>>>>>>> / { exit }
         side { print side "\t" $0 }' "$file" 2>/dev/null || true)
+    # A file missing on one side has no marked lines to show.
+    stages=$(git ls-files -u -- "$file" | awk '{ print $3 }')
+    grep -q 2 <<< "$stages" || sides=$'mine\tChanged the file'
+    grep -q 3 <<< "$stages" || sides=$'other\tChanged the file'
+    # The rebase stops at the first save that clashes. The choice counts for all.
+    files=$({ git diff --name-only --diff-filter=U
+        git merge-tree --write-tree --name-only --no-messages "$mine" origin/main | tail -n +2 || true; } | sort -u)
     git rebase --abort
     stop conflict "You changed the same line on two laptops." "$(
-        jq -n --arg file "$file" --arg sides "$sides" '
+        jq -n --arg file "$file" --arg files "$files" --arg sides "$sides" '
             ($sides | split("\n") | map(select(length > 0) | split("\t"))) as $rows
             | def side($s): [$rows[] | select(.[0] == $s) | .[1:] | join("\t") | gsub("^\\s+|\\s+$"; "")];
-            {file: $file, mine: side("mine"), other: side("other")}')"
+            {file: $file, files: ($files | split("\n")), mine: side("mine"), other: side("other")}')"
 }
 
 # Nix prints a long trace. The last "error:" is the cause and the last position

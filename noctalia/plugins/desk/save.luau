@@ -143,6 +143,17 @@ local function failed(progress)
   )
 end
 
+local function names(list)
+  local lines = {}
+  for i = 1, math.min(#list, 6) do
+    table.insert(lines, ui.label({ text = list[i], fontSize = 14, maxLines = 1 }))
+  end
+  if #list > 6 then
+    table.insert(lines, kit.text(`and {#list - 6} more`))
+  end
+  return ui.row({ paddingH = 12 }, { ui.column({ flexGrow = 1 }, { kit.well(lines) }) })
+end
+
 local function conflict(progress)
   local function pick(which)
     return function()
@@ -152,8 +163,11 @@ local function conflict(progress)
   end
   local mine = table.concat(progress.mine or {}, "  ")
   local other = table.concat(progress.other or {}, "  ")
+  local many = #(progress.files or {}) > 1
   return page(
-    kit.head("Pick one", `You changed the same line on two laptops, in {progress.file}.`),
+    kit.head("Pick one", many and `Both laptops changed these {#progress.files} files. Your choice counts for all of them. Below is the first clash, in {progress.file}.`
+      or `You changed the same line on two laptops, in {progress.file}.`),
+    many and names(progress.files) or nil,
     ui.column({ gap = 2 }, {
       k:row({ id = "mine", name = "This laptop", nameWidth = 130, about = mine ~= "" and mine or "Removed it", height = 52, chosen = side == "mine", enter = pick("mine") }),
       k:row({ id = "other", name = "The other one", nameWidth = 130, about = other ~= "" and other or "Removed it", height = 52, chosen = side == "other", enter = pick("other") }),
@@ -215,14 +229,6 @@ end
 
 local function simple(title, about, ...)
   return page(kit.head(title, about), k:buttons(...))
-end
-
-local function names(list)
-  local lines = {}
-  for i = 1, math.min(#list, 6) do
-    table.insert(lines, ui.label({ text = list[i], fontSize = 14, maxLines = 1 }))
-  end
-  return ui.row({ paddingH = 12 }, { ui.column({ flexGrow = 1 }, { kit.well(lines) }) })
 end
 
 -- --------------------------------------------------------------------- choice
