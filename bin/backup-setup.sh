@@ -6,9 +6,14 @@ set -euo pipefail
 
 # The drive first: a password without a backup must not look like a finished setup.
 if [ ! -e /dev/disk/by-label/backup ]; then
-    echo "Plug in the backup drive first." >&2
-    echo "Format one partition as ext4 with the label backup:" >&2
-    echo "  sudo mkfs.ext4 -L backup /dev/sdX1" >&2
+    echo "Plug in the backup drive, then do this again."
+    echo
+    echo "A new drive is prepared once. That erases it. Find its partition here:"
+    echo
+    lsblk -o NAME,SIZE,TYPE,MODEL,LABEL
+    echo
+    echo "Then type this in a terminal, with that name in place of sdX1:"
+    echo "  sudo mkfs.ext4 -L backup /dev/sdX1"
     exit 1
 fi
 

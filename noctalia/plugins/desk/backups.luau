@@ -34,27 +34,28 @@ local function show(name)
   end
 end
 
-local function line(where, state, why, button)
+local function line(where, state, why, button, color)
   return ui.column({ gap = 12, paddingH = 12 }, {
     kit.line(),
     ui.row({ gap = 18, align = "center" }, {
       ui.label({ text = where, fontSize = 14, fontWeight = "medium", width = 150 }),
-      ui.column({ gap = 2, flexGrow = 1 }, { ui.label({ text = state, fontSize = 14 }), kit.text(why) }),
+      ui.column({ gap = 2, flexGrow = 1 }, { ui.label({ text = state, fontSize = 14, color = color }), kit.text(why) }),
       k:button(button),
     }),
   })
 end
 
 local function copiesView()
-  local d = data or { snapshot = "", usb = "", plugged = false, paired = false }
+  local d = data or { snapshot = "", usb = "", days = 0, paired = false }
+  local old = (d.days or 0) >= 14
   return ui.column({ gap = 14, paddingV = 6 }, {
     kit.head("Backups"),
     line("On this laptop", d.snapshot ~= "" and `Every hour, last {d.snapshot}` or "Every hour", "For a file you deleted or broke",
       { id = "restore", text = "Restore a file", enter = show("restore") }),
     line("On your other laptop", d.paired and "Documents stay in sync" or "Not set up", "For a laptop left at home",
       { id = "pair", text = d.paired and "Pair another" or "Pair a laptop", enter = doing("pair") }),
-    line("On the USB drive", d.usb ~= "" and `Last {d.usb}` or "Never", "For a laptop lost or stolen",
-      { id = "usb", text = d.plugged and "Back up now" or "Plug in the drive", enter = d.plugged and doing("backup") or function() end }),
+    line("On the USB drive", d.usb == "" and "Never" or old and `Old, {d.days} days ago` or `Last {d.usb}`, "For a laptop lost or stolen",
+      { id = "usb", text = d.usb ~= "" and "Back up now" or "Set up", enter = doing("backup") }, old and kit.WAIT or nil),
   })
 end
 
