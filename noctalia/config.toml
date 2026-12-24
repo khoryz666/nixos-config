@@ -15,10 +15,6 @@ font_family = "IBM Plex Sans"
 # The user's picture is the logo, chosen by [hooks] below. A circle cuts the leaf.
 circular_avatar = false
 
-# Bigger icons. Noctalia has no size for panel icons alone, so all of it grows.
-[accessibility]
-ui_scale = 1.2
-
 # The key for clipboard and notification history, made by modules/home.nix. The
 # default asks a keyring, and there is none.
 [storage]
