@@ -45,12 +45,10 @@
     PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
   };
 
-  # Zotero bundles Firefox ESR 140, end-of-life since 2026-10-13. Zotero ships
-  # that engine on every platform, so this is the same risk as on Mint.
-  # Pin the exact version, so a nixpkgs bump forces a review instead of
-  # silently allowing a newer insecure build.
-  nixpkgs.config.allowInsecurePredicate = p:
-    lib.getName p == "firefox-esr-140-bin-unwrapped" && p.version == "140.17.0esr";
+  # Zotero ready made from zotero.org, so no laptop compiles it. pkgs/zotero.nix
+  # says why. It still carries Firefox ESR 140, end-of-life since 2026-10-13. That
+  # engine is in Zotero 10 on every platform, so this is the same risk as on Mint.
+  nixpkgs.overlays = [ (final: _: { zotero = final.callPackage ../pkgs/zotero.nix { }; }) ];
 
   programs.firefox.enable = true;
   programs.steam.enable = true;

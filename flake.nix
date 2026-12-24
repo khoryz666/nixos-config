@@ -58,7 +58,7 @@
       # this very commit, so what is installed is what was downloaded.
       packages.x86_64-linux.default = nixpkgs.legacyPackages.x86_64-linux.writeShellApplication {
         name = "install";
-        runtimeInputs = with nixpkgs.legacyPackages.x86_64-linux; [ curl gum jq util-linux gnused nixos-install-tools ]
+        runtimeInputs = with nixpkgs.legacyPackages.x86_64-linux; [ curl gum jq util-linux btrfs-progs gnused nixos-install-tools ]
           ++ [ disko.packages.x86_64-linux.disko ];
         runtimeEnv = {
           SOURCE = "${self}";

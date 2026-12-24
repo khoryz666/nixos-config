@@ -40,7 +40,8 @@
 <p>Press <kbd>F12</kbd> as the laptop starts and choose the stick. Connect to Wi-Fi in the top right corner, then open a terminal.</p></li>
 <li><h2>Run the installer</h2>
 <p>It asks which disk to erase, then for a disk passphrase. You will type that passphrase every time the laptop starts.</p>
-<pre>nix --experimental-features 'nix-command flakes' run github:khoryz666/nixos-config</pre></li>
+<pre>nix --experimental-features 'nix-command flakes' run github:khoryz666/nixos-config</pre>
+<p>If it stops, run the same command again. It carries on and does not erase the disk twice.</p></li>
 <li><h2>Remove the stick and restart</h2>
 <p>Type the disk passphrase, then log in as <strong>hongye</strong> with the password <strong>changeme</strong>.</p></li>
 <li><h2>Go through Setup</h2>
