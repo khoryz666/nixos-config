@@ -64,7 +64,7 @@ case "${1:-}" in
     look) noctalia msg settings-open ;;
     backups) desk backups ;;
     restore) desk backups restore ;;
-    password) in_terminal "passwd" ;;
+    password) in_terminal "setup password" ;;
     fingerprint) in_terminal "setup fingerprint" ;;
     updates) desk updates ;;
     history) desk history ;;
