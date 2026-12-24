@@ -148,9 +148,10 @@ name = "pinned-community"
 kind = "path"
 location = "~/.local/share/noctalia-plugins/community"
 
-# Mount any USB drive when it is plugged in.
+# Mount any USB drive when it is plugged in, and show it in Files.
 [plugin_settings."rylos/usb-manager"]
 auto_mount = true
+open_after_mount = true
 
 # One fixed wallpaper, from noctalia/wallpaper.svg (see modules/home.nix).
 [wallpaper.default]
