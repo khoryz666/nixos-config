@@ -81,4 +81,12 @@ for side in mine other; do
     is "a deleted file, prefer $side" "$([ "$side" = mine ] && echo there || echo gone)" \
         "$([ -e "$top/b/f" ] && echo there || echo gone)"
 done
+fresh
+echo new > "$top/b/new"
+echo changed > "$top/b/f"
+on b try
+on b discard
+is "discard after try" "" "$(git -C "$top/b" status --porcelain)"
+on b undiscard
+is "undo a discard" "new changed" "$(cat "$top/b/new" "$top/b/f" | xargs)"
 echo "All passed."
