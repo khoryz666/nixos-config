@@ -33,9 +33,9 @@ This repository is public. Win+S refuses anything that looks like a private key 
 ## Make it yours
 
 1. Fork this repository.
-2. Change `username` in `flake.nix`, your name in `git/config`, the GitHub repository in `modules/home.nix`, `time.timeZone` in `modules/system.nix` and `[location]` in `noctalia/config.toml`.
+2. Change `username` and `github` in `flake.nix`, your name in `git/config`, `time.timeZone` in `modules/system.nix` and `[location]` in `noctalia/config.toml`.
 3. Not a ThinkPad? Copy `hosts/thinkpad` to `hosts/<name>`. Swap in your model from [nixos-hardware](https://github.com/NixOS/nixos-hardware), set the disk in `disk.nix`, and add `nixosConfigurations.<name> = mkHost "<name>";` to `flake.nix`.
-4. Follow the [install steps](https://khoryz666.github.io/nixos-config/install.html) with your fork's address.
+4. Follow the [install steps](https://khoryz666.github.io/nixos-config/install.html) with your fork's address and your user name. For a host of your own, add its name to the command: `nix --experimental-features 'nix-command flakes' run github:you/nixos-config -- <name>`.
 
 ## Move to a new NixOS release
 

@@ -29,6 +29,7 @@
   outputs = { self, nixpkgs, home-manager, disko, nixos-hardware, nix-flatpak, luciole, ytcut, ... }:
     let
       username = "hongye";
+      github = "khoryz666/nixos-config"; # where this repository lives; yours, if you copied it
       mkHost = host: nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         specialArgs = { inherit nixos-hardware username; };
@@ -51,6 +52,7 @@
             home-manager.users.${username} = ./modules/home.nix;
             # The commit this system is built from, for the first ~/nixos-config checkout.
             home-manager.extraSpecialArgs.sourceRev = self.rev or self.dirtyRev or "";
+            home-manager.extraSpecialArgs.github = github;
             home-manager.extraSpecialArgs.host = host; # picks hosts/<host>/niri-output.kdl
           }
         ];
@@ -68,7 +70,8 @@
           ++ [ disko.packages.x86_64-linux.disko ];
         runtimeEnv = {
           SOURCE = "${self}";
-          FLAKE = if self ? rev then "github:khoryz666/nixos-config/${self.rev}" else "${self}";
+          LOGIN = username;
+          FLAKE = if self ? rev then "github:${github}/${self.rev}" else "${self}";
         };
         text = builtins.readFile ./bin/install.sh;
       };

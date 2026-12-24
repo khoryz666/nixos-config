@@ -3,7 +3,7 @@
 # the app) is a git change. Win+S saves, sends and applies it.
 # Single files are linked, not whole folders, because helix, nushell and
 # opencode write runtime files (grammars, history, sessions) next to them.
-{ config, pkgs, lib, sourceRev, host, ... }:
+{ config, pkgs, lib, sourceRev, github, host, ... }:
 let
   repo = "${config.home.homeDirectory}/nixos-config";
   link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
@@ -97,8 +97,8 @@ in
       run chmod -R u+w "${repo}"
       run rm -rf "${repo}/.git" # some flake sources carry one; start clean
       run ${pkgs.git}/bin/git -C "${repo}" init -q -b main
-      run ${pkgs.git}/bin/git -C "${repo}" remote add origin https://github.com/khoryz666/nixos-config.git
-      run ${pkgs.git}/bin/git -C "${repo}" config remote.origin.pushurl git@github.com:khoryz666/nixos-config.git
+      run ${pkgs.git}/bin/git -C "${repo}" remote add origin https://github.com/${github}.git
+      run ${pkgs.git}/bin/git -C "${repo}" config remote.origin.pushurl git@github.com:${github}.git
       echo "${lib.removeSuffix "-dirty" sourceRev}" | run ${pkgs.coreutils}/bin/tee "${repo}/.git/adopt" >/dev/null
     fi
   '';
