@@ -63,6 +63,10 @@ sudo restic -r /mnt/backup/restic restore latest \
 <div><p>When you save on one laptop, it picks up what you saved on the other first. Your Documents folder stays in sync as well. Pair the laptops in Setup.</p></div>
 </section>
 <section>
+<div><h2>Keep a display setting</h2><p>Settings changes displays only until you log out.</p></div>
+<div><p>Press <kbd>Win</kbd> <kbd>X</kbd> and choose Open system files. Write the scale or position in <code>hosts/thinkpad/niri-output.kdl</code>, then press <kbd>Win</kbd> <kbd>S</kbd>.</p></div>
+</section>
+<section>
 <div><h2>Start a project</h2><p>Each project keeps its own tools.</p></div>
 <div><pre>nix flake init -t my#rust
 direnv allow</pre>
