@@ -1,6 +1,6 @@
 # Factory reset without a USB stick: `factory-reset`, or Settings > Factory reset.
 # bin/factory-reset.sh asks, bin/factory-reset-boot.sh erases at the next start.
-# INTENT: it relies on the layout in hosts/*/disk.nix, where /nix is a subvolume
+# INTENT: it relies on the layout in disk.nix, where /nix is a subvolume
 # of its own. A subvolume added there that holds personal data belongs in
 # `volumes` in the boot script too.
 { ... }:

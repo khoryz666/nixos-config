@@ -4,8 +4,8 @@
 -- INTENT
 -- - One watcher, many readers. The bar, the key line and the panels only read
 --   noctalia.state, so they can never disagree with each other.
--- - Speak only when the user can act: a save finished or failed, the other
---   laptop saved something, an update is due. Each is said once, and the bar
+-- - Speak only when the user can act: a save finished or failed, the backup
+--   is old, an update is due. Each is said once, and the bar
 --   keeps showing it after the notice is gone.
 -- - Cheap: a small file read every two seconds, `git status` every ten.
 --
@@ -23,8 +23,8 @@ local progressPath = (noctalia.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/nixos-c
 
 local ticks = 0
 local lastProgress = nil
-local toldBehind = 0
 local toldUpdate = false
+local toldBackup = false
 
 -- ------------------------------------------------------------------- the repo
 
@@ -34,16 +34,6 @@ local function readStatus()
       return -- git is busy, for example during a save. The next look will do.
     end
     noctalia.state.set("status", status)
-
-    local behind = #status.behind
-    if behind > 0 and behind ~= toldBehind then
-      noctalia.notify(
-        behind == 1 and "1 save from your other laptop" or `{behind} saves from your other laptop`,
-        table.concat(status.behind, ". ", 1, math.min(behind, 3)) .. ".",
-        { actions = { { id = "open", label = "See them" } }, onAction = "onNotice", context = "save" }
-      )
-    end
-    toldBehind = behind
 
     -- A week, because browser and kernel fixes arrive only with an update.
     if (status.days or 0) >= 7 and not toldUpdate then
@@ -63,10 +53,19 @@ local function readOnline()
   end)
 end
 
--- Learns what the other laptops saved. Offline it fails quietly.
-local function fetch()
-  run.json({ "save", "fetch" }, function()
-    readStatus()
+-- Only the USB drive survives losing the laptop. A backup that fails says nothing
+-- by itself, so its age is what is watched. Never set up is not nagged about.
+local function readBackup()
+  run.json({ "restore", "status" }, function(backup)
+    if toldBackup or backup == nil or backup.usb == "" or backup.days < 14 then
+      return
+    end
+    toldBackup = true
+    noctalia.notify("Backup is old", `The last one was {backup.days} days ago. Plug in the backup drive.`, {
+      actions = { { id = "open", label = "Backups" } },
+      onAction = "onNotice",
+      context = "backups",
+    })
   end)
 end
 
@@ -188,12 +187,8 @@ function update()
     readOnline()
   end
   if ticks % 900 == 5 then -- after ten seconds, then every half hour
-    fetch()
+    readBackup()
     run.go({ "add-program", "index" }) -- does nothing when it is up to date
   end
   ticks += 1
-end
-
-function onResume()
-  ticks = 5 -- a lid opened after a night: ask GitHub soon
 end

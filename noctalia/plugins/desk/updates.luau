@@ -2,8 +2,8 @@
 -- updates: new versions of every program, as a save like any other.
 --
 -- INTENT
--- - An update is saved and sent like an edit, so the other laptop gets the very
---   same versions. That is the point of pinning them.
+-- - An update is saved and sent like an edit, so it is in History and can be undone
+--   like one.
 -- - It starts only when nothing else is unsaved, because one save should hold one
 --   thing. The button then says what to do first, not that it is disabled.
 
@@ -34,7 +34,7 @@ local function draw()
     first = { id = "go", text = count == 1 and "Save 1 change first" or `Save {count} changes first`, enter = save }
   else
     first = { id = "go", text = "Update now", enter = function()
-      run.go({ "save", "update" })
+      run.save({ "save", "update" })
       save()
     end }
   end

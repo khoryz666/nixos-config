@@ -13,23 +13,19 @@
 #   and running this again carries on with the disk already prepared. What was
 #   downloaded or built stays on that disk.
 #
-# Another laptop than a ThinkPad: add `-- <name>` to the command, for hosts/<name>.
-#
 # Set by flake.nix: FLAKE is the address of this same commit, SOURCE its files,
 # LOGIN the user name.
 set -euo pipefail
 
-host=${1:-thinkpad}
 title() { gum style --bold --margin "1 0" "$1"; }
 
 [ "$(id -u)" = 0 ] || exec sudo --preserve-env=FLAKE,SOURCE "$0" "$@"
-[ -e "$SOURCE/hosts/$host/disk.nix" ] || { echo "There is no hosts/$host here. Look in hosts/ for the names." >&2; exit 1; }
 [ -d /sys/firmware/efi ] || { echo "Start the installer in UEFI mode, not legacy BIOS." >&2; exit 1; }
 # Retried: the first lookup on a network that has just come up can be slow.
 curl -fsI -m 10 --retry 2 https://cache.nixos.org/nix-cache-info > /dev/null \
     || { echo "Connect to Wi-Fi first, from the top right corner." >&2; exit 1; }
 
-title "Install $host on this laptop"
+title "Install NixOS on this laptop"
 
 # True when an earlier run left our own layout mounted. Checked by the encrypted
 # disk's name, so another system mounted at /mnt is never taken for ours.
@@ -85,7 +81,7 @@ prepare_disk() {
     printf '%s' "$pass" > "$layout/passphrase"
     sed -e "s|device = \"/dev/[a-z0-9]*\";|device = \"$path\";|" \
         -e "s|name = \"cryptroot\";|&\n            passwordFile = \"$layout/passphrase\";|" \
-        "$SOURCE/hosts/$host/disk.nix" > "$layout/disk.nix"
+        "$SOURCE/modules/disk.nix" > "$layout/disk.nix"
     if ! grep -q "device = \"$path\";" "$layout/disk.nix" || ! grep -q passwordFile "$layout/disk.nix"; then
         echo "disk.nix has no device or cryptroot line to fill in. Nothing was changed." >&2
         exit 1
@@ -117,7 +113,7 @@ cores=$(( ($(nproc) + 1) / 2 ))
 # further. Ctrl+C stops at once instead of counting as a failed try.
 trap 'exit 130' INT
 for try in 1 2 3 4 5; do
-    nixos-install --flake "$FLAKE#$host" --no-root-passwd --keep-going \
+    nixos-install --flake "$FLAKE#thinkpad" --no-root-passwd --keep-going \
         --max-jobs 2 --cores "$cores" && break
     if [ "$try" = 5 ]; then
         echo "The install did not finish. The error is above." >&2

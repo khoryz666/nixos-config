@@ -5,7 +5,7 @@
 # - The result is one plain line in modules/software.nix, the same line a person
 #   would type. Nothing here is a second place where programs are listed.
 # - It only edits. Installing happens at Win+S with everything else, so it shows
-#   up in History and reaches the other laptops.
+#   up in History.
 # - Search is a local index of the nixpkgs version this repo is pinned to. What
 #   it finds is what will be installed, and it answers offline and at once.
 #

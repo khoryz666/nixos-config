@@ -1,5 +1,5 @@
 --!nonstrict
--- backups: three copies of the user's files, and getting one file back.
+-- backups: two copies of the user's files, and getting one file back.
 --
 -- INTENT
 -- - Each copy is named by where it is, with the accident it helps with. "Snapshot"
@@ -46,14 +46,12 @@ local function line(where, state, why, button, color)
 end
 
 local function copiesView()
-  local d = data or { snapshot = "", usb = "", days = 0, paired = false }
+  local d = data or { snapshot = "", usb = "", days = 0 }
   local old = (d.days or 0) >= 14
   return ui.column({ gap = 14, paddingV = 6 }, {
     kit.head("Backups"),
     line("On this laptop", d.snapshot ~= "" and `Every hour, last {d.snapshot}` or "Every hour", "For a file you deleted or broke",
       { id = "restore", text = "Restore a file", enter = show("restore") }),
-    line("On your other laptop", d.paired and "Documents stay in sync" or "Not set up", "For a laptop left at home",
-      { id = "pair", text = d.paired and "Pair another" or "Pair a laptop", enter = doing("pair") }),
     line("On the USB drive", d.usb == "" and "Never" or old and `Old, {d.days} days ago` or `Last {d.usb}`, "For a laptop lost or stolen",
       { id = "usb", text = d.usb ~= "" and "Back up now" or "Set up", enter = doing("backup") }, old and kit.WAIT or nil),
   })

@@ -24,7 +24,6 @@
 #  8. Luau draws, bash works: no Git, Nix or device logic in a panel.
 #  9. main always builds: nothing is pushed before it has built here.
 # 10. Nothing written is lost: discard can be undone, going back is a new save.
-# 11. A new laptop needs no edit.
 
 id = "hongye/desk"
 name = "Desk"
@@ -33,7 +32,7 @@ plugin_api = 57 # the newest feature used: buttons in notices, and key repeat
 author = "hongye"
 license = "MIT"
 icon = "layout-dashboard"
-description = "Settings, Save, History, Keys, Bluetooth, Backups and the key line."
+description = "Settings, Save, History, Keys, Backups and the key line."
 
 # Watches the system and tells the rest. Everything below reads its state.
 [[service]]
@@ -117,17 +116,6 @@ id = "keys"
 entry = "keys.luau"
 width = 840
 height = 600
-placement = "floating"
-position = "center"
-keyboard_focus = "exclusive"
-capture_keys = ["up", "down", "left", "right", "return", "tab", "shift+tab", "shift+iso_left_tab", "del"]
-
-[[panel]]
-id = "bluetooth"
-entry = "bluetooth.luau"
-width = 640
-height = "content"
-max_height = 640
 placement = "floating"
 position = "center"
 keyboard_focus = "exclusive"

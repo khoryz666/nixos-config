@@ -12,9 +12,9 @@ Edit `~/nixos-config`, then press **Win+S**. Make one change per save, so each o
 
 | To change | Edit |
 |---|---|
-| programs, Flatpak apps, backups | `modules/software.nix`, or press **Win** and type `add blender`. Names are at [search.nixos.org](https://search.nixos.org/packages) |
+| programs, backups | `modules/software.nix`, or press **Win** and type `add blender`. Names are at [search.nixos.org](https://search.nixos.org/packages) |
 | a program nixpkgs does not have ready made | `pkgs/` |
-| shortcuts | `niri/config.kdl` |
+| shortcuts, display scale | `niri/config.kdl` |
 | editor, shell, terminal, Git | `helix/`, `nushell/`, `ghostty/`, `git/`. These apply at once |
 | Zed, its extensions | `zed/`. Applies at once |
 | the Windows 11 VM: memory, display | `quickemu/windows-11.conf`. Applies at the next start of the VM |
@@ -22,25 +22,36 @@ Edit `~/nixos-config`, then press **Win+S**. Make one change per save, so each o
 | wallpaper and desktop colours | `noctalia/wallpaper.svg` |
 | boot, users, sound, power | `modules/system.nix` |
 | Chinese input and fonts | `modules/chinese.nix` |
-| disk layout and display scale | `hosts/thinkpad/` |
+| ThinkPad model, snapshots, disk layout | `modules/laptop.nix`, `modules/disk.nix` |
 | commands behind the panels | `bin/` |
 | AI tools | `opencode/`, which has its own README |
 | the website | `site/`. It goes online with each push |
 
 ![Applying a change](docs/change-flow.drawio.svg)
 
-This repository is public. Win+S refuses anything that looks like a private key or token. Each save records the laptop's model name, such as `t14-gen-3-1a2b`. To use another name, put it in `~/.local/state/nixos-config/machine` before the first save.
+This repository is public. Win+S refuses anything that looks like a private key or token. If it stops something harmless, end that line with the comment `gitleaks:allow`.
+
+## Edited on GitHub
+
+This is made for one laptop, and GitHub is its copy. A change made on GitHub itself is taken in at the next save. If it touches the same lines as your own change, the save stops. Join them in a terminal, then save again:
+
+```sh
+cd ~/nixos-config
+git stash
+git pull --rebase
+git stash pop   # marks the lines to choose from
+```
 
 ## Make it yours
 
 1. Fork this repository.
 2. Change `username` and `github` in `flake.nix`, your name in `git/config`, `time.timeZone` in `modules/system.nix` and `[location]` in `noctalia/config.toml`.
-3. Not a ThinkPad? Copy `hosts/thinkpad` to `hosts/<name>`. Swap in your model from [nixos-hardware](https://github.com/NixOS/nixos-hardware), set the disk in `disk.nix`, and add `nixosConfigurations.<name> = mkHost "<name>";` to `flake.nix`.
-4. Follow the [install steps](https://khoryz666.github.io/nixos-config/install.html) with your fork's address and your user name. For a host of your own, add its name to the command: `nix --experimental-features 'nix-command flakes' run github:you/nixos-config -- <name>`.
+3. Swap in your model from [nixos-hardware](https://github.com/NixOS/nixos-hardware) in `modules/laptop.nix`.
+4. Follow the [install steps](https://khoryz666.github.io/nixos-config/install.html) with your fork's address and your user name.
 
 ## Rolling release
 
-This follows `nixos-unstable` and the newest stable kernel, so there is no release to move to. Settings > Updates brings everything.
+This follows `nixos-unstable` and the newest stable kernel, so there is no release to move to. No version is chosen by hand anywhere: Settings > Updates brings the newest of everything, and `flake.lock` records what it brought, so it can be undone.
 
 - If the build fails, nothing changes. The error names the option at fault.
 - If an update misbehaves, pick the previous entry in the boot menu.
@@ -60,9 +71,8 @@ The panels only draw. The commands in `bin/` do the work and answer in JSON. Run
 save status | jq        # Save, the bar and History
 settings values | jq    # Settings
 setup status            # Setup
-bt list | jq            # Bluetooth
+bt list | jq            # Bluetooth devices in Open
 save log                # why the last save stopped
-git for-each-ref refs/kept   # your side of each clash between two laptops
 ```
 
 Noctalia logs to `~/.cache/noctalia/noctalia.log`, and saving a `.luau` file reloads that panel at once. If every panel is broken, Win+T still opens a terminal and Win+Shift+S still saves from it.

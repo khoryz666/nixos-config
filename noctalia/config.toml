@@ -119,6 +119,12 @@ timeout = 300.0
 enabled = true
 timeout = 600.0
 
+# Sleep after half an hour, on battery only, so a long build on power goes on.
+[idle.behavior.sleep]
+enabled = true
+timeout = 1800.0
+command = "grep -q Discharging /sys/class/power_supply/BAT*/status && systemctl suspend"
+
 # Night light on the sunset/sunrise schedule for Kuala Lumpur.
 [nightlight]
 enabled = true
@@ -127,11 +133,11 @@ enabled = true
 address = "Kuala Lumpur"
 
 # Plugins. The two from others are for displays and USB drives. Their files
-# come pinned from modules/home.nix, so nothing is downloaded at login and updates arrive with the rest of the system.
+# come from modules/home.nix, so updates arrive with the rest of the system.
 [plugins]
-auto_update = "none" # no git sources to update; bump the pins in home.nix instead
+auto_update = "none" # no git sources to update; Settings > Updates moves them
 enabled = [
-  "hongye/desk", # Settings, Save, History, Keys, Bluetooth, Backups and the key line
+  "hongye/desk", # Settings, Save, History, Keys, Backups and the key line
   "raycursive/niri-displays", # Settings > Displays: changes last until logout
   "rylos/usb-manager", # Settings > Disks: mount, unlock and eject USB drives
 ]

@@ -27,7 +27,6 @@ STEPS=(
     "github|GitHub|needed|Lets this laptop save your system"
     "keys|Five keys|needed|All you need to get around"
     "fingerprint|Fingerprint|optional|Unlock and approve with a touch"
-    "files|Documents|optional|Bring them from your other laptop"
     "backup|Backup|optional|Copy this laptop to a USB drive"
     "ai|AI tools|optional|Sign in to opencode and Claude Code"
     "apps|Apps|optional|Sign in to Chrome, Telegram and Discord"
@@ -55,7 +54,6 @@ done_wifi() { [ "$(nmcli -t networking connectivity 2> /dev/null)" = full ]; }
 done_github() { gh auth token --hostname github.com > /dev/null 2>&1; }
 done_keys() { [ -e "$state/did-keys" ]; }
 done_fingerprint() { grep -q ' - #' <<< "$(fingers)"; }
-done_files() { [ "$(restore status 2> /dev/null | jq .paired)" = true ]; }
 done_backup() { [ -s /var/lib/backup-usb/last ]; } # written when a backup has finished
 done_ai() { opencode_ok && claude_ok; }
 done_apps() { [ -e "$state/did-apps" ]; }
@@ -105,58 +103,9 @@ do_password() {
     done
 }
 
-# Strongest first, one line for each network: security, tab, name. nmcli escapes
-# ":" in names, so the name is read last and unescaped.
-networks() {
-    nmcli -t -f SIGNAL,SECURITY,SSID dev wifi list --rescan auto 2> /dev/null | sort -t: -k1,1nr \
-        | awk -F: '{ name = $0; sub(/^[^:]*:[^:]*:/, "", name); gsub(/\\:/, ":", name)
-            if (name != "" && !seen[name]++) print $2 "\t" name }'
-}
-
-# NetworkManager asks password agents again after a wrong password, and Noctalia
-# would open its own box. nmcli answers first while it holds the password in a
-# passwd-file. The profile starts without autoconnect for the same reason, and
-# one that failed is removed. nmcli takes the password as an argument only: it is
-# visible in the process list for a moment, on a laptop with one user.
-join() {
-    local name=$1 security=$2 pass=$3 key=wpa-psk answer ok=0
-    if [[ "$security" == *WPA3* && "$security" != *WPA2* ]]; then key=sae; fi
-    answer=$(mktemp -p "${XDG_RUNTIME_DIR:-/tmp}")
-    printf '802-11-wireless-security.psk:%s\n' "$pass" > "$answer"
-    nmcli connection delete id "$name" > /dev/null 2>&1 || true
-    nmcli connection add type wifi con-name "$name" ssid "$name" connection.autoconnect no \
-        wifi-sec.key-mgmt "$key" wifi-sec.psk "$pass" > /dev/null \
-        && nmcli --wait 25 connection up id "$name" passwd-file "$answer" > /dev/null 2>&1 || ok=1
-    rm -f "$answer"
-    if [ "$ok" = 0 ]; then
-        nmcli connection modify id "$name" connection.autoconnect yes
-    else
-        nmcli connection delete id "$name" > /dev/null 2>&1 || true
-    fi
-    return "$ok"
-}
-
-do_wifi() {
-    local list name security pass
-    echo "Looking for networks."
-    list=$(networks)
-    [ -n "$list" ] || { echo "Nothing found. Check that Wi-Fi is on."; return 1; }
-    name=$(cut -f2- <<< "$list" | gum choose --height 12 --header "") || return 1
-    security=$(awk -F '\t' -v want="$name" '{ n = $0; sub(/^[^\t]*\t/, "", n) } n == want { print $1; exit }' <<< "$list")
-    if [ -z "$security" ]; then
-        nmcli --wait 25 dev wifi connect "$name" > /dev/null || { echo "Could not join $name."; return 1; }
-        return 0
-    fi
-    if [[ "$security" == *802.1X* ]]; then
-        echo "$name also asks for a user name, as work and university networks do."
-        echo "Setup cannot join those. Use another network, or your phone's hotspot, for now."
-        return 1
-    fi
-    pass=$(secret "Password for $name") || return 1
-    [ -n "$pass" ] || return 1
-    echo "Joining $name."
-    join "$name" "$security" "$pass" || { echo "Could not join $name. Check the password."; return 1; }
-}
+# NetworkManager's own list. It also does the networks that ask for a user name,
+# as work and university ones do.
+do_wifi() { nmtui connect; }
 
 do_github() {
     local key="$HOME/.ssh/id_ed25519"
@@ -173,9 +122,9 @@ do_github() {
     # gh does not make an SSH key here, and saving pushes over SSH.
     if [ ! -e "$key" ]; then
         mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
-        ssh-keygen -q -t ed25519 -N "" -C "$(save machine)" -f "$key" || return 1
+        ssh-keygen -q -t ed25519 -N "" -C "$(uname -n)" -f "$key" || return 1
     fi
-    gh ssh-key add "$key.pub" --title "$(save machine)" > /dev/null 2>&1 || true # already there is fine
+    gh ssh-key add "$key.pub" --title "$(uname -n)" > /dev/null 2>&1 || true # already there is fine
     checkout || true # link ~/nixos-config to its history now, not at next login
 }
 
@@ -202,18 +151,6 @@ do_fingerprint() {
     echo "Use your right index finger. Touch and lift until it says enroll-completed."
     echo
     fprintd-enroll || return 1
-}
-
-do_files() {
-    cat << 'FILES'
-Syncthing opens in the browser. Have both laptops on and online.
-
-1. Add Remote Device: the ID of the other laptop. It is there under Actions, Show ID.
-2. Add Folder: the path is ~/Documents. Under Sharing, tick the other laptop.
-3. On the other laptop, accept both questions. The path there is ~/Documents too.
-FILES
-    browse "http://127.0.0.1:8384/"
-    pause "Press Enter when you are done."
 }
 
 do_backup() { backup-setup; }
@@ -329,7 +266,7 @@ case "${1:-}" in
         ;;
     *)
         if declare -F "do_$1" > /dev/null; then "do_$1"; else
-            echo "setup [open | login | status | password | wifi | github | keys | fingerprint | files | backup | ai | apps]" >&2
+            echo "setup [open | login | status | password | wifi | github | keys | fingerprint | backup | ai | apps]" >&2
             exit 2
         fi
         ;;

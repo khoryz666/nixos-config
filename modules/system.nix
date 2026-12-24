@@ -2,18 +2,6 @@
 { config, pkgs, lib, username, ... }:
 let
   firstPassword = "changeme"; # fresh installs only; Setup asks for a new one
-
-  # niri links its own libgbm, which can lag the mesa that provides the system
-  # DRM drivers. A mismatch can black-screen niri when started from a TTY, so
-  # build libgbm from the same mesa source the system uses.
-  niriLibgbm =
-    if pkgs.libgbm.version == pkgs.mesa.version then
-      pkgs.libgbm
-    else
-      pkgs.libgbm.overrideAttrs (_: {
-        version = pkgs.mesa.version;
-        src = pkgs.mesa.src;
-      });
 in
 {
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
@@ -64,7 +52,6 @@ in
   programs.niri = {
     enable = true;
     useNautilus = false; # Luciole is the file chooser, see xdg.portal below
-    package = pkgs.niri.override { libgbm = niriLibgbm; };
   };
   # Login screen in Noctalia's look, on greetd.
   services.displayManager.noctalia-greeter = {
@@ -121,7 +108,7 @@ in
   # Fingerprint for sudo, admin prompts and Noctalia's lock screen, once a
   # finger is added (Setup or Settings). The login screen keeps the password,
   # so a finger alone never opens a laptop that was logged out. greetd runs
-  # login's stack, and Noctalia's lock gets its own (see below). passwd skips
+  # login's stack. Noctalia's lock screen talks to the reader itself. passwd skips
   # the finger too: Setup answers its questions, and it would wait for a touch.
   services.fprintd.enable = true;
   # Lenovo's driver for the Elan reader in the ThinkPad E14 and E15 (04f3:0c4b).
@@ -129,34 +116,35 @@ in
   services.fprintd.tod = { enable = true; driver = pkgs.libfprint-2-tod1-elan; };
   security.pam.services.login.fprintAuth = false;
   security.pam.services.passwd.fprintAuth = false;
-  security.pam.services.noctalia-lock = { };
 
   # Pairing and Wi-Fi passwords go through Noctalia's own agents and panels.
   hardware.bluetooth.enable = true;
 
   # Desktop shell: bar, launcher, notifications, OSD, lock, idle, night light,
   # clipboard history, polkit prompts. Started by niri; config in ../noctalia.
-  programs.noctalia = {
-    enable = true;
-    # 5.7.0 (as in nixos-unstable) for plugin API 60: our desk plugin needs 57
-    # (key repeat in panels). Drop this once nixpkgs here has 5.7.0 or newer.
-    # The lock screen checks passwords against the noctalia-lock PAM service
-    # (default: login), so it can take a fingerprint while login does not.
-    package = (
-      if lib.versionAtLeast pkgs.noctalia.version "5.7.0" then
-        pkgs.noctalia
-      else
-        pkgs.noctalia.overrideAttrs (old: {
-          version = "5.7.0";
-          src = old.src.override {
-            tag = "v5.7.0";
-            hash = "sha256-cYii5OGvs1KscSM72T1zr0BuTxSM6OyaRiGtIzCTwxs=";
-          };
-          patches = [ ]; # nixpkgs' patches are for its older version; 5.7.0 already has them
-          disabledTests = (old.disabledTests or [ ]) ++ [ "noctalia:plugin_file_cache" ]; # broken in 5.7.0
-        })
-    ).overrideAttrs (old: { mesonFlags = (old.mesonFlags or [ ]) ++ [ "-Dpam_service=noctalia-lock" ]; });
-  };
+  programs.noctalia.enable = true;
+
+  # Nix does not read these files, so without this a typo in them would build, be
+  # sent, and take the keys or the panels away. bin/save.sh reads the "broken:" line.
+  system.checks = [
+    (pkgs.runCommand "desktop-config" {
+      nativeBuildInputs = [ config.programs.niri.package config.programs.noctalia.package pkgs.luau ];
+    } ''
+      broken() { echo "broken: $1"; exit 1; }
+      export HOME=$TMPDIR
+      # niri marks the bad line with a dot on the line after it.
+      niri validate -c ${../niri/config.kdl} > out 2>&1 || { cat out
+        broken "niri/config.kdl:$(awk '$2 == "│" { n = $1 } $1 == "·" { exit } END { print n + 0 }' out): niri does not understand this line."; }
+      noctalia config validate ${../noctalia/config.toml} > out 2>&1 || { cat out
+        broken "noctalia/config.toml:$(sed -nE 's/^ERROR [^:]*:([0-9]+):[0-9]+: /\1: /p' out | head -n1)"; }
+      cd ${../noctalia/plugins}
+      for file in $(find * -name '*.luau'); do
+        luau-compile --null "$file" > $TMPDIR/out 2>&1 || { cat $TMPDIR/out
+          broken "noctalia/plugins/$(sed -nE 's/^(\.\/)?([^(]*)\(([0-9]+),[0-9]+\): /\2:\3: /p' $TMPDIR/out | head -n1)"; }
+      done
+      touch $out
+    '')
+  ];
 
   # Win alone opens Open; held with another key it is still Win. niri cannot bind
   # a lone modifier, so a tap sends F18, which niri/config.kdl knows as XF86Launch9.

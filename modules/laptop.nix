@@ -1,4 +1,4 @@
-# Any ThinkPad laptop with UEFI and an NVMe SSD, AMD or Intel. For a model's
+# The laptop itself: a ThinkPad with UEFI and one SSD, AMD or Intel. For a model's
 # own quirks, swap lenovo-thinkpad below for its nixos-hardware profile, such as
 # lenovo-thinkpad-e14-amd or lenovo-thinkpad-t14.
 { nixos-hardware, username, ... }:

@@ -3,7 +3,7 @@
 #
 # INTENT
 # - Answer "give me this file from before" without knowing what a snapshot is.
-# - Runs as the user. hosts/*/default.nix lets the user read the snapshots of
+# - Runs as the user. modules/laptop.nix lets the user read the snapshots of
 #   /home, so no root and no password is needed for one's own files.
 # - Never overwrites. The file as it is now is kept beside the restored one.
 # - Whole-system rollback is a different job: the boot menu does that.
@@ -73,19 +73,12 @@ case "${1:-}" in
         # in modules/software.nix, because the drive is usually unplugged.
         latest=$(find "$snapshots" -mindepth 1 -maxdepth 1 -printf '%T@\n' 2>/dev/null | sort -n | tail -n1 | cut -d. -f1 || true)
         usb=$(cat /var/lib/backup-usb/last 2>/dev/null || true)
-        # A paired laptop gets nothing until Documents is shared with it. This
-        # laptop is listed under the folder too, so sharing means two devices.
-        paired=$(awk '
-            /<folder / { documents = /path="[^"]*\/Documents\/?"/; devices = 0 }
-            documents && /<device id="[^"]+"/ && ++devices > 1 { shared = 1 }
-            /<\/folder>/ { documents = 0 }
-            END { print shared ? "true" : "false" }' "$HOME/.config/syncthing/config.xml" 2>/dev/null || true)
         days=0
         [ -z "$usb" ] || days=$(( ($(date +%s) - $(date -d "$usb" +%s)) / 86400 ))
-        jq -n --arg latest "${latest:-}" --arg usb "$usb" --argjson paired "${paired:-false}" \
+        jq -n --arg latest "${latest:-}" --arg usb "$usb" \
             --argjson days "$days" '
             {snapshot: (if $latest == "" then "" else ($latest | tonumber | strflocaltime("%Y-%m-%d %H:%M")) end),
-             usb: $usb, days: $days, paired: $paired}'
+             usb: $usb, days: $days}'
         ;;
     *) echo "restore list FILE | put COPY FILE | folder PATH | status" >&2; exit 2 ;;
 esac
