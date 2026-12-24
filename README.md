@@ -13,6 +13,7 @@ Edit `~/nixos-config`, then press **Win+S**. Make one change per save, so each o
 | To change | Edit |
 |---|---|
 | programs, Flatpak apps, backups | `modules/software.nix`. Names are at [search.nixos.org](https://search.nixos.org/packages) |
+| a program nixpkgs does not have ready made | `pkgs/` |
 | shortcuts | `niri/config.kdl` |
 | editor, shell, terminal, Git | `helix/`, `nushell/`, `wezterm/`, `git/`. These apply at once |
 | VSCodium | `vscodium/`. Extensions are in `modules/home.nix` |
