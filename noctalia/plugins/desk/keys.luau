@@ -4,7 +4,7 @@
 -- INTENT
 -- - The first screen fits in one look. It is chosen by hand for someone new, so
 --   resist adding to it: a longer list teaches less.
--- - The search covers the first screen and all of niri/config.kdl. Its words come from
+-- - The search covers the first screen and all of niri/config.kdl, and BROWSER below. The words for niri come from
 --   hotkey-overlay-title or from the comment at the end of the line there. Give
 --   every new bind one of the two.
 
@@ -25,6 +25,16 @@ local ESSENTIAL = {
   { "System", {
     { "Win S", "Save the system" }, { "Win B", "Bluetooth" }, { "Win Ctrl V", "Clipboard" }, { "Print", "Screenshot" }, { "Win Alt L", "Lock" },
   } },
+}
+
+-- Vimium, in Firefox and Chrome (modules/software.nix). Search only: type "browser".
+local BROWSER = {
+  { "F", "Browser: show letters on every link, type them to open it" }, { "Shift F", "Browser: open a link in a new tab" },
+  { "?", "Browser: list all keys on the page" }, { "J", "Browser: scroll down" }, { "K", "Browser: scroll up" },
+  { "D", "Browser: half a page down" }, { "U", "Browser: half a page up" }, { "Shift H", "Browser: back" }, { "Shift L", "Browser: forward" },
+  { "O", "Browser: open an address, bookmark or history" }, { "Shift T", "Browser: find an open tab" },
+  { "X", "Browser: close tab" }, { "Shift X", "Browser: reopen closed tab" }, { "G I", "Browser: go to the text box" },
+  { "Esc", "Browser: leave the text box, so these keys work" },
 }
 
 -- XKB names that a person would not recognise on the keyboard.
@@ -49,6 +59,7 @@ local function readAll()
       known[entry[1]] = true
     end
   end
+  table.move(BROWSER, 1, #BROWSER, #out + 1, out)
   local text = noctalia.readFile(CONFIG) or ""
   for line in string.gmatch(text, "[^\n]+") do
     if string.find(line, "^binds {") then
