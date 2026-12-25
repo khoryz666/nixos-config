@@ -118,10 +118,19 @@ community_ids = ["fcitx5", "opencode", "zed"]
 [shell.greeter_sync]
 auto_sync = true
 
-# Lock after 5 minutes idle, screen off after 10 (lock before suspend is on by default).
-[idle.behavior.lock]
+# A moving picture after 5 minutes idle, and any key or mouse then locks. Lock and
+# screen off after 10 (lock before suspend is on by default).
+# It ends by itself once the lock covers it, so it does not run all night.
+# shortcut: only the focused screen moves, start one per output if a second is used.
+[idle.behavior.screensaver]
 enabled = true
 timeout = 300.0
+command = "ghostty --fullscreen=true -e timeout 330 cmatrix"
+resume_command = "noctalia msg session lock; pkill -x cmatrix"
+
+[idle.behavior.lock]
+enabled = true
+timeout = 600.0
 
 [idle.behavior.screen-off]
 enabled = true
