@@ -15,5 +15,5 @@ mouse-hide-while-typing = true
 notify-on-command-finish = unfocused
 notify-on-command-finish-action = no-bell,notify
 notify-on-command-finish-after = 10s
-# niri closes the window, and nushell keeps no work that could be lost.
-confirm-close-surface = false
+# Ask before closing a tab or window, even at an idle prompt.
+confirm-close-surface = always
