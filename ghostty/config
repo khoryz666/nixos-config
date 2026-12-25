@@ -8,6 +8,8 @@ window-padding-balance = true
 # On the right, whenever there is something to scroll back to. That it stays
 # visible is overlay-scrolling in modules/home.nix.
 scrollbar = system
+# No "153 x 36" box in the middle when a tab bar or a niri resize changes the size.
+resize-overlay = never
 mouse-hide-while-typing = true
 # A long command that ends while another window has the keyboard says so.
 notify-on-command-finish = unfocused
