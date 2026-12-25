@@ -102,6 +102,7 @@ binds {
     Win+S hotkey-overlay-title="Save the system" { spawn "noctalia" "msg" "panel-toggle" "hongye/desk:save"; }
     Win+B hotkey-overlay-title="Bluetooth" { spawn "noctalia" "msg" "panel-toggle" "control-center" "bluetooth"; }
     Win+N hotkey-overlay-title="Notices" { spawn "noctalia" "msg" "panel-toggle" "control-center" "notifications"; }
+    Win+A hotkey-overlay-title="Control centre" { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
     Win+Alt+L hotkey-overlay-title="Lock" { spawn "noctalia" "msg" "session" "lock"; }
     // Mint's shortcuts: terminal, home folder, lock.
     Ctrl+Alt+T { spawn "ghostty"; } // Open a terminal
