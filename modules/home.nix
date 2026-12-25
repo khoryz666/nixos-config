@@ -132,6 +132,13 @@ in
     exec = "setup open";
     icon = "preferences-system";
   };
+  # Noctalia's own entry starts the shell, which already runs, so nothing happens.
+  xdg.desktopEntries."dev.noctalia.Noctalia" = {
+    name = "Noctalia";
+    comment = "Settings of the desktop shell";
+    exec = "noctalia msg settings-open";
+    icon = "noctalia";
+  };
   # WhatsApp has no Linux app: the official web version in its own Chrome window.
   xdg.desktopEntries.whatsapp = {
     name = "WhatsApp";

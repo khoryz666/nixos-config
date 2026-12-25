@@ -13,7 +13,7 @@
 const DOES = {
   Win: [["", "Open anything"]], T: [["", "Terminal"]], E: [["", "Files"]], X: [["", "Settings"]],
   S: [["", "Save the system"], ["Shift", "Save from a terminal, with the full diff"]],
-  B: [["", "Bluetooth"]], N: [["", "Notices"]], "/": [["", "Search every key"]],
+  A: [["", "Control centre"]], B: [["", "Bluetooth"]], N: [["", "Notices"]], "/": [["", "Search every key"]],
   Q: [["", "Close the window"]], O: [["", "See everything"]],
   R: [["", "Change the width"], ["Shift", "Change the width, the other way"]],
   F: [["", "Fill the width of the screen"], ["Shift", "Fullscreen"]],
