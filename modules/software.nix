@@ -50,6 +50,12 @@
   # Zotero ready made from zotero.org, so no laptop compiles it. pkgs/zotero.nix
   # says why.
   nixpkgs.overlays = [ (final: _: { zotero = final.callPackage ../pkgs/zotero.nix { inherit zotero-flathub; }; }) ];
+  # Zotero adds its LibreOffice plugin by itself, but only looks in /usr/bin and
+  # /opt, and shows an error if it cannot list /opt. Docker creates that 0711.
+  systemd.tmpfiles.rules = [
+    "L+ /usr/bin/unopkg - - - - ${pkgs.libreoffice}/bin/unopkg"
+    "d /opt 0755 root root -"
+  ];
 
   # Both browsers: DuckDuckGo, an ad blocker, and Vimium for every link by
   # keyboard (`?` on a page lists its keys). No telemetry, promotions or saved
