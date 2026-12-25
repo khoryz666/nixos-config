@@ -273,5 +273,11 @@ binds {
     Win+Shift+P { power-off-monitors; } // Turn the screen off until you press a key
 }
 
+// Closing the lid no longer sleeps (modules/laptop.nix), so lock here. niri turns
+// the laptop screen off by itself.
+switch-events {
+    lid-close { spawn "noctalia" "msg" "session" "lock"; }
+}
+
 // Focus ring, border and tab colours from the wallpaper, written by Noctalia.
 include optional=true "noctalia.kdl"

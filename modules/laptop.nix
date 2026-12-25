@@ -15,6 +15,11 @@
   # change amd to intel.
   hardware.cpu.amd.updateMicrocode = true;
 
+  # Closing the lid keeps everything running, screen off and locked (lid-close in
+  # niri/config.kdl). On battery it still sleeps after half an hour idle, see
+  # noctalia/config.toml.
+  services.logind.settings.Login.HandleLidSwitch = "ignore";
+
   # Timeshift-style snapshots: hourly/daily/weekly/monthly timelines for the
   # system and home, with old ones cleaned up. The .snapshots subvolumes come
   # from disk.nix. Run `sudo snapper -c root list` to see them.
