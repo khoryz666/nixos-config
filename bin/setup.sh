@@ -29,7 +29,7 @@ STEPS=(
     "fingerprint|Fingerprint|optional|Unlock and approve with a touch"
     "backup|Backup|optional|Copy this laptop to a USB drive"
     "ai|AI tools|optional|Sign in to opencode and Claude Code"
-    "apps|Apps|optional|Sign in to Chrome, Telegram and Discord"
+    "apps|Apps|optional|Sign in to Telegram and Discord"
 )
 
 # ------------------------------------------------------------------ is it done
@@ -165,7 +165,7 @@ do_ai() {
 
 do_apps() {
     local app
-    for app in google-chrome-stable Telegram discord; do
+    for app in Telegram discord; do
         setsid -f "$app" > /dev/null 2>&1 < /dev/null || true
     done
     echo "They open beside this window. Win Left comes back here."

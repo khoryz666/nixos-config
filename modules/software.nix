@@ -51,16 +51,60 @@
   # says why.
   nixpkgs.overlays = [ (final: _: { zotero = final.callPackage ../pkgs/zotero.nix { inherit zotero-flathub; }; }) ];
 
-  # Vimium in both browsers: every link by keyboard. `?` on a page lists its keys.
+  # Both browsers: DuckDuckGo, an ad blocker, and Vimium for every link by
+  # keyboard (`?` on a page lists its keys). No telemetry, promotions or saved
+  # passwords. They already follow the day and night theme.
   programs.firefox = {
     enable = true;
-    policies.ExtensionSettings."{d7742d87-e61d-4b78-b8a1-b469842139fa}" = {
-      installation_mode = "force_installed";
-      install_url = "https://addons.mozilla.org/firefox/downloads/latest/vimium-ff/latest.xpi";
+    policies = {
+      ExtensionSettings = lib.mapAttrs (_: slug: {
+        installation_mode = "force_installed";
+        install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
+      }) {
+        "{d7742d87-e61d-4b78-b8a1-b469842139fa}" = "vimium-ff";
+        "uBlock0@raymondhill.net" = "ublock-origin";
+      };
+      SearchEngines.Default = "DuckDuckGo";
+      EnableTrackingProtection.Category = "strict"; # a broken site: the shield in the address bar
+      DisableTelemetry = true;
+      DisableFirefoxStudies = true;
+      OfferToSaveLogins = false;
+      DisplayBookmarksToolbar = "newtab";
+      FirefoxHome = {
+        Search = true; TopSites = true;
+        SponsoredTopSites = false; Highlights = false; Stories = false; SponsoredStories = false;
+      };
+      FirefoxSuggest = { SponsoredSuggestions = false; ImproveSuggest = false; };
+      UserMessaging = { ExtensionRecommendations = false; FeatureRecommendations = false; SkipOnboarding = true; };
     };
   };
   # Policies only, no Chromium: Google Chrome reads them too.
-  programs.chromium = { enable = true; extensions = [ "dbepggeogbaibhgnhhndojpepiihcmeb" ]; };
+  programs.chromium = {
+    enable = true;
+    extensions = [
+      "dbepggeogbaibhgnhhndojpepiihcmeb" # Vimium
+      "ddkjiahejlhfcafbddmgiahcphecmpfh" # uBlock Origin Lite, Chrome no longer runs the full one
+    ];
+    defaultSearchProviderEnabled = true;
+    defaultSearchProviderSearchURL = "https://duckduckgo.com/?q={searchTerms}";
+    defaultSearchProviderSuggestURL = "https://duckduckgo.com/ac/?q={searchTerms}&type=list";
+    extraOpts = {
+      DefaultSearchProviderName = "DuckDuckGo";
+      DefaultSearchProviderKeyword = "duckduckgo.com";
+      BrowserSignin = 0; # else signing in to Gmail signs in Chrome too. Firefox never does this
+      PasswordManagerEnabled = false;
+      MetricsReportingEnabled = false;
+      UrlKeyedAnonymizedDataCollectionEnabled = false; # sends visited addresses to Google
+      PromotionsEnabled = false;
+      DefaultBrowserSettingEnabled = false; # Firefox is, see home.nix
+      NTPCardsVisible = false;
+    };
+    # Only defaults, so Chrome's settings can still turn them off for a site that breaks.
+    extraOptsRecommended = {
+      BlockThirdPartyCookies = true;
+      HttpsOnlyMode = "force_balanced_enabled";
+    };
+  };
   programs.steam.enable = true;
 
   # Rootless Podman and rootful Docker side by side: `podman` and `docker` are
