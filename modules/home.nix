@@ -180,11 +180,12 @@ in
 
 
   # ~/Downloads, ~/Documents and friends exist from the first login. There is
-  # no ~/Desktop: apps that save to the desktop save to ~/Documents instead.
+  # no ~/Desktop: $HOME is how XDG says "none". Pointing it at ~/Documents made
+  # Luciole label that folder Desktop and drop Documents from the sidebar.
   xdg.userDirs = {
     enable = true;
     createDirectories = true;
-    desktop = "${config.home.homeDirectory}/Documents";
+    desktop = config.home.homeDirectory;
   };
 
   # direnv + nix-direnv. The nushell hook lives in ../nushell/config.nu because
