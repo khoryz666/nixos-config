@@ -51,7 +51,16 @@
   # says why.
   nixpkgs.overlays = [ (final: _: { zotero = final.callPackage ../pkgs/zotero.nix { inherit zotero-flathub; }; }) ];
 
-  programs.firefox.enable = true;
+  # Vimium in both browsers: every link by keyboard. `?` on a page lists its keys.
+  programs.firefox = {
+    enable = true;
+    policies.ExtensionSettings."{d7742d87-e61d-4b78-b8a1-b469842139fa}" = {
+      installation_mode = "force_installed";
+      install_url = "https://addons.mozilla.org/firefox/downloads/latest/vimium-ff/latest.xpi";
+    };
+  };
+  # Policies only, no Chromium: Google Chrome reads them too.
+  programs.chromium = { enable = true; extensions = [ "dbepggeogbaibhgnhhndojpepiihcmeb" ]; };
   programs.steam.enable = true;
 
   # Rootless Podman and rootful Docker side by side: `podman` and `docker` are
