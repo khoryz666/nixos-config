@@ -110,6 +110,26 @@ in
     fi
   '';
 
+  # LibreOffice with ribbon tabs, as in WPS Office. It rewrites its settings file
+  # itself, so this only adds what is missing: View > User Interface still wins.
+  # Close LibreOffice before a save, or it writes its old settings back on exit.
+  home.activation.libreofficeTabs = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ -z "''${DRY_RUN:-}" ]; then
+      xcu="${config.xdg.configHome}/libreoffice/4/user/registrymodifications.xcu"
+      if [ ! -s "$xcu" ]; then
+        mkdir -p "''${xcu%/*}"
+        printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<oor:items xmlns:oor="http://openoffice.org/2001/registry">' '</oor:items>' > "$xcu"
+      fi
+      modes=/org.openoffice.Office.UI.ToolbarMode
+      for app in Writer Calc Impress Draw; do
+        for at in "$modes\"><prop oor:name=\"Active$app\"" \
+          "$modes/Applications/org.openoffice.Office.UI.ToolbarMode:Application['$app']\"><prop oor:name=\"Active\""; do
+          grep -qF "$at" "$xcu" || sed -i "s|</oor:items>|<item oor:path=\"$at oor:op=\"fuse\"><value>notebookbar.ui</value></prop></item>\n&|" "$xcu"
+        done
+      done
+    fi
+  '';
+
   # Login: attach the checkout to GitHub history. Nothing is pushed or
   # installed without Win+S.
   systemd.user.services.nixos-config-checkout = {
