@@ -51,6 +51,8 @@ write_progress() {
         '{state: $state, step: $step, name: $name, began: $began, pending: ($pending == 1)} + $extra' \
         > "$progress.tmp"
     mv "$progress.tmp" "$progress"
+    # Shows it at once. If this fails, the desk service still looks every two seconds.
+    timeout 1 noctalia msg plugin hongye/desk:service all progress > /dev/null 2>&1 || true
 }
 
 at() {

@@ -1,0 +1,88 @@
+--- a/src/auth/fingerprint_authenticator.cpp
++++ b/src/auth/fingerprint_authenticator.cpp
+@@ -28,6 +28,8 @@
+   constexpr auto kLoginManagerInterface = "org.freedesktop.login1.Manager";
+ 
+   constexpr auto kActivityRetryInterval = std::chrono::seconds(30);
++  // libfprint cuts a reader off after about three minutes of scanning.
++  constexpr auto kScanLimit = std::chrono::seconds(60);
+   constexpr int kMaxRetries = 3;
+   constexpr auto kRetryDelay = std::chrono::milliseconds(250);
+ 
+@@ -270,6 +272,19 @@
+           m_retries++;
+         }
+         emitStatus(i18n::tr("auth.fingerprint.ready"), false);
++        // Rest the reader until the next key, click or screen wake (retryOnActivity). Asynchronous,
++        // because a reader can take seconds to cancel. m_abort drops any status sent meanwhile.
++        m_retryTimer.start(kScanLimit, [this] {
++          m_abort = true;
++          m_device->callMethodAsync("VerifyStop")
++              .onInterface(kDeviceInterface)
++              .uponReplyInvoke([this](std::optional<sdbus::Error> /*error*/) {
++                m_verifying = false;
++                m_disconnected = true;
++                m_nextActivityRetry = {};
++                emitStatus({}, false);
++              });
++        });
+       });
+ }
+ 
+@@ -301,7 +316,7 @@
+ }
+ 
+ void FingerprintAuthenticator::handleVerifyStatus(const std::string& result, bool done) {
+-  if (!m_active) {
++  if (!m_active || m_abort) {
+     return;
+   }
+   if (m_sleeping) {
+@@ -362,7 +377,10 @@
+     stopVerify();
+     ownsRestart = true;
+     if (m_retries >= kMaxRetries) {
+-      emitStatus(i18n::tr("auth.fingerprint.too-many-attempts"), true);
++      // Older fprintd reports the thermal cutoff this way. No finger failed, so let activity try again.
++      m_abort = true;
++      m_disconnected = true;
++      emitStatus(i18n::tr("auth.fingerprint.error"), true);
+     } else {
+       emitStatus(i18n::tr("auth.fingerprint.error"), true);
+       m_retryTimer.start(kRetryDelay, [this] { startVerify(true); });
+--- a/tests/fingerprint_authenticator_integration_test.cpp
++++ b/tests/fingerprint_authenticator_integration_test.cpp
+@@ -278,6 +278,25 @@
+     TEST_CHECK(fake.accepted("VerifyStart", self) == 5);
+   }
+ 
++  void activityRetriesAfterUnknownErrors() {
++    FakeFprintd fake;
++    SystemBus bus;
++    FingerprintAuthenticator auth(bus);
++    const std::string self = bus.connection().getUniqueName();
++    armAndWaitForVerify(auth, bus, fake, self);
++    for (int starts = 2; starts <= 4; ++starts) {
++      fake.emitVerifyStatus("verify-unknown-error", true);
++      drainUntil(bus, [&] { return fake.accepted("VerifyStart", self) == starts; });
++      settle(bus);
++    }
++    fake.emitVerifyStatus("verify-unknown-error", true);
++    drainUntil(bus, [&] { return fake.calls("VerifyStop", self) == 4; });
++    settle(bus);
++    TEST_CHECK(fake.accepted("VerifyStart", self) == 4);
++    auth.retryOnActivity();
++    drainUntil(bus, [&] { return fake.accepted("VerifyStart", self) == 5; });
++  }
++
+   void foreignClaimIsLeftAlone() {
+     FakeFprintd fake;
+     auto foreign = sdbus::createSessionBusConnection();
+@@ -343,6 +362,7 @@
+   matchedVerifyReleasesClaimOnStop();
+   activityRetriesDisconnectOnce();
+   activityPreservesMatchRetryLimit();
++  activityRetriesAfterUnknownErrors();
+   foreignClaimIsLeftAlone();
+   stopAfterDeviceRemovalIsBounded();
+   stopAfterServiceExitIsBounded();

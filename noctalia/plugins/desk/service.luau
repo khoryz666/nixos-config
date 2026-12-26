@@ -117,6 +117,11 @@ noctalia.state.watch("refresh", function()
   readStatus()
 end)
 
+-- Sent by bin/save.sh when the progress file changes.
+function onIpc()
+  readProgress()
+end
+
 noctalia.setUpdateInterval(2000)
 function update()
   readProgress()
