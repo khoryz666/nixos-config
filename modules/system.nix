@@ -128,7 +128,16 @@ in
 
   # Desktop shell: bar, launcher, notifications, OSD, lock, idle, night light,
   # clipboard history, polkit prompts. Started by niri; config in ../noctalia.
-  programs.noctalia.enable = true;
+  # The patch rests the fingerprint reader after a minute on the lock screen, until
+  # a key, a click or the screen waking. Without it the reader overheats after
+  # about three minutes, and stays off until the next lock. It makes Noctalia
+  # compile here. If an update fails on it, see whether Noctalia fixed this itself.
+  programs.noctalia = {
+    enable = true;
+    package = pkgs.noctalia.overrideAttrs (old: {
+      patches = (old.patches or [ ]) ++ [ ../pkgs/noctalia-fingerprint-rest.patch ];
+    });
+  };
 
   # Nix does not read these files, so without this a typo in them would build, be
   # sent, and take the keys or the panels away. bin/save.sh reads the "broken:" line.
