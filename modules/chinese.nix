@@ -38,7 +38,7 @@ in
   };
 
   # Rime writes its build, learned words and the grammar model into this
-  # folder, so only these files are linked. Rime rebuilds itself when fcitx5 starts.
+  # folder, so only these files are linked.
   home-manager.users.${username} = {
     # Candidate window: the "noctalia" theme, which Noctalia writes from the
     # wallpaper's colours and which highlights the chosen word. This is the
@@ -58,10 +58,22 @@ in
       "fcitx5/rime/default.yaml".source = "${pkgs.rime-wanxiang}/share/rime-data/wanxiang_suggested_default.yaml";
       # English punctuation (, . ?) while typing Chinese. Ctrl+Shift+3 switches it.
       # @1 is ascii_punct, the second switch in wanxiang.schema.yaml.
-      "fcitx5/rime/wanxiang.custom.yaml".text = ''
-        patch:
-          "switches/@1/reset": 1
-      '';
+      # Rime spots changes by file date, and Nix dates everything 1970, so the old
+      # build has to be cleared by hand. The store path makes upgrades count too.
+      "fcitx5/rime/wanxiang.custom.yaml" = {
+        text = ''
+          # ${pkgs.rime-wanxiang}
+          patch:
+            "switches/@1/reset": 1
+        '';
+        onChange = ''
+          rm -f "$HOME"/.local/share/fcitx5/rime/build/*.yaml
+          touch "$HOME/.local/share/fcitx5/rime" # a newer folder makes Rime check its build at login
+          # Redeploy now if fcitx5 is running; fcitx5-remote -r does not do it.
+          XDG_RUNTIME_DIR="/run/user/$(id -u)" ${pkgs.systemd}/bin/busctl --user call org.fcitx.Fcitx5 /controller \
+            org.fcitx.Fcitx.Controller1 SetConfig sv "fcitx://config/addon/rime/deploy" s "" || true
+        '';
+      };
     };
     systemd.user.services.rime-gram = {
       Unit.Description = "Download the Rime grammar model";
