@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# One-time setup of the USB backup drive, started from Setup or Settings. After
-# this, a daily timer backs up whenever the drive is plugged in.
+# One-time setup of a USB backup drive, started from Setup or Settings. After
+# this, a backup starts whenever the drive is plugged in.
+#   backup-setup         the laptop, on a drive named backup
+#   backup-setup phone   an Android phone, on a drive named phone
 #
 # INTENT
 # - The password goes to /etc/restic, never to this repo.
@@ -9,27 +11,32 @@
 # - Doing this again repairs a wrong password.
 set -euo pipefail
 
-drive=/dev/disk/by-label/backup
-repo=/mnt/backup/restic
-file=/etc/restic/password
+# The phone is only readable by the user, so its backup and password are the user's.
+case "${1:-}" in
+    "") name=backup; file=/etc/restic/password; unit=restic-backups-usb; owner=root ;;
+    phone) name=phone; file=/etc/restic/phone-password; unit=restic-backups-phone; owner=$USER ;;
+    *) echo "backup-setup [phone]" >&2; exit 2 ;;
+esac
+drive=/dev/disk/by-label/$name
+repo=/mnt/$name/restic
 
 # The drive first: a password without a backup must not look like a finished setup.
 if [ ! -e "$drive" ]; then
-    cat << 'TEXT'
-Plug in the backup drive. If you have used it for backups before, press Enter.
+    cat << TEXT
+Plug in the $name drive. If you have used it for backups before, press Enter.
 
 A new drive is prepared once, in Disks, which opens beside this window. This
 erases the drive.
 
 1. Choose the USB drive on the left. Check its name and size.
 2. Under Volumes, open the menu with the gears and choose Format Partition.
-3. Volume Name: backup. Type: Internal disk for use with Linux systems only (Ext4).
+3. Volume Name: $name. Type: Internal disk for use with Linux systems only (Ext4).
 4. When it is done, come back here with Win Left.
 TEXT
     setsid -f gnome-disks > /dev/null 2>&1 < /dev/null || true
     printf '\nPress Enter when the drive is ready. '
     read -r _ || exit 1
-    [ -e "$drive" ] || { echo "There is no drive named backup yet. Do this again when there is."; exit 1; }
+    [ -e "$drive" ] || { echo "There is no drive named $name yet. Do this again when there is."; exit 1; }
 fi
 
 # opens <password file>: 0 it opens the backup, 12 wrong password, else a fault.
@@ -37,7 +44,7 @@ opens() { sudo "$(command -v restic)" -r "$repo" --password-file "$1" --no-cache
 
 store() {
     sudo install -d -m 755 /etc/restic
-    sudo install -m 600 /dev/null "$file.new"
+    sudo install -m 600 -o "$owner" /dev/null "$file.new"
     printf '%s\n' "$1" | sudo tee "$file.new" > /dev/null
 }
 
@@ -72,14 +79,22 @@ elif [ ! -s "$file" ]; then
     sudo mv "$file.new" "$file"
 fi
 
+if [ "$name" = phone ]; then
+    sudo install -d -o "$owner" "$repo"
+    echo "Plug in the phone, unlock it and choose File transfer on it."
+fi
 echo "Backing up. The first time takes a while."
-sudo systemctl start restic-backups-usb || {
-    sudo systemctl status --no-pager restic-backups-usb
+sudo systemctl start "$unit" || {
+    sudo systemctl status --no-pager "$unit"
     exit 1
 }
 
 echo
 echo "Backup finished."
 echo "Restore everything with:"
-echo "  sudo mount /dev/disk/by-label/backup /mnt/backup"
-echo "  sudo restic -r /mnt/backup/restic restore latest --target /"
+if [ "$name" = phone ]; then
+    echo "  restic -r $repo restore latest --target ~/Phone"
+else
+    echo "  sudo mount $drive /mnt/backup"
+    echo "  sudo restic -r $repo restore latest --target /"
+fi

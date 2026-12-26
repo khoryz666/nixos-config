@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# bin/phone.sh against folders that stand in for the phone and two drives.
+# Moving deletes files, so what must stay on the phone is checked too.
+set -euo pipefail
+script=$(realpath "$(dirname "$0")/../bin/phone.sh")
+t=$(mktemp -d)
+trap 'rm -rf "$t"' EXIT
+export T=$t HOME=$t/home XDG_RUNTIME_DIR=$t/run PATH="$t/bin:$PATH"
+phone="$t/run/gvfs/mtp:host=Test_Phone/Internal shared storage"
+mkdir -p "$t"/{bin,home,disk} "$phone"/{DCIM/Camera,Download,Android/data/app,Android/media/com.chat/Chat/Media/Images/Sent}
+
+fake() { cat > "$t/bin/$1"; chmod +x "$t/bin/$1"; }
+fake gio <<< $'#!/usr/bin/env bash\necho "  activation_root=mtp://Test_Phone/"'
+fake sleep <<< $'#!/usr/bin/env bash\nexit 0'
+fake notify-send <<< $'#!/usr/bin/env bash\nexit 0'
+fake udisksctl <<< $'#!/usr/bin/env bash\nexit 0'
+fake lsblk <<'LSBLK'
+#!/usr/bin/env bash
+case "$*" in
+*MOUNTPOINT*/dev/b) echo "$T/disk" ;;
+*) echo '{"blockdevices": [
+    {"name": "/dev/in", "uuid": "IN", "label": "root", "size": "1T", "fstype": "ext4", "tran": "nvme"},
+    {"name": "/dev/l", "uuid": "L", "label": "backup", "size": "1T", "fstype": "ext4", "tran": "usb"},
+    {"name": "/dev/a", "uuid": "A", "label": "phone", "size": "64G", "fstype": "exfat", "tran": "usb"},
+    {"name": "/dev/disk", "uuid": null, "label": null, "size": "2T", "fstype": null, "tran": "usb", "children": [
+        {"name": "/dev/b", "uuid": "B", "label": "Big, disk", "size": "2T", "fstype": "ntfs", "tran": null}]}]}' ;;
+esac
+LSBLK
+# Picks the first line that holds $PICK. Records what was offered.
+fake gum <<'GUM'
+#!/usr/bin/env bash
+if [ "$1" = confirm ]; then exit "${ANSWER:-0}"; fi
+tee -a "$T/offered" | grep -F -- "$PICK" | head -n1 | cut -f2
+GUM
+fail() { echo "FAILED: $1" >&2; exit 1; }
+have() { [ -f "$1" ] || fail "missing $1"; }
+gone() { [ ! -e "$1" ] || fail "should not exist: $1"; }
+
+echo photo > "$phone/DCIM/Camera/it's a [1] photo.jpg"
+echo loose > "$phone/Download/loose.pdf"
+echo secret > "$phone/Android/data/app/cache"
+echo sent > "$phone/Android/media/com.chat/Chat/Media/Images/Sent/a.jpg"
+
+[ "$(bash "$script" path)" = "$t/run/gvfs/mtp:host=Test_Phone" ] || fail "did not find the phone"
+mv "$t/run/gvfs" "$t/run/away"
+if PHONE_TRIES=1 bash "$script" path > /dev/null 2>&1; then fail "found a phone that is not there"; fi
+mv "$t/run/away" "$t/run/gvfs"
+
+# "Move" picks the drive, then the folder: both hold the text in PICK.
+echo other > "$phone/Download/disk.pdf"
+if ANSWER=1 PICK=disk bash "$script" move > /dev/null 2>&1; then fail "moved without a yes"; fi
+have "$phone/Download/disk.pdf"
+mkdir "$phone/DCIM/disk"; echo a > "$phone/DCIM/disk/a.jpg"
+: > "$t/offered"
+PICK=disk bash "$script" move > /dev/null
+! grep -qE 'root|backup|phone' "$t/offered" || fail "offered a drive with another job"
+grep -q 'Chat/Media/Images' "$t/offered" || fail "chat media is not offered"
+gone "$phone/DCIM/disk/a.jpg"; have "$phone/DCIM/Camera/it's a [1] photo.jpg"; have "$phone/Download/disk.pdf"
+[ "$(cat "$t"/disk/Phone\ files/*/Internal\ shared\ storage/DCIM/disk/a.jpg)" = a ] || fail "the moved file is wrong"
+
+# A phone without chat apps works too.
+rm -r "$phone/Android/media"; echo c > "$phone/DCIM/disk/c.jpg"
+PICK=disk bash "$script" move > /dev/null; gone "$phone/DCIM/disk/c.jpg"
+
+# A copy that fails must delete nothing.
+echo b > "$phone/DCIM/disk/b.jpg"
+fake rsync <<< $'#!/usr/bin/env bash\nexit 23'
+if PICK=disk bash "$script" move > /dev/null 2>&1; then fail "a failed copy passed"; fi
+have "$phone/DCIM/disk/b.jpg"
+echo "Finding a phone and moving files work."

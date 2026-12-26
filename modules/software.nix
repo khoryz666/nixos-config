@@ -1,5 +1,10 @@
 # Programs, containers, backups, printing and AppImage support.
-{ pkgs, lib, username, zotero-flathub, ... }:
+{ config, pkgs, lib, username, zotero-flathub, ... }:
+let
+  # Notes when a backup finished, in /var/lib/<name>/last.
+  stamp = name: pkgs.writeShellScript "${name}-stamp" "${pkgs.coreutils}/bin/date '+%Y-%m-%d %H:%M' > /var/lib/${name}/last";
+  phone = "/etc/profiles/per-user/${username}/bin/phone"; # bin/phone.sh, from home.nix
+in
 {
   environment.systemPackages = with pkgs; [
     # Helix language servers (see helix/languages.toml) and the Wayland clipboard
@@ -170,7 +175,45 @@
     # unplugged, so it cannot be asked.
     serviceConfig = {
       StateDirectory = "backup-usb";
-      ExecStartPost = "${pkgs.writeShellScript "backup-stamp" "${pkgs.coreutils}/bin/date '+%Y-%m-%d %H:%M' > /var/lib/backup-usb/last"}";
+      ExecStartPost = "${stamp "backup-usb"}";
+    };
+  };
+
+  # The same for an Android phone, on a drive of its own labelled "phone". Only
+  # the user can read a phone (it is mounted in their session), so this runs as
+  # the user. No timer: the phone must be unlocked by hand, see bin/phone.sh.
+  fileSystems."/mnt/phone" = {
+    device = "/dev/disk/by-label/phone";
+    fsType = "ext4";
+    options = [ "nofail" "x-systemd.automount" "x-systemd.device-timeout=10" "x-systemd.idle-timeout=30" ];
+  };
+  services.restic.backups.phone = {
+    user = username;
+    initialize = true;
+    repository = "/mnt/phone/restic";
+    passwordFile = "/etc/restic/phone-password";
+    dynamicFilesFrom = "${phone} path";
+    backupCleanupCommand = "${phone} told || true";
+    exclude = [
+      "/run/user/*/gvfs/*/*/Android/data" # Android does not let anyone read these two
+      "/run/user/*/gvfs/*/*/Android/obb"
+      ".thumbnails"
+      ".trashed-*"
+    ];
+    extraBackupArgs = [ "--ignore-ctime" "--ignore-inode" ]; # both change each time a phone is plugged in
+    pruneOpts = [ "--keep-daily 7" "--keep-weekly 4" "--keep-monthly 6" ];
+    timerConfig = null;
+  };
+  systemd.services.restic-backups-phone = {
+    wantedBy = [ "dev-disk-by\\x2dlabel-phone.device" ];
+    unitConfig.ConditionPathExists = [
+      "/dev/disk/by-label/phone"
+      "/etc/restic/phone-password"
+    ];
+    environment.GIO_EXTRA_MODULES = "${config.services.gvfs.package}/lib/gio/modules"; # lets gio see phones
+    serviceConfig = {
+      StateDirectory = "backup-phone";
+      ExecStartPost = "${stamp "backup-phone"}";
     };
   };
 

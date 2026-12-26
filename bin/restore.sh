@@ -69,16 +69,19 @@ case "${1:-}" in
         exit 1
         ;;
     status)
-        # Read by the Backups panel. The stamp is written by the backup service
-        # in modules/software.nix, because the drive is usually unplugged.
+        # Read by the Backups panel. The stamps are written by the backup services
+        # in modules/software.nix, because the drives are usually unplugged.
         latest=$(find "$snapshots" -mindepth 1 -maxdepth 1 -printf '%T@\n' 2>/dev/null | sort -n | tail -n1 | cut -d. -f1 || true)
         usb=$(cat /var/lib/backup-usb/last 2>/dev/null || true)
         days=0
         [ -z "$usb" ] || days=$(( ($(date +%s) - $(date -d "$usb" +%s)) / 86400 ))
+        phone=$(cat /var/lib/backup-phone/last 2>/dev/null || true)
+        phone_days=0
+        [ -z "$phone" ] || phone_days=$(( ($(date +%s) - $(date -d "$phone" +%s)) / 86400 ))
         jq -n --arg latest "${latest:-}" --arg usb "$usb" \
-            --argjson days "$days" '
+            --argjson days "$days" --arg phone "$phone" --argjson phone_days "$phone_days" '
             {snapshot: (if $latest == "" then "" else ($latest | tonumber | strflocaltime("%Y-%m-%d %H:%M")) end),
-             usb: $usb, days: $days}'
+             usb: $usb, days: $days, phone: $phone, phoneDays: $phone_days}'
         ;;
     *) echo "restore list FILE | put COPY FILE | folder PATH | status" >&2; exit 2 ;;
 esac

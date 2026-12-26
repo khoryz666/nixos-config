@@ -19,6 +19,10 @@ jobs:
         run: |
           sudo apt-get install -y -q btrfs-progs
           sudo bash tests/factory-reset.sh
+      - name: test finding a phone and moving files off it
+        run: |
+          sudo apt-get install -y -q gawk rsync
+          bash tests/phone.sh
       - uses: cachix/install-nix-action@v31
       - name: test saving
         run: nix shell --inputs-from . nixpkgs#gitleaks -c bash tests/save.sh

@@ -75,6 +75,8 @@ case "${1:-}" in
     diff) setsid -f ghostty -e save show "${2:?save}" > /dev/null 2>&1 ;;
     log) setsid -f ghostty -e save log > /dev/null 2>&1 ;;
     backup) in_terminal "backup-setup" ;;
+    phone-backup) in_terminal "backup-setup phone" ;;
+    phone-move) in_terminal "phone move" ;;
     keys) desk keys ;;
     setup) setup open ;;
     reset) factory-reset < /dev/null ;;

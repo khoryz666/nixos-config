@@ -26,6 +26,8 @@ M.rows = {
 
   { id = "backups", group = 4, name = "Backups", also = "usb copy" },
   { id = "restore", group = 4, name = "Restore a file", also = "snapshot undelete recover" },
+  { id = "phone-backup", group = 4, name = "Back up phone", also = "android usb copy" },
+  { id = "phone-move", group = 4, name = "Move phone files", also = "android photos extract space hard drive" },
   { id = "password", group = 4, name = "Password", also = "login" },
   { id = "fingerprint", group = 4, name = "Fingerprint", value = "fingerprint", also = "finger touch" },
 

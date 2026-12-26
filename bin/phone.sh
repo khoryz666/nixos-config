@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+# phone: find an Android phone for its backup, or move files off it to make room.
+#
+# INTENT
+# - Plain file transfer (MTP) over the cable. It needs no developer settings, so
+#   it works on any Android phone. App data, texts and contacts are out of reach.
+# - The backup itself is a restic service in modules/software.nix, like the
+#   laptop's, set up by bin/backup-setup.sh. It calls `phone path` and `phone told`.
+# - The two backup drives are never offered for moved files.
+# - Move deletes from the phone, so each file is read again on both sides and
+#   compared first. One that differs or fails stays on the phone. Each move has
+#   its own folder, so two files with one name cannot replace each other.
+#
+# DEBUG: `ls $XDG_RUNTIME_DIR/gvfs` is the phone as folders.
+set -euo pipefail
+
+# The backup service has the user's name but not the user's session.
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+stop() { echo "$1" >&2; exit 1; }
+
+# Prints the folder the phone is mounted on. It holds one folder for each storage.
+find_phone() {
+    local uri root
+    uri=$(gio mount -li | sed -n 's/.*activation_root=\(mtp:[^ ]*\).*/\1/p' | head -n1)
+    [ -n "$uri" ] || stop "No phone found. Plug it in, unlock it and choose File transfer on it."
+    gio mount "$uri" > /dev/null 2>&1 || true # fails when it is mounted already
+    root=$(find "$XDG_RUNTIME_DIR/gvfs" -mindepth 1 -maxdepth 1 -name 'mtp:host=*' -print -quit)
+    [ -n "$root" ] && [ -n "$(ls -A "$root")" ] \
+        || stop "The phone does not answer. Unlock it, plug it in again and choose File transfer."
+    printf '%s' "$root"
+}
+
+# USB drives as "uuid <tab> device <tab> name", without the two backup drives.
+drives() {
+    lsblk -Jpo NAME,UUID,LABEL,SIZE,FSTYPE,TRAN | jq -r '
+        .blockdevices[] | select(.tran == "usb") | recurse(.children[]?)
+        | select(.uuid and .fstype and .fstype != "crypto_LUKS" and .label != "backup" and .label != "phone")
+        | [.uuid, .name, "\(.label // "No name"), \(.size)"] | @tsv'
+}
+
+# choose_drive <question> <list>: prints the uuid.
+choose_drive() {
+    [ -n "$2" ] || stop "No drive found. Plug it in. If it is encrypted, unlock it in Settings, USB drives."
+    awk -F '\t' '{ print $3 "\t" $1 }' <<< "$2" | gum choose --header "$1" --label-delimiter $'\t'
+}
+
+# open_drive <uuid> <list>: mounts it if needed. Sets device and folder.
+open_drive() {
+    device=$(awk -F '\t' -v uuid="$1" '$1 == uuid { print $2; exit }' <<< "$2")
+    folder=$(lsblk -no MOUNTPOINT "$device" | head -n1)
+    if [ -z "$folder" ]; then
+        udisksctl mount -b "$device" > /dev/null
+        folder=$(lsblk -no MOUNTPOINT "$device" | head -n1)
+    fi
+    [ -n "$folder" ] && [ -w "$folder" ] || stop "The drive cannot be written to."
+}
+
+close_drive() {
+    sync -f "$folder"
+    if udisksctl unmount -b "$device" > /dev/null 2>&1; then
+        echo "You can unplug the drive."
+    else
+        echo "The drive is still in use. Eject it before you unplug it."
+    fi
+}
+
+# FAT and exFAT keep times to two seconds.
+copy() { rsync -rt --modify-window=2 --info=progress2 "$@"; }
+
+# For the backup service, which starts when its drive is plugged in. The phone may
+# come later or still be locked, so it gets ten minutes.
+path() {
+    local root try
+    for try in $(seq "${PHONE_TRIES:-120}"); do
+        if root=$(find_phone 2> /dev/null); then
+            printf '%s\n' "$root"
+            return
+        fi
+        [ "$try" != 1 ] || notify-send "Phone backup is waiting" "Plug in the phone, unlock it and choose File transfer." || true
+        sleep 5
+    done
+    stop "No phone in ten minutes."
+}
+
+# The service ends with this. systemd sets SERVICE_RESULT.
+told() {
+    if [ "${SERVICE_RESULT:-}" = success ]; then
+        notify-send "Phone backed up" "You can unplug the phone now, and the drive in a minute."
+    else
+        notify-send -u critical "Phone not backed up" "Unlock it, choose File transfer, then plug the drive in again."
+    fi
+}
+
+move() {
+    local root list uuid picked count size to
+    root=$(find_phone)
+    list=$(drives)
+    uuid=$(choose_drive "Move files to which drive?" "$list")
+    open_drive "$uuid" "$list"
+
+    # Reading a whole phone takes many minutes, so the folders are chosen first.
+    # Chat apps bury theirs in Android/media. The first folder of each path is the
+    # storage, which only matters with an SD card.
+    echo "Looking for folders."
+    {
+        find "$root" -mindepth 2 -maxdepth 3 \( -name '.*' -o -path "$root/*/Android" \) -prune -o -type d -printf '%P\n'
+        find "$root"/*/Android/media -mindepth 4 -maxdepth 4 -type d -path '*/Media/*' ! -name '.*' -printf '%H/%P\n' 2> /dev/null \
+            | awk -v root="$root/" '{ print substr($0, length(root) + 1) }' || true # no chat apps
+    } | sort > "$work/folders"
+    [ -s "$work/folders" ] || stop "No folders found. Unlock the phone and try again."
+    picked=$(awk '{ name = $0; sub(/^[^\/]*\//, "", name); print name "\t" $0 }' "$work/folders" \
+        | gum choose --no-limit --height 20 --header "Space marks a folder, Enter goes on" --label-delimiter $'\t')
+    [ -n "$picked" ] || stop "Nothing was chosen."
+
+    echo "Counting."
+    while IFS= read -r from; do
+        find "$root/$from" -name '.*' -prune -o -type f -printf "%s\t%H/%P\0" || stop "The phone stopped answering. Nothing was moved."
+    done <<< "$picked" | sort -zu > "$work/files" # a folder and one inside it can both be marked
+    gawk -v RS='\0' -v ORS='\0' -v root="$root/" -v total="$work/total" '{
+            size += substr($0, 1, index($0, "\t") - 1); count++
+            print substr($0, index($0, "\t") + 1 + length(root))
+        } END { printf "%d %d\n", count, size > total }' "$work/files" > "$work/move"
+    read -r count size < "$work/total"
+    [ "$count" -gt 0 ] || stop "There are no files in there."
+    [ "$size" -lt "$(df -B1 --output=avail "$folder" | tail -n1)" ] || stop "The drive has too little room. Nothing was moved."
+    gum confirm --default=false "Move $count files, $(numfmt --to=si "$size"), and delete them from the phone?" || stop "Nothing was moved."
+
+    to="$folder/Phone files/$(date '+%Y-%m-%d %H%M%S')"
+    mkdir -p "$to"
+    echo "Copying. Keep the phone unlocked."
+    copy --from0 --files-from="$work/move" "$root/" "$to/" \
+        || { close_drive; stop "Copying stopped. Nothing was deleted from the phone."; }
+    sync -f "$folder"
+    echo "Checking each file, then deleting it from the phone."
+    copy --checksum --remove-source-files --from0 --files-from="$work/move" "$root/" "$to/" \
+        || { close_drive; stop "Some files are still on the phone. The reason is above."; }
+    close_drive
+    echo "$count files are now in ${to#"$folder/"} on the drive."
+}
+
+case "${1:-}" in
+    path) path ;;
+    told) told ;;
+    move) move ;;
+    *) echo "phone move | path | told" >&2; exit 2 ;;
+esac
