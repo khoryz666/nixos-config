@@ -80,6 +80,9 @@ in
     wqy_zenhei
     arphic-ukai
     arphic-uming
+    # Microsoft's own, so Word files keep their look and page breaks in LibreOffice.
+    corefonts # Times New Roman, Arial, Courier New, Verdana, Georgia
+    vista-fonts # Calibri, Cambria, Consolas, Candara
   ];
   # Latin first; Chinese falls back to Noto CJK SC.
   fonts.fontconfig.defaultFonts = {

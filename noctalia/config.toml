@@ -128,12 +128,15 @@ timeout = 300.0
 command = "ghostty --fullscreen=true -e timeout 330 cmatrix"
 resume_command = "noctalia msg session lock; pkill -x cmatrix"
 
+# Without an action Noctalia skips the behavior, and only its log says so.
 [idle.behavior.lock]
 enabled = true
+action = "lock"
 timeout = 600.0
 
 [idle.behavior.screen-off]
 enabled = true
+action = "screen_off"
 timeout = 600.0
 
 # Sleep after half an hour, on battery only, so a long build on power goes on.
