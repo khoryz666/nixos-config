@@ -27,6 +27,7 @@ let
   backup-setup = command "backup-setup" (with pkgs; [ coreutils util-linux restic ]);
   bt = command "bt" (common ++ [ pkgs.bluez ]);
   restore = command "restore" common;
+  phone = command "phone" (common ++ (with pkgs; [ glib gum libnotify rsync udisks2 ]));
   add-program = command "add-program" common;
   day-night = command "day-night" (with pkgs; [ coreutils gnugrep gnused resvg systemd ]);
   open-note = command "open-note" (with pkgs; [ coreutils jq procps obsidian ]);
@@ -36,7 +37,7 @@ let
   factory-reset = command "factory-reset" (common ++ [ pkgs.gum pkgs.ghostty save ]);
   settings = command "settings" (common ++ (with pkgs; [
     git ghostty helix networkmanager wireplumber power-profiles-daemon fprintd system-config-printer xdg-utils
-  ]) ++ [ save setup factory-reset backup-setup ]);
+  ]) ++ [ save setup factory-reset backup-setup phone ]);
 in
 {
   xdg.configFile = lib.genAttrs [
@@ -138,7 +139,7 @@ in
     Install.WantedBy = [ "default.target" ];
   };
 
-  home.packages = [ pkgs.adw-gtk3 pkgs.opencode day-night save apply bt restore add-program setup settings factory-reset backup-setup ];
+  home.packages = [ pkgs.adw-gtk3 pkgs.opencode day-night save apply bt restore phone add-program setup settings factory-reset backup-setup ];
 
   xdg.desktopEntries.settings = {
     name = "Settings";

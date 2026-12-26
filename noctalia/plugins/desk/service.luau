@@ -24,7 +24,7 @@ local progressPath = (noctalia.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/nixos-c
 local ticks = 0
 local lastProgress = nil
 local toldUpdate = false
-local toldBackup = false
+local toldBackup = {}
 
 -- ------------------------------------------------------------------- the repo
 
@@ -57,15 +57,22 @@ end
 -- by itself, so its age is what is watched. Never set up is not nagged about.
 local function readBackup()
   run.json({ "restore", "status" }, function(backup)
-    if toldBackup or backup == nil or backup.usb == "" or backup.days < 14 then
+    if backup == nil then
       return
     end
-    toldBackup = true
-    noctalia.notify("Backup is old", `The last one was {backup.days} days ago. Plug in the backup drive.`, {
-      actions = { { id = "open", label = "Backups" } },
-      onAction = "onNotice",
-      context = "backups",
-    })
+    local function tell(title, last, days, drive)
+      if toldBackup[title] or last == "" or days < 14 then
+        return
+      end
+      toldBackup[title] = true
+      noctalia.notify(title, `The last one was {days} days ago. Plug in {drive}.`, {
+        actions = { { id = "open", label = "Backups" } },
+        onAction = "onNotice",
+        context = "backups",
+      })
+    end
+    tell("Backup is old", backup.usb, backup.days, "the backup drive")
+    tell("Phone backup is old", backup.phone, backup.phoneDays, "the phone and its drive")
   end)
 end
 

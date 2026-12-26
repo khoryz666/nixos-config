@@ -51,6 +51,11 @@
 <div><p>Plug the drive in, press <kbd>Win</kbd> <kbd>X</kbd> and choose Backups, then Set up. It shows how to prepare a new drive, which erases it. After that it backs up daily whenever the drive is plugged in, and tells you when the last backup is two weeks old. Write down the backup password and keep it away from the laptop.</p></div>
 </section>
 <section>
+<div><h2>Back up a phone</h2><p>Any Android phone, over its cable.</p></div>
+<div><p>It works like the laptop backup, on a second USB drive. Press <kbd>Win</kbd> <kbd>X</kbd>, choose Back up phone and follow it once. After that, plug in the drive and the phone, unlock the phone and choose File transfer on it. The backup starts by itself. It covers photos, files and chat media. It cannot copy texts, contacts or what is inside apps.</p>
+<p>To make room on the phone, plug in another drive and choose Move phone files. Each file is checked on the drive before it is deleted from the phone.</p></div>
+</section>
+<section>
 <div><h2>Restore a backup</h2><p>After a fresh install.</p></div>
 <div><pre>sudo mount /dev/disk/by-label/backup /mnt/backup
 sudo restic -r /mnt/backup/restic restore latest \
