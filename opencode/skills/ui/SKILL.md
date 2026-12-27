@@ -3,7 +3,8 @@ name: ui
 description: >-
   Design solid, clean UI wireframes and boards for phone, desktop or terminal
   apps, new or redesigned, and declutter existing screens. Use for UI, UX,
-  wireframes, mockups, screens, design boards or "make this cleaner".
+  wireframes, mockups, screens, design boards, logos, app icons or "make this
+  cleaner".
 ---
 
 # ui
@@ -82,6 +83,9 @@ Example palettes show the method. Never copy one into another product.
   never "Submit" or "OK".
 - A blocked button says what is left ("2 costs left").
 - Use the users' names for things, not the code's.
+- No sentences that explain the screen, no hint rows and no format notes such as
+  "YYYY-MM-DD". Use a control that cannot be filled in wrongly, a clearer label or
+  a placeholder.
 - No subtitle repeating its title. No decorative arrows or spaced dashes in
   labels, board titles included.
 
@@ -122,6 +126,18 @@ Look for these first.
 
 Show Before and After side by side at the same size. Keep the workflow unless
 asked. List anything removed that someone might miss.
+
+## Logo
+
+- One idea from the name or what the product does, in one or two flat shapes. If
+  it takes explaining, drop it.
+- When the company has a logo already, look at it first and stay related.
+- Offer two or three different ideas as small sketches before finishing one.
+- Draw it in black first, then add at most two colours. No gradients, thin lines,
+  faces or detail that disappears.
+- Look at it at 16, 32 and 256 px, on light and on dark, beside other app icons.
+- One SVG is the source. PNG, ICO and favicon are exported from it. When one is
+  chosen, delete the others.
 
 ## Canvas
 
