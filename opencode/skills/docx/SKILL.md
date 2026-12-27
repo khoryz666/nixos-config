@@ -75,12 +75,13 @@ python scripts/office/validate.py out.docx --original doc.docx [--author NAME] [
 ### Comments
 
 ```bash
-python scripts/comment.py unpacked/ "Cap is too low" --author OpenCode --initials O            # when also editing document.xml
-python scripts/comment.py unpacked/ "Agreed" --parent 0 --author OpenCode --initials O
-python scripts/comment.py in.docx "Cap is too low" -o out.docx --author OpenCode --initials O
+python scripts/comment.py unpacked/ "Cap is too low" --author "$NAME" --initials "$INITIALS"            # when also editing document.xml
+python scripts/comment.py unpacked/ "Agreed" --parent 0 --author "$NAME" --initials "$INITIALS"
+python scripts/comment.py in.docx "Cap is too low" -o out.docx --author "$NAME" --initials "$INITIALS"
 ```
 
-It writes all six comment parts and prints the range markers to place in
+`NAME` is the user's, from `git config user.name` or asked for, never the
+agent's. It writes all six comment parts and prints the range markers to place in
 `document.xml`. The comment stays invisible until they are placed.
 
 ## Dependencies
