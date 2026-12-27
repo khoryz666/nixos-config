@@ -20,6 +20,7 @@ with WAL. Refer to items by 8-character key.
 |---|---|
 | report vs collection | `audit.py report.odt "Collection"` (exit 1 on problems) |
 | inspect items | `show.py KEY...` |
+| a collection as a reading list | `show.py --collection "Parent/Child"` (exit 1 when a PDF is missing) |
 | what the user changed | `show.py --recent [MINUTES]` |
 | add a citation | `cite.py in.odt out.odt "ANCHOR" KEY...` |
 | change the library | copy `template.js`, write calls under `// --- changes` |
@@ -47,9 +48,12 @@ Confirm the attachment states the claim before citing. The anchor is raw
 
 - The user runs scripts in **Tools > Developer > Run JavaScript** with **Run as
   async function** ticked.
-- `template.js` helpers are `item`, `collection("A/B")`, `person`, `org`,
-  `create`, `update`, `attach` (gives a lone PDF its parent) and `move`. Each
-  throws on a missing key, skips done work and logs one line.
+- `template.js` helpers are `item`, `collection("A/B")`, `folder("A/B")` (makes
+  what is missing), `person`, `org`, `create`, `pdf(item, "/abs/file.pdf")`,
+  `note(item, html)`, `update`, `attach` (gives a lone PDF its parent) and `move`.
+  Each throws on a missing key, skips done work and logs one line, so a script that
+  stopped halfway can be run again.
+- Everything goes in one script, so the user pastes once.
 - Save to a file, run `node --check` on it wrapped in `(async()=>{…})`, give the
   user the path and what it changes. Afterwards run `show.py --recent`.
 - Merging and trashing stay manual (select both, **Merge Items**), which keeps

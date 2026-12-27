@@ -13,6 +13,7 @@ from pathlib import Path
 
 import audit
 import cite
+import show
 import zotlib
 
 SCHEMA = """
@@ -26,7 +27,7 @@ create table itemCreators (itemID int, creatorID int, orderIndex int);
 create table collections (collectionID integer primary key, collectionName text, parentCollectionID int);
 create table collectionItems (collectionID int, itemID int);
 create table deletedItems (itemID integer primary key);
-create table itemAttachments (itemID integer primary key, parentItemID int);
+create table itemAttachments (itemID integer primary key, parentItemID int, contentType text);
 create table settings (setting text, key text, value);
 insert into settings values ('account', 'localUserKey', 'USER');
 insert into itemTypes values (1, 'book'), (2, 'webpage'), (3, 'attachment');
@@ -63,7 +64,7 @@ def make_db(path: Path) -> None:
         if trashed:
             con.execute("insert into deletedItems values (?)", (n,))
         if type_ == 3:
-            con.execute("insert into itemAttachments values (?, ?)", (n, ids.get(parent)))
+            con.execute("insert into itemAttachments values (?, ?, 'application/pdf')", (n, ids.get(parent)))
     con.execute("insert into creators values (1, null, 'Some Org', 1)")
     con.execute("insert into itemCreators values (1, 1, 0)")
     con.commit()
@@ -91,6 +92,12 @@ def main() -> None:
         assert items["CITED001"].creators == ["Some Org"] and items["CITED001"].children == ["PDF00001"]
         assert items["DUPE0001"].collections == ["Thesis/Ch2"] and items["TRASHED1"].trashed
         make_odt(odt, items)
+
+        with contextlib.redirect_stdout(io.StringIO()) as text:
+            assert show.reading_list("Thesis", db) == 3
+        lines = text.getvalue().splitlines()
+        assert lines[0] == "Thesis (1)" and "Thesis/Ch2 (3)" in lines and "TRASHED1" not in text.getvalue(), lines
+        assert [l for l in lines if "CITED001" in l] == ["  CITED001      Cited Book"], lines
 
         problems = quiet(audit.audit, odt, "Thesis", db)
         joined = "\n".join(problems)
