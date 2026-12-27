@@ -12,7 +12,7 @@
 #   closed window before the push undoes the commit and leaves the edits as they
 #   were.
 # - Nothing the user wrote is destroyed. Discard is a stash. Going back is a new
-#   save. A hard reset runs only where a clean tree was required first.
+#   save. No hard reset: files may be edited while a build runs.
 # - One laptop. GitHub is its copy, not a meeting point, so there is no choosing
 #   between versions here. The rare clash is settled with git, see README.md.
 #
@@ -37,7 +37,7 @@ cd "$repo"
 name=""     # what this save is called
 step=""     # secrets, fetch, build, send, switch
 undo=""     # "", keep (put the edits back), drop (the tree was clean before) or
-            # files (clean before, and changed but not committed yet)
+            # lock (new versions fetched, but not committed yet)
 pending=0   # 1 when GitHub could not be reached
 began=$(date +%s)
 
@@ -64,8 +64,10 @@ at() {
 undo_commit() {
     case "$undo" in
         keep) git reset -q --soft HEAD^ && git reset -q ;;
-        drop) git reset -q --hard HEAD^ ;;
-        files) git reset -q --hard ;;
+        # What was edited during the build stays. If both changed one file, so do the
+        # changes of the commit, because then git cannot take back only its own.
+        drop) git reset -q --keep HEAD^ 2>> "$log" || { git reset -q --soft HEAD^ && git reset -q; } ;;
+        lock) git checkout -q -- flake.lock ;;
     esac
     undo=""
 }
@@ -363,9 +365,9 @@ cmd_update() {
     begin "Update"
     require_clean
     take_in # before the new commit, so the two cannot clash
-    undo=files
+    undo=lock
     nix flake update >> "$log" 2>&1 || stop failed "Could not get new versions. Check your connection."
-    if [ -n "$(git status --porcelain)" ]; then
+    if ! git diff --quiet -- flake.lock; then
         git add flake.lock
         commit drop # a failed update puts the old versions back
     else
@@ -382,9 +384,11 @@ cmd_back() {
     begin "Go back to: $(git log -1 --format=%s "$rev")"
     require_clean
     take_in # before the new commit, so the two cannot clash
-    undo=files
-    git read-tree -u --reset "$rev"
-    if git diff --cached --quiet; then undo=""; else commit drop; fi
+    # The commit is made first, then moved to, so an edit made since is not lost.
+    if ! git diff --quiet HEAD "$rev"; then
+        git reset -q --keep "$(git commit-tree -p HEAD -m "$name" "$rev^{tree}")"
+        undo=drop
+    fi
     deliver
 }
 
