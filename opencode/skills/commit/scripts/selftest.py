@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-test: stage one of two hunks in a throwaway repository."""
+"""Self-test: stage hunks in a throwaway repository, also from a subfolder and with Windows line endings."""
 
 from __future__ import annotations
 
@@ -41,6 +41,18 @@ def main() -> None:
             with contextlib.redirect_stdout(io.StringIO()) as out:
                 hunks.main(["a.txt"])
             assert out.getvalue().count("a.txt") == 1
+
+            run("config", "core.autocrlf", "false")
+            Path("sub").mkdir()
+            Path("dos.txt").write_bytes(b"one\r\ncaf\xe9\r\n")
+            run("add", ".")
+            run("commit", "-qm", "more")
+            Path("dos.txt").write_bytes(b"two\r\ncaf\xe9\r\n")
+            os.chdir("sub")
+            with contextlib.redirect_stdout(io.StringIO()):
+                hunks.main([])
+                hunks.main(["--stage", "1"])
+            assert "+two\r\n" in hunks.git("diff", "--cached"), "nothing staged from a subfolder"
         finally:
             os.chdir(cwd)
     print("commit selftest ok")

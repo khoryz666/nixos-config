@@ -13,8 +13,10 @@ import subprocess
 import sys
 
 
-def git(*args: str, stdin: str | None = None) -> str:
-    return subprocess.run(["git", *args], input=stdin, capture_output=True, text=True, check=True).stdout
+def git(*args: str, stdin: str = "") -> str:
+    # Bytes, because text mode would rewrite Windows line endings and refuse other encodings.
+    out = subprocess.run(["git", *args], input=stdin.encode("utf-8", "surrogateescape"), stdout=subprocess.PIPE, check=True)
+    return out.stdout.decode("utf-8", "surrogateescape")
 
 
 def parse(diff: str) -> list[tuple[str, str, str]]:
@@ -35,8 +37,8 @@ def parse(diff: str) -> list[tuple[str, str, str]]:
 
 
 def summary(hunk: str) -> str:
-    header, *lines = hunk.splitlines()
-    changed = next((l for l in lines if l[:1] in "+-"), "")
+    header, *lines = hunk.split("\n")
+    changed = next((l for l in lines if l[:1] in ("+", "-")), "").encode("utf-8", "replace").decode().rstrip("\r")
     return f"{header.split(' @@')[0]} @@  {changed[:70]}"
 
 
@@ -60,7 +62,8 @@ def main(argv: list[str]) -> None:
         path, head, hunk = hunks[n - 1]
         patch += (head if path != last else "") + hunk
         last = path
-    git("apply", "--cached", "--recount", "-", stdin=patch)
+    # From the top folder: in a subfolder git skips files outside it without a word.
+    git("-C", git("rev-parse", "--show-toplevel").rstrip("\n"), "apply", "--cached", "--recount", "-", stdin=patch)
     print(f"staged hunks {', '.join(map(str, sorted(set(nums))))}")
 
 
