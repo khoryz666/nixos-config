@@ -91,7 +91,8 @@ begin() {
     exec 9> "$run/lock"
     flock -n 9 || { echo "A save is already running." >&2; exit 1; }
     : > "$log"
-    trap 'stop failed "Stopped at: $step. The full log says why."' ERR
+    # Not in a subshell: its failure reaches this shell too, and would undo twice.
+    trap '[ "$BASH_SUBSHELL" != 0 ] || stop failed "Stopped at: $step. The full log says why."' ERR
     trap interrupted HUP INT TERM
     name=$1
     linked || stop failed "This laptop is not linked to GitHub yet. Connect to the internet and try again."
