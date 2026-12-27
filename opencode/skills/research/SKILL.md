@@ -1,9 +1,9 @@
 ---
 name: research
 description: >-
-  Research a topic, question or claim for a report or decision: find recent and
-  trusted sources, read them, save the PDFs, keep them in Zotero and say what
-  they show. Use for "research this", "find papers", "literature review",
+  Research a topic, question or claim for a report or decision: find
+  high-quality sources, weighed by fit, method, citations, venue and real use,
+  read them, save the PDFs, keep them in Zotero and say what they show. Use for "research this", "find papers", "literature review",
   "references", "background reading" or a claim that needs a source.
 ---
 
@@ -37,6 +37,31 @@ claim or question ──▶ search ──▶ read the source itself ──▶ sa
   retractions.
 - Look for work that disagrees too, and say so in the text.
 
+## Weigh
+
+Collect more candidates than needed, two or three for each place, then keep the
+best. No single sign decides. Look for sources strong on several.
+
+| Sign | Strong when | Look at | Beware |
+|---|---|---|---|
+| Fit | it answers this very question, on similar data, place or users | abstract, method, results | a famous paper on something else |
+| Method | data, baselines and limits are given, and others got the same result | method, appendix, replications | a claim with no numbers |
+| Citations | many for its age and field, and by work that builds on it | OpenAlex, Semantic Scholar, Google Scholar | old work always has more, and some are cited to be refuted |
+| Venue | a journal or conference the field respects, with peer review | its site, CORE or Scimago rank | pay-to-publish journals |
+| Use | it runs in real products, standards, laws or popular libraries | documentation, release notes, case studies | a vendor praising itself |
+| Popularity | practitioners know it, and its code is alive | stars, downloads, last release, open issues | hype, and stars without users |
+| Authors | they have done other work on this | their other papers, their employer | a paid interest that is not stated |
+
+- Fit and method come first. A source weak on either is out, however popular.
+- Compare citations per year among papers of the same age and field, never the bare
+  count. For work under a year old, use venue, authors and method instead.
+- Take the numbers from the page on the day, with the date. Never from memory. Write
+  "not found" when there is none.
+- Follow the best ones both ways: what they cite, and who cites them since. A work
+  that several good ones share belongs on the list.
+- Aim for a mix: the work that started the idea, a recent survey, the best current
+  results, and proof that it works in practice.
+
 ## Check
 
 - Never cite from memory or from a search result. Open the document and find the
@@ -69,6 +94,8 @@ claim or question ──▶ search ──▶ read the source itself ──▶ sa
 Answer the question first, in a few sentences, with how sure it is and what the
 sources disagree on or leave open. Then the sources.
 
-A table with source, what it is used for and where in it that stands. For reading
+A table with source, what it is used for, where in it that stands and why it was
+chosen, such as "ICSE 2025, 40 citations a year, used in Elasticsearch". Name the
+well-known ones that were left out, with the reason. For reading
 rather than citing, put them in reading order, say why each matters, and which
 pages to read first.
