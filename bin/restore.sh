@@ -11,7 +11,7 @@
 # DEBUG: `restore list ~/Documents/a.txt | jq`, `ls /home/.snapshots`
 set -euo pipefail
 
-snapshots=/home/.snapshots
+snapshots="${SNAPSHOTS:-/home/.snapshots}" # set only by tests/restore.sh
 
 # A path under /home, as snapshots see it. The file itself may be gone.
 inside() {

@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# bin/restore.sh with folders that stand in for the snapshots of /home. Restoring
+# must never lose the file as it is now. Works in a folder of its own in $HOME,
+# because only files under /home have copies.
+set -euo pipefail
+
+restore="$(cd "$(dirname "$0")/.." && pwd)/bin/restore.sh"
+work=$(mktemp -d "$HOME/restore-test.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+export SNAPSHOTS="$work/snapshots"
+is() { # is <what> <expected> <found>
+    [ "$2" = "$3" ] || { echo "FAILED $1: expected '$2', found '$3'" >&2; exit 1; }
+    echo "ok $1"
+}
+# snapshot <number> <text> <date>: a copy of the file as it was then
+snapshot() {
+    local copy="$SNAPSHOTS/$1/snapshot/${file#/home/}"
+    mkdir -p "${copy%/*}"
+    echo "$2" > "$copy"
+    touch -d "$3" "$copy"
+}
+
+file="$work/my notes.txt"
+snapshot 1 first 2026-01-01
+snapshot 2 first 2026-01-01
+snapshot 3 second 2026-01-02
+echo now > "$file"
+
+is "each version once, newest first" "second first" "$(bash "$restore" list "$file" | jq -r '.[].copy' | xargs -d '\n' cat | xargs)"
+bash "$restore" put "$SNAPSHOTS/1/snapshot/${file#/home/}" "$file"
+is "the old version is back" first "$(cat "$file")"
+is "the present one is kept beside it" now "$(cat "$work/my notes before restore "*.txt)"
+if bash "$restore" put /etc/hostname "$file" 2> /dev/null; then echo "FAILED: took a file that is no copy" >&2; exit 1; fi
+is "a refused copy changes nothing" first "$(cat "$file")"
+rm "$file"
+bash "$restore" put "$SNAPSHOTS/3/snapshot/${file#/home/}" "$file"
+is "a deleted file comes back" second "$(cat "$file")"
+echo "All passed."
