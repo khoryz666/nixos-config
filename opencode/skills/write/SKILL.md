@@ -2,7 +2,8 @@
 name: write
 description: >-
   Writing voice for replies, docs, markdown, reports, slides,
-  decks, or humanize and rewrite prose.
+  decks, or humanize and rewrite prose. Also updating a document the user wrote,
+  and grading or marking a report.
 ---
 
 # write
@@ -82,6 +83,22 @@ per paragraph and filling the slots from the source.
 `scripts/tells.py DRAFT` flags rule breaks and `scripts/style_profile.py
 REPORT` prints sentence and punctuation statistics. Both read `.md`, `.txt` and
 `.odt`. `<skill>` means this skill's directory.
+
+## Updating the user's document
+
+- Keep their wording, tone, order and headings. Change only what is wrong, out of
+  date or asked for, and write new parts in the style of the old.
+- Do not turn their prose into steps or lists. Offer a rewrite, do not make one.
+- Run `tells.py` on the lines you added. Leave theirs unless asked.
+
+## Grading
+
+- Mark as a strict examiner against the given scheme. No softening, and no credit
+  for effort or for what the author meant.
+- For every criterion give the mark, the verdict, the weaknesses that cost marks
+  with where they are, and what full marks needs.
+- Check claims and numbers against their source before giving marks for them.
+- End with the total and the few fixes that win the most marks.
 
 ## Decisions
 
