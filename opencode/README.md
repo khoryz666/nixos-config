@@ -67,7 +67,7 @@ skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
 | `android-video` | Captioned demo videos of an Android app, with marked taps and title cards |
 | `pull-request` | One branch per problem, steps to reproduce, before and after, scope and gain |
 | `release` | Version, changelog, tag and a check of the download, also private source with public downloads |
-| `research` | Research a question: high-quality sources weighed by fit, method, citations and real use, kept in Zotero, with an answer |
+| `research` | Find high-quality sources and file them in Zotero by question, each with its PDF and what to read, or answer a question from them |
 | `recap` | What is done, what is left and the next step, in plain words |
 
 Adapted from [anthropics/skills](https://github.com/anthropics/skills). The texts are here and shortened, the

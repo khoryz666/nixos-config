@@ -18,11 +18,19 @@ claim or question ──▶ search ──▶ read the source itself ──▶ sa
                                                  └── blocked ──▶ list for the user
 ```
 
+## Two ways to hand over
+
+- **To read.** The user wants to read and think for themselves. This is the way
+  when they ask for sources, papers, a literature review or background reading.
+- **To answer.** They want the answer, such as for a decision or one claim.
+
 ## Ask
 
 - Write the question in one sentence, and what the answer is for. Split a wide one
   into three to five smaller ones.
-- Look in the user's Zotero collection first. It may hold the answer already.
+- Look in the user's Zotero collection first, and do not bring what is there
+  already.
+- Then go on alone to the end. Ask only when the topic itself is unclear.
 
 ## Choose
 
@@ -84,18 +92,46 @@ best. No single sign decides. Look for sources strong on several.
 
 - `zotero` reads the library, checks a report against a collection, adds citations
   and writes the script that adds or moves items. The user runs that script.
-- Each project has its own collection, holding only what the text cites, each with
-  its PDF. Collections of other projects stay as they are.
+- Each project has its own collection. Collections of other projects stay as they
+  are. For a report, it ends up holding only what the text cites.
 - Only without Zotero, keep a `references.bib` and a `sources/` folder.
 - Do not commit papers to a public repository.
 
-## Hand over
+## Hand over to read
+
+The user's only job is reading. Finding, judging, downloading and filing is done.
+
+```
+Topic
+  ├─ 1 Start here          two or three that explain the field
+  ├─ 2 <first question>    best first
+  ├─ 3 <second question>
+  └─ 4 In practice         proof that it works outside a paper
+```
+
+1. One collection for the topic, inside the project's collection if there is one.
+   One subcollection for each question, numbered in reading order.
+2. Few and good, three to six in each. Every item has all its fields, its PDF and
+   one short note.
+   - **Why it is here:** the question it helps with and why it was chosen
+   - **Read:** the sections and pages that matter, and about how long that takes
+   - **Skip:** what can be left out
+3. The note never says what the source concludes. Finding that is the user's work,
+   and a summary would do it for them.
+4. Save the PDFs to one folder, then write one script with `folder`, `create`,
+   `pdf` and `note`. The user pastes it once.
+5. Run `show.py --collection "Topic"` afterwards. Every item must have its PDF.
+   Then tell the user the PDFs in the download folder can go.
+
+Say in the chat how many sources and hours of reading there are, which to open
+first, and the list of blocked ones. No findings. Offer to talk it through, test
+them or join their notes into a draft once they have read.
+
+## Hand over an answer
 
 Answer the question first, in a few sentences, with how sure it is and what the
-sources disagree on or leave open. Then the sources.
+sources disagree on or leave open.
 
-A table with source, what it is used for, where in it that stands and why it was
-chosen, such as "ICSE 2025, 40 citations a year, used in Elasticsearch". Name the
-well-known ones that were left out, with the reason. For reading
-rather than citing, put them in reading order, say why each matters, and which
-pages to read first.
+Then a table with source, what it is used for, where in it that stands and why it
+was chosen, such as "ICSE 2025, 40 citations a year, used in Elasticsearch". Name
+the well-known ones that were left out, with the reason.
