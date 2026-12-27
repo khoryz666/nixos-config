@@ -7,8 +7,8 @@
 #   here, so a fix to saving is made once. bin/apply.sh is only a terminal face.
 # - No UI here. This prints JSON or writes progress to a file; the panels in
 #   noctalia/plugins/desk only show it. Every command can be run by hand.
-# - main never holds a config that does not build. Order: check for secrets,
-#   commit, take in edits made on GitHub, build, push, switch. A failure or a
+# - main never holds a config that does not build. Order: commit, check
+#   for secrets, take in edits made on GitHub, build, push, switch. A failure or a
 #   closed window before the push undoes the commit and leaves the edits as they
 #   were.
 # - Nothing the user wrote is destroyed. Discard is a stash. Going back is a new
@@ -115,16 +115,22 @@ require_clean() {
 }
 
 # The repo is public. gitleaks knows what keys look like. A false alarm is let
-# through with the comment gitleaks:allow at the end of that line.
+# through with the comment gitleaks:allow at the end of that line. It reads every
+# commit that GitHub does not have, because not all of them were made here.
 check_secrets() {
-    local hit
-    hit=$(gitleaks git --staged --redact --no-banner --exit-code 0 --report-format json --report-path - . 2>> "$log" \
-        | jq -c 'first(.[]) // empty | {file: .File, line: .StartLine}')
+    local hit what="This line looks like a key or token. Your repository is public, so it stays here."
+    at secrets "Checking for keys and tokens"
+    hit=$(gitleaks git --log-opts=origin/main..HEAD --redact --no-banner --exit-code 0 --report-format json --report-path - . 2>> "$log" \
+        | jq -c 'first(.[]) // empty | {file: .File, line: .StartLine, commit: .Commit}')
     [ -n "$hit" ] || return 0
-    git reset -q
+    # Only the commit of this save is undone. In an older one the line has to be
+    # taken out by hand, or it would be sent as part of the history.
+    if [ "$undo" != keep ] || [ "$(jq -r .commit <<< "$hit")" != "$(git rev-parse HEAD)" ]; then
+        what="The commit $(jq -r '.commit[:7]' <<< "$hit") was never sent and holds what looks like a key or token. Take it out with git rebase -i origin/main, then save again."
+    fi
     # The matching text stays out of the message: this file is world readable
     # to every program the user runs, and the panel shows it on screen.
-    stop secret "This line looks like a key or token. Your repository is public, so it stays here." "$hit"
+    stop secret "$what" "$hit"
 }
 
 commit() {
@@ -136,6 +142,7 @@ commit() {
 # and the build holds both.
 take_in() {
     local before files
+    check_secrets # here, because everything that is sent comes past
     at fetch "Getting what is new"
     if ! git fetch -q origin main 2>> "$log"; then
         pending=1 # offline: build what is here, the next save sends it
@@ -338,12 +345,10 @@ cmd_run() {
         esac
     done
     begin "${title:-Save}"
-    at secrets "Checking for keys and tokens"
     # No edits is fine: this then retries a save that was not sent or not
     # switched to.
     if [ -n "$(git status --porcelain)" ]; then
         git add -A
-        check_secrets
         commit keep
     fi
     take_in

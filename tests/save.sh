@@ -110,6 +110,13 @@ fresh
 printf 'a\nb\nkey = "ghp_%s"\n' "$(sha256sum <<< x | head -c 36)" > "$top/b/new"
 fails on b run --name b
 is "a token stays here" "secret new 3" "$(progress '"\(.state) \(.file) \(.line)"')"
+is "and no commit holds it" "start ?? new" "$(git -C "$top/b" log -1 --format=%s) $(git -C "$top/b" status --porcelain)"
+git -C "$top/b" add new && git -C "$top/b" commit -qm "by hand"
+fails on b run --name b
+is "nor is one sent that was committed by hand" "secret start by hand" \
+    "$(progress .state) $(git -C "$top/hub" log -1 --format=%s main) $(git -C "$top/b" log -1 --format=%s)"
+fails on b update
+is "nor with an update" "secret start" "$(progress .state) $(git -C "$top/hub" log -1 --format=%s main)"
 
 fresh
 echo new > "$top/b/new"
