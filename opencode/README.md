@@ -63,6 +63,7 @@ skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
 | `playwright-screenshot` | Drive a web app, take screenshots, prove a fix before and after |
 | `playwright-video` | Captioned demo videos with one clip per role, joined with ffmpeg |
 | `odt` | Read and edit OpenDocument reports in place, with a backup, styles and citations kept |
+| `android-screenshot` | Drive an Android app with adb, take screenshots, prove a fix before and after |
 
 Adapted from [anthropics/skills](https://github.com/anthropics/skills). The texts are here and shortened, the
 scripts are used as they are.
