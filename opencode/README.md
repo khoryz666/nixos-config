@@ -65,6 +65,7 @@ skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
 | `odt` | Read and edit OpenDocument reports in place, with a backup, styles and citations kept |
 | `android-screenshot` | Drive an Android app with adb, take screenshots, prove a fix before and after |
 | `pull-request` | One branch per problem, steps to reproduce, before and after, scope and gain |
+| `release` | Version, changelog, tag and a check of the download, also private source with public downloads |
 
 Adapted from [anthropics/skills](https://github.com/anthropics/skills). The texts are here and shortened, the
 scripts are used as they are.
