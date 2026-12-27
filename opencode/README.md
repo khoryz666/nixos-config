@@ -66,6 +66,7 @@ skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
 | `android-screenshot` | Drive an Android app with adb, take screenshots, prove a fix before and after |
 | `pull-request` | One branch per problem, steps to reproduce, before and after, scope and gain |
 | `release` | Version, changelog, tag and a check of the download, also private source with public downloads |
+| `sources` | Find recent and trusted sources, read and save the PDF, list the blocked ones |
 
 Adapted from [anthropics/skills](https://github.com/anthropics/skills). The texts are here and shortened, the
 scripts are used as they are.
