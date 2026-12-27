@@ -187,3 +187,7 @@ path = "~/.local/share/wallpaper.png"
 [hooks]
 started = ["day-night $(noctalia msg theme-mode-get)"]
 theme_mode_changed = ["day-night $NOCTALIA_THEME_MODE"]
+# Chinese input can lose track of the focused window, and Ctrl+Space then does
+# nothing until fcitx5 restarts. Seen once, after a lock, so start it afresh.
+# shortcut: a workaround, remove it once niri or fcitx5 fixes the cause.
+session_unlocked = ["niri msg action spawn -- fcitx5 -d --replace"]
