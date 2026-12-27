@@ -9,7 +9,7 @@ description: >-
 # write
 
 Covers everything the user reads: chat, READMEs, docs, reports, slides and
-notes. A loaded format skill (`docx`, `pptx`, `xlsx`, `pdf`, `drawio`) owns
+notes. A loaded format skill (`odt`, `pptx`, `xlsx`, `pdf`, `drawio`) owns
 file mechanics. This skill owns the words and the look.
 
 ## Output

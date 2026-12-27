@@ -17,7 +17,7 @@ mv ~/.config/opencode ~/.config/opencode.backup
 ln -s ~/nixos-config/opencode ~/.config/opencode
 ```
 
-The scripts of `docx`, `pdf`, `pptx` and `xlsx` come from Anthropic. NixOS fetches
+The scripts of `pdf`, `pptx` and `xlsx` come from Anthropic. NixOS fetches
 them. Elsewhere, fetch them once:
 
 ```bash
@@ -74,7 +74,6 @@ scripts are used as they are.
 
 | Skill | Does |
 |---|---|
-| `docx` | Create, read, edit and template Word documents, tracked changes and comments |
 | `pdf` | Extract, merge, split, watermark, create, fill forms and OCR PDFs |
 | `pptx` | Create, read, edit and template plain monochrome PowerPoint decks |
 | `xlsx` | Create, read, edit and recalculate spreadsheets |
@@ -109,5 +108,5 @@ Optional: draw.io Desktop for exports; LibreOffice for PDF and spreadsheet check
 MIT, except the skills below, which are Apache 2.0 and modified for personal use.
 Each keeps its `LICENSE.txt`.
 
-- `docx`, `pdf`, `pptx`, `xlsx`: [anthropics/skills](https://github.com/anthropics/skills), Anthropic
+- `pdf`, `pptx`, `xlsx`: [anthropics/skills](https://github.com/anthropics/skills), Anthropic
 - `drawio`: [jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp), © 2025 JGraph Ltd

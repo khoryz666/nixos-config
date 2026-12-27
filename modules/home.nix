@@ -65,7 +65,7 @@ in
       mkdir $out
       cp -r ${noctalia-plugins}/{niri-displays,usb-manager} $out
     '';
-    # opencode/skills/{docx,pdf,pptx,xlsx}/scripts are links to here. The skills'
+    # opencode/skills/{pdf,pptx,xlsx}/scripts are links to here. The skills'
     # texts are ours, their scripts are Anthropic's, moved by Settings > Updates.
     "anthropic-skills".source = "${anthropic-skills}/skills";
     # The one wallpaper, drawn in ../noctalia/wallpaper.svg and rendered here at

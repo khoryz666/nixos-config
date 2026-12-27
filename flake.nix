@@ -19,7 +19,7 @@
       url = "github:noctalia-dev/luciole"; # file manager, not in nixpkgs yet
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Scripts for opencode's docx, pdf, pptx and xlsx skills. See modules/home.nix.
+    # Scripts for opencode's pdf, pptx and xlsx skills. See modules/home.nix.
     anthropic-skills = { url = "github:anthropics/skills"; flake = false; };
     # Flathub's recipe for Zotero names the newest version. See pkgs/zotero.nix.
     zotero-flathub = { url = "github:flathub/org.zotero.Zotero"; flake = false; };
