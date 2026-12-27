@@ -62,6 +62,7 @@ skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
 | `zotero` | Audit a Zotero library against a report's citations, write JavaScript for edits |
 | `playwright-screenshot` | Drive a web app, take screenshots, prove a fix before and after |
 | `playwright-video` | Captioned demo videos with one clip per role, joined with ffmpeg |
+| `odt` | Read and edit OpenDocument reports in place, with a backup, styles and citations kept |
 
 Adapted from [anthropics/skills](https://github.com/anthropics/skills). The texts are here and shortened, the
 scripts are used as they are.

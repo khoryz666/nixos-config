@@ -50,7 +50,7 @@ jobs:
       # playwright-video is left out: it needs browsers and ffmpeg.
       - name: skill selftests
         run: |
-          for t in skills/{commit,drawio,security-review,write,zotero}/scripts/selftest.py; do
+          for t in skills/{commit,drawio,odt,security-review,write,zotero}/scripts/selftest.py; do
             (cd "${t%/*}" && python3 selftest.py) || exit 1
           done
 
