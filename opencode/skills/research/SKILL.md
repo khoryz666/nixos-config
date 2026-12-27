@@ -1,18 +1,28 @@
 ---
-name: sources
+name: research
 description: >-
-  Find, check and collect sources for a report or decision: recent, trusted,
-  read from the saved PDF, filed and ready to cite. Use for "find papers",
-  "literature review", "references", "background reading" or claims that need a
-  source.
+  Research a topic, question or claim for a report or decision: find recent and
+  trusted sources, read them, save the PDFs, keep them in Zotero and say what
+  they show. Use for "research this", "find papers", "literature review",
+  "references", "background reading" or a claim that needs a source.
 ---
 
-# sources
+# research
+
+This skill decides what to look for, what to trust and what it means. Zotero is
+its tool for keeping and citing sources, used through the `zotero` skill. The
+words follow the `write` skill.
 
 ```
-claim or question ──▶ search ──▶ read the source itself ──▶ save the PDF ──▶ file it ──▶ cite
+claim or question ──▶ search ──▶ read the source itself ──▶ save the PDF ──▶ Zotero ──▶ cite
                                                  └── blocked ──▶ list for the user
 ```
+
+## Ask
+
+- Write the question in one sentence, and what the answer is for. Split a wide one
+  into three to five smaller ones.
+- Look in the user's Zotero collection first. It may hold the answer already.
 
 ## Choose
 
@@ -45,15 +55,19 @@ claim or question ──▶ search ──▶ read the source itself ──▶ sa
 - Give the user one list of those: title, link, where the PDF goes and which claim
   waits for it. Do not cite them until the PDF is there.
 
-## File
+## Keep in Zotero
 
-- With a Zotero library, the `zotero` skill reads it and writes the script that
-  adds or moves items. Each project has its own collection, holding only what the
-  text cites, each with its PDF. Collections of other projects stay as they are.
-- Otherwise keep a `references.bib` and a `sources/` folder.
+- `zotero` reads the library, checks a report against a collection, adds citations
+  and writes the script that adds or moves items. The user runs that script.
+- Each project has its own collection, holding only what the text cites, each with
+  its PDF. Collections of other projects stay as they are.
+- Only without Zotero, keep a `references.bib` and a `sources/` folder.
 - Do not commit papers to a public repository.
 
 ## Hand over
+
+Answer the question first, in a few sentences, with how sure it is and what the
+sources disagree on or leave open. Then the sources.
 
 A table with source, what it is used for and where in it that stands. For reading
 rather than citing, put them in reading order, say why each matters, and which

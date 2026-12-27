@@ -9,6 +9,9 @@ description: >-
 
 # zotero
 
+The tool for keeping and citing sources. What to look for and what to trust is in
+the `research` skill.
+
 Read the library, let the user change it. Zotero keeps `~/Zotero/zotero.sqlite`
 open, so writing to it corrupts caches. Scripts in `<skill>/scripts` read a copy
 with WAL. Refer to items by 8-character key.
