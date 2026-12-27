@@ -16,6 +16,7 @@ mkdir "$top/bin"
 stub() { printf '#!/usr/bin/env bash\n%s\n' "$2" > "$top/bin/$1"; chmod +x "$top/bin/$1"; }
 stub nix 'if [ "$1" = flake ]; then echo "{\"nodes\": {\"nixpkgs\": {\"locked\": {\"lastModified\": 1}}}}" > flake.lock; exit; fi
 [ -z "${BUILD_SLOW:-}" ] || sleep 3
+[ -z "${BUILD_EDITS:-}" ] || echo edited > "$BUILD_EDITS"
 [ -z "${BUILD_FAILS:-}" ] || { echo "error: broken" >&2; exit 1; }; echo /nix/store/built'
 stub system-switch 'exit "${SWITCH_CODE:-0}"'
 stub pkexec 'exec "$@"'
@@ -23,6 +24,7 @@ stub checkout 'exit 0'
 }
 export PATH="$top/bin:$PATH"
 
+# Two older commits, so that undoing one too many shows.
 # fresh: a "GitHub", the laptop b, and a second clone a to edit GitHub with. Files f and g hold one line.
 fresh() {
     rm -rf "$top"/{hub,a,b,state-*,run-*}
@@ -31,6 +33,7 @@ fresh() {
     (
         cd "$top/a"
         git switch -q -c main 2> /dev/null || true
+        git commit -q --allow-empty -m oldest && git commit -q --allow-empty -m older
         echo start | tee f > g
         echo '{"nodes": {"nixpkgs": {"locked": {"lastModified": 0}}}}' > flake.lock
         git add . && git commit -q -m start && git push -q -u origin main
@@ -71,7 +74,7 @@ fresh
 echo two > "$top/b/f"
 on b run --name two
 github f from-github
-on b back "$(git -C "$top/b" rev-list --max-parents=0 HEAD)"
+on b back "$(git -C "$top/b" rev-parse HEAD^)"
 is "going back also undoes an edit on GitHub" start "$(git -C "$top/hub" show main:f)"
 
 # The save made offline must survive a failed save that GitHub already holds.
@@ -95,6 +98,17 @@ is "and is from today, however old nixpkgs is" 0 "$(NIXOS_CONFIG="$top/b" XDG_ST
 fresh
 BUILD_FAILS=1 fails on b update
 is "a failed update leaves nothing" "start " "$(git -C "$top/b" log -1 --format=%s) $(git -C "$top/b" status --porcelain)"
+
+# Files edited while a build runs, which then fails.
+fresh
+echo unsent > "$top/b/g" && git -C "$top/b" commit -qam unsent
+BUILD_FAILS=1 BUILD_EDITS="$top/b/f" fails on b update
+is "a failed update keeps an edit and an unsent save" "unsent edited unsent" "$(git -C "$top/b" log -1 --format=%s) $(cat "$top/b/f" "$top/b/g" | xargs)"
+is "and has the old versions" "M f" "$(git -C "$top/b" status --porcelain | xargs)"
+fresh
+echo two > "$top/b/f" && git -C "$top/b" commit -qam two
+BUILD_FAILS=1 BUILD_EDITS="$top/b/f" fails on b back "$(git -C "$top/b" rev-parse HEAD^)"
+is "so does going back, in the same file" "failed two edited" "$(progress .state) $(git -C "$top/b" log -1 --format=%s) $(cat "$top/b/f")"
 
 # The terminal is closed in the middle of a build.
 fresh
