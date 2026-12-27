@@ -158,6 +158,7 @@ in
       "/home/${username}/.local/share/Steam"
       "/home/${username}/.local/share/containers"
       "/home/${username}/Downloads"
+      "/home/${username}/VMs/*/*.iso" # installers, which can be downloaded again
     ];
     pruneOpts = [ "--keep-daily 7" "--keep-weekly 4" "--keep-monthly 6" ];
     timerConfig = { OnCalendar = "daily"; Persistent = true; RandomizedDelaySec = "1h"; };
