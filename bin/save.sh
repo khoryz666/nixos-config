@@ -214,7 +214,9 @@ send() {
 become_root() {
     local tool
     tool=$(command -v system-switch)
-    if [ -t 0 ]; then sudo "$tool" "$@"; else pkexec "$tool" "$@"; fi
+    # Without SHELL: pkexec refuses, before it asks, when it is not in /etc/shells.
+    # A coding agent sets it to a bash of its own.
+    if [ -t 0 ]; then sudo "$tool" "$@"; else env -u SHELL pkexec "$tool" "$@"; fi
 }
 
 switch_over() {

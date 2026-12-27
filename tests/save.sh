@@ -19,10 +19,11 @@ stub nix 'if [ "$1" = flake ]; then echo "{\"nodes\": {\"nixpkgs\": {\"locked\":
 [ -z "${BUILD_EDITS:-}" ] || echo edited > "$BUILD_EDITS"
 [ -z "${BUILD_FAILS:-}" ] || { echo "error: broken" >&2; exit 1; }; echo /nix/store/built'
 stub system-switch 'exit "${SWITCH_CODE:-0}"'
-stub pkexec 'exec "$@"'
+stub pkexec '[ -z "${SHELL:-}" ] || [ "$SHELL" != /not/in/etc/shells ] || exit 127; exec "$@"'
 stub checkout 'exit 0'
 }
 export PATH="$top/bin:$PATH"
+export SHELL=/not/in/etc/shells # as a coding agent has it
 
 # Two older commits, so that undoing one too many shows.
 # fresh: a "GitHub", the laptop b, and a second clone a to edit GitHub with. Files f and g hold one line.
