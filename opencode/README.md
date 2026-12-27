@@ -64,6 +64,7 @@ skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
 | `playwright-video` | Captioned demo videos with one clip per role, joined with ffmpeg |
 | `odt` | Read and edit OpenDocument reports in place, with a backup, styles and citations kept |
 | `android-screenshot` | Drive an Android app with adb, take screenshots, prove a fix before and after |
+| `android-video` | Captioned demo videos of an Android app, with marked taps and title cards |
 | `pull-request` | One branch per problem, steps to reproduce, before and after, scope and gain |
 | `release` | Version, changelog, tag and a check of the download, also private source with public downloads |
 | `sources` | Find recent and trusted sources, read and save the PDF, list the blocked ones |
