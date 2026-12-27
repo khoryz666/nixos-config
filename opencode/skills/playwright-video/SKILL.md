@@ -14,9 +14,9 @@ explore pages with its `probe` first. Needs `ffmpeg`. Captions and cards follow
 the `write` skill.
 
 ```bash
-PW=~/.config/opencode/skills/playwright-screenshot/scripts/pw
-KIT=~/.config/opencode/skills/playwright-video/scripts
-cp $KIT/example_story.py /tmp/demo/my_story.py      # stories live outside the repo
+KIT=<skill>/scripts                                 # this skill's directory
+PW=<skill>/../playwright-screenshot/scripts/pw
+mkdir -p /tmp/demo && cp $KIT/example_story.py /tmp/demo/my_story.py      # stories live outside the repo
 $PW $KIT/make.py /tmp/demo/my_story.py --fast       # dry run, 0.1x waits
 $PW $KIT/make.py /tmp/demo/my_story.py              # → /tmp/playwright-video/my_story.mp4
 $PW $KIT/demokit.py frames /tmp/playwright-video/my_story.mp4 10   # contact sheets, view before handing over
