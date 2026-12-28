@@ -149,11 +149,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798118452,
-        "narHash": "sha256-SiDdjzVkw3KZwpSFHc9oBv0BL+p932l/2eX0CmBXsss=",
+        "lastModified": 1798466197,
+        "narHash": "sha256-XHNko+LoJUiAOw3b+/i5soezZKBB6Et1F4BtzQq89Uk=",
         "owner": "khoryz666",
         "repo": "ytcut",
-        "rev": "1bb6992323873ca9e1a6b696d2b579c81c248c54",
+        "rev": "d6d957f4d7f3315301e7d477bedeb98c899dc0a7",
         "type": "github"
       },
       "original": {
