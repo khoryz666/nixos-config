@@ -18,7 +18,7 @@ const DOES = {
   R: [["", "Change the width"], ["Shift", "Change the width, the other way"]],
   F: [["", "Fill the width of the screen"], ["Shift", "Fullscreen"]],
   V: [["", "Float the window"], ["Ctrl", "Clipboard"]],
-  C: [["", "Center the window"]], M: [["", "Fill the screen, edge to edge"]], W: [["", "Show a stack as tabs"]],
+  C: [["", "Center the window"], ["Shift", "Copy a colour from the screen"]], M: [["", "Fill the screen, edge to edge"]], W: [["", "Show a stack as tabs"]],
   Left: [["", "Window on the left"], ["Ctrl", "Move the window left"]],
   Right: [["", "Window on the right"], ["Ctrl", "Move the window right"]],
   Up: [["", "Window above, in a stack"], ["Ctrl", "Move the window up"]],

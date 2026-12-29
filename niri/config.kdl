@@ -21,7 +21,7 @@ output "eDP-1" {
 
 layout {
     // dark background behind windows and in the overview
-    background-color "#0f1419"
+    background-color "#000000"
     gaps 0 // so a full-width window reaches the edges
     center-focused-column "never"
 
@@ -34,9 +34,9 @@ layout {
     default-column-width { proportion 0.5; }
 
     focus-ring {
-        width 4
-        active-color "#e6b450"
-        inactive-color "#2d3640"
+        width 2
+        active-color "#ffffff"
+        inactive-color "#1e1e1e"
     }
 }
 
@@ -268,6 +268,7 @@ binds {
     Win+Print { screenshot-screen; } // Screenshot of the whole screen
     Ctrl+Print { screenshot-screen; } // Screenshot of the whole screen
     Alt+Print { screenshot-window; } // Screenshot of the window
+    Win+Shift+C hotkey-overlay-title="Copy a colour from the screen" { spawn "noctalia" "msg" "color-pick"; }
 
     // Applications such as remote-desktop clients and software KVM switches may
     // request that niri stops processing the keyboard shortcuts defined here

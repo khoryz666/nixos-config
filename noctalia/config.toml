@@ -39,8 +39,12 @@ start = ["workspaces"]
 center = ["clock"]
 end = ["privacy", "bluetooth", "saved", "battery"]
 
+# Dots: the strong one is this space, the grey ones are the others.
 [widget.workspaces]
 active_pill_size = 1.0
+inactive_pill_size = 1.0
+show_labels = false
+pill_scale = 0.6
 
 [widget.clock]
 # No seconds: a number that changes all the time pulls the eye.
@@ -104,10 +108,15 @@ shortcut = "o"
 [bluetooth]
 connect_when_enabled = true
 
-# Colours come from the current wallpaper, for the shell and for every app below.
+# Black, white and grey, for the shell and for every app below.
+# INTENT: quiet luxury. True black by night, white by day, thin lines, and no
+# colour that means nothing:
+# only errors, "saved" and "not saved", and the terminal's own colours have one.
 [theme]
 source = "wallpaper"
-wallpaper_scheme = "m3-content" # stays close to the picture's own colours
+wallpaper_scheme = "m3-monochrome" # drops the picture's colours
+pure_black_dark = true
+terminal_colors = "standard" # else added and removed lines in a diff are both grey
 mode = "auto" # light from sunrise to sunset at [location], dark at night
 
 [theme.templates]
@@ -125,7 +134,7 @@ auto_sync = true
 [idle.behavior.screensaver]
 enabled = true
 timeout = 300.0
-command = "ghostty --fullscreen=true -e timeout 330 cmatrix"
+command = "ghostty --fullscreen=true -e timeout 330 cmatrix -C white"
 resume_command = "noctalia msg session lock; pkill -x cmatrix"
 
 # Without an action Noctalia skips the behavior, and only its log says so.
