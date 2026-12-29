@@ -137,10 +137,13 @@ in
   # Backups on a USB drive kept somewhere other than the laptop bag. Restore
   # works from the drive alone, unlike the snapshots on the same disk. The drive needs one ext4 partition labelled "backup"; Settings sets the
   # restic password in /etc/restic, never in this repo.
+  # The backup service mounts it. Not x-systemd.automount: Noctalia keeps asking
+  # for the free space of a drive it has seen, so systemd was always waiting for
+  # the drive, and then plugging it in does not start the backup.
   fileSystems."/mnt/backup" = {
     device = "/dev/disk/by-label/backup";
     fsType = "ext4";
-    options = [ "nofail" "x-systemd.automount" "x-systemd.device-timeout=10" ];
+    options = [ "noauto" "x-systemd.device-timeout=10" ];
   };
   services.restic.backups.usb = {
     initialize = true;
@@ -168,6 +171,7 @@ in
   # Both conditions also make the service skip quietly until the password is set.
   systemd.services.restic-backups-usb = {
     wantedBy = [ "dev-disk-by\\x2dlabel-backup.device" ];
+    unitConfig.RequiresMountsFor = "/mnt/backup";
     unitConfig.ConditionPathExists = [
       "/dev/disk/by-label/backup"
       "/etc/restic/password"
@@ -186,7 +190,7 @@ in
   fileSystems."/mnt/phone" = {
     device = "/dev/disk/by-label/phone";
     fsType = "ext4";
-    options = [ "nofail" "x-systemd.automount" "x-systemd.device-timeout=10" "x-systemd.idle-timeout=30" ];
+    options = [ "noauto" "x-systemd.device-timeout=10" ];
   };
   services.restic.backups.phone = {
     user = username;
@@ -207,6 +211,7 @@ in
   };
   systemd.services.restic-backups-phone = {
     wantedBy = [ "dev-disk-by\\x2dlabel-phone.device" ];
+    unitConfig.RequiresMountsFor = "/mnt/phone";
     unitConfig.ConditionPathExists = [
       "/dev/disk/by-label/phone"
       "/etc/restic/phone-password"
@@ -215,6 +220,7 @@ in
     serviceConfig = {
       StateDirectory = "backup-phone";
       ExecStartPost = "${stamp "backup-phone"}";
+      ExecStopPost = [ "+${config.systemd.package}/bin/systemctl --no-block stop mnt-phone.mount" ]; # so it can be unplugged
     };
   };
 

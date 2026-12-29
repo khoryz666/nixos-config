@@ -39,6 +39,8 @@ TEXT
     [ -e "$drive" ] || { echo "There is no drive named $name yet. Do this again when there is."; exit 1; }
 fi
 
+sudo systemctl start "mnt-$name.mount"
+
 # opens <password file>: 0 it opens the backup, 12 wrong password, else a fault.
 opens() { sudo "$(command -v restic)" -r "$repo" --password-file "$1" --no-cache --no-lock cat config > /dev/null; }
 
@@ -95,6 +97,6 @@ echo "Restore everything with:"
 if [ "$name" = phone ]; then
     echo "  restic -r $repo restore latest --target ~/Phone"
 else
-    echo "  sudo mount $drive /mnt/backup"
+    echo "  sudo mount -m $drive /mnt/backup"
     echo "  sudo restic -r $repo restore latest --target /"
 fi

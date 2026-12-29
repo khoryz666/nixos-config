@@ -57,7 +57,7 @@
 </section>
 <section>
 <div><h2>Restore a backup</h2><p>After a fresh install.</p></div>
-<div><pre>sudo mount /dev/disk/by-label/backup /mnt/backup
+<div><pre>sudo mount -m /dev/disk/by-label/backup /mnt/backup
 sudo restic -r /mnt/backup/restic restore latest \
   --target /</pre></div>
 </section>
