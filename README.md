@@ -18,6 +18,7 @@ Edit `~/nixos-config`, then press **Win+S**. Make one change per save, so each o
 | editor, shell, terminal, Git | `helix/`, `nushell/`, `ghostty/`, `git/`. These apply at once |
 | Zed, its extensions | `zed/`. Applies at once |
 | the Windows 11 VM: memory, display | `quickemu/windows-11.conf`. Applies at the next start of the VM |
+| the disposable browser VM | `quickemu/browser.nix`, then build its disk with the command at the top of that file. Its VPN is `quickemu/browser-vpn.conf`, without the key |
 | panels and bar | `noctalia/plugins/desk/`. Read the rules in its `plugin.toml` first |
 | wallpaper and desktop colours | `wallpaper` in `modules/home.nix`, which links to the Windows 11 ones, and `[theme]` in `noctalia/config.toml`. The colours come from the picture. Light by day and dark by night: `mode` |
 | the day and night logo | `logo/`. Shown as your picture in the control centre and on the login screen |

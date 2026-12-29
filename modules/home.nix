@@ -88,6 +88,8 @@ in
 
   # The VM's settings only. Its disk and ISOs stay in ~/VMs/windows-11: too big for git.
   home.file."VMs/windows-11.conf".source = link "quickemu/windows-11.conf";
+  # A disposable browser behind a VPN. ~/VMs/browser holds its disk and VPN key, never in git.
+  home.file."VMs/browser.conf".source = link "quickemu/browser.conf";
 
   # The links above need the checkout, so a new machine gets one straight away:
   # a copy of the repo this system was built from, without network. The login
@@ -178,6 +180,11 @@ in
     exec = "quickemu --vm windows-11.conf";
     icon = "qemu";
     settings.Path = "${config.home.homeDirectory}/VMs"; # the .conf has relative paths
+  };
+  xdg.desktopEntries.browser-vm = {
+    name = "Browser VM";
+    exec = "quickemu --vm ${config.home.homeDirectory}/VMs/browser.conf";
+    icon = "qemu";
   };
   # Obsidian's own entry does not claim Markdown files.
   xdg.desktopEntries.open-note = {
