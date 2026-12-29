@@ -1,13 +1,14 @@
 name: site
 
 # INTENT: put site/ online exactly as it is in the repository. There is no build
-# step, so what opens from the folder is what visitors get.
+# step, so what opens from the folder is what visitors get. Its icon and
+# screenshots are links to logo/ and docs/, which the upload follows.
 # Needs one setting, once: GitHub > Settings > Pages > Source > GitHub Actions.
 
 on:
   push:
     branches: [main]
-    paths: [site/**, .github/workflows/site.yml]
+    paths: [site/**, docs/screenshots/**, logo/light.svg, .github/workflows/site.yml]
   workflow_dispatch:
 
 permissions:

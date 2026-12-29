@@ -14,11 +14,11 @@
     page says so first.
   - The keyboard is drawn by keys.js. The list below it works without scripts and
     is what phones get.
-  - The list is ESSENTIAL in noctalia/plugins/desk/keys.luau. Keep them the same.
+  - The first list is ESSENTIAL in noctalia/plugins/desk/keys.luau. Keep them the same.
 -->
 <body>
 <header class="wrap top">
-<a href="./">nixos-config</a>
+<a href="./"><img src="icon.svg" alt="" width="32" height="32">nixos-config</a>
 <nav aria-label="Site">
 <a href="install.html">Install</a>
 <a href="keys.html" aria-current="page">Keys</a>
@@ -30,11 +30,11 @@
 <main class="wrap page">
 <h1>Every key, if you are curious</h1>
 <p class="lead">You do not have to learn these. On the laptop, press <kbd>Win</kbd> <kbd>/</kbd> and type what you want to do.</p>
-<p class="lead kb" style="margin-top: 8px">Press any key to see what it does when you hold Win. Caps Lock works as a second Win.</p>
+<p class="lead kb">Press any key to see what it does when you hold Win. Caps Lock works as a second Win.</p>
 <div class="board kb"></div>
 <div class="does kb" aria-live="polite"></div>
 
-<h2 class="most-title">The ones you will use most</h2>
+<h2>The ones you will use most</h2>
 <div class="lists">
 <section>
 <h3>Every day</h3>
@@ -67,8 +67,39 @@
 <p><span><kbd>Win</kbd> <kbd>Alt</kbd> <kbd>L</kbd></span>Lock</p>
 </section>
 </div>
+
+<h2>Inside the apps</h2>
+<p class="lead">The mouse still works.</p>
+<div class="lists">
+<section>
+<h3>Terminal</h3>
+<p><span><kbd>Tab</kbd></span>Complete</p>
+<p><span><kbd>Up</kbd></span>Last command</p>
+<p><span><kbd>Ctrl</kbd> <kbd>R</kbd></span>Search commands</p>
+</section>
+<section>
+<h3>Editor</h3>
+<p><span><kbd>i</kbd></span>Type</p>
+<p><span><kbd>Ctrl</kbd> <kbd>S</kbd></span>Save file</p>
+<p><span><kbd>u</kbd></span>Undo</p>
+<p><span><kbd>Space</kbd> <kbd>f</kbd></span>Find file</p>
+</section>
+<section>
+<h3>Files</h3>
+<p><span><kbd>Enter</kbd></span>Go in</p>
+<p><span><kbd>Ctrl</kbd> <kbd>F</kbd></span>Find</p>
+<p><span><kbd>F2</kbd></span>Rename</p>
+<p><span><kbd>Del</kbd></span>Trash</p>
+</section>
+<section>
+<h3>Browser</h3>
+<p><span><kbd>f</kbd></span>Open a link</p>
+<p><span><kbd>Ctrl</kbd> <kbd>T</kbd></span>New tab</p>
+<p><span><kbd>Ctrl</kbd> <kbd>L</kbd></span>Address</p>
+<p><span><kbd>Alt</kbd> <kbd>Left</kbd></span>Back</p>
+</section>
+</div>
 </main>
-<svg class="hill" aria-hidden="true" viewBox="0 0 1280 140" preserveAspectRatio="none" style="margin-top: auto"><path d="M0 100 Q160 20 320 70 T640 40 T960 80 T1280 30 V140 H0Z" fill="var(--hill2)"/><path d="M0 130 Q240 40 520 105 T980 80 T1280 120 V140 H0Z" fill="var(--hill4)"/></svg>
 <script src="keys.js"></script>
 </body>
 </html>

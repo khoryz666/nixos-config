@@ -17,7 +17,7 @@
 -->
 <body>
 <header class="wrap top">
-<a href="./">nixos-config</a>
+<a href="./"><img src="icon.svg" alt="" width="32" height="32">nixos-config</a>
 <nav aria-label="Site">
 <a href="install.html">Install</a>
 <a href="keys.html">Keys</a>
@@ -28,55 +28,79 @@
 
 <main class="wrap page">
 <h1>Everyday</h1>
-<p class="lead">Most of this is one key and a menu.</p>
-<div class="tasks">
+<p class="lead">Most of this is in Settings. Press <kbd>Win</kbd> <kbd>X</kbd> to open it, then choose the name in bold.</p>
+
+<h2>The system</h2>
+<div class="rows">
 <section>
-<div><h2>Add or remove a program</h2><p>It is one name in a list.</p></div>
-<div><p>Press <kbd>Win</kbd> and type <code>add</code> and a name, such as <code>add blender</code>. Pick it, then press <kbd>Win</kbd> <kbd>S</kbd> to install it. To remove one, press <kbd>Win</kbd> <kbd>X</kbd>, choose Open system files, delete its name from <code>modules/software.nix</code> and save the same way.</p></div>
+<h3>Add a program</h3>
+<p>Press <kbd>Win</kbd> and type <code>add</code> and a name, such as <code>add blender</code>. Pick it, then press <kbd>Win</kbd> <kbd>S</kbd> to install it.</p>
 </section>
 <section>
-<div><h2>Update</h2><p>Do this once a week. The desktop reminds you.</p></div>
-<div><p>Press <kbd>Win</kbd> <kbd>X</kbd> and choose Updates. If the new version does not build, nothing changes. Now and then, run <code>fwupdmgr update</code> in a terminal to update the firmware too.</p></div>
+<h3>Remove a program</h3>
+<p>Choose <strong>Open system files</strong>, delete its name from <code>modules/software.nix</code> and press <kbd>Win</kbd> <kbd>S</kbd>.</p>
 </section>
 <section>
-<div><h2>Undo a change</h2><p>Every save is kept.</p></div>
-<div><p>Press <kbd>Win</kbd> <kbd>X</kbd> and choose History. Pick a save, then <strong>Go back</strong>. This makes a new save, so nothing is lost.</p></div>
+<h3>Update, once a week</h3>
+<p>Choose <strong>Updates</strong>. The desktop reminds you. If the new version does not build, nothing changes. Now and then, run <code>fwupdmgr update</code> in a terminal to update the firmware too.</p>
 </section>
 <section>
-<div><h2>Get a file back</h2><p>A snapshot is taken every hour.</p></div>
-<div><p>Press <kbd>Win</kbd> <kbd>X</kbd> and choose Restore a file. Older snapshots are kept for months.</p></div>
+<h3>Undo a change</h3>
+<p>Choose <strong>History</strong>, pick a save, then Go back. This makes a new save, so nothing is lost.</p>
 </section>
 <section>
-<div><h2>Use a USB drive</h2><p>It opens by itself.</p></div>
-<div><p>Plug it in and its files open. If it is encrypted, press <kbd>Win</kbd> <kbd>X</kbd>, choose USB drives and unlock it. Eject it there before you unplug it.</p></div>
+<h3>Keep a display setting</h3>
+<p>Settings changes displays only until you log out. To keep a scale or position, choose <strong>Open system files</strong>, write it in the <code>output</code> part of <code>niri/config.kdl</code> and press <kbd>Win</kbd> <kbd>S</kbd>.</p>
+</section>
+</div>
+
+<h2>Your files</h2>
+<div class="rows">
+<section>
+<h3>Get a file back</h3>
+<p>Choose <strong>Restore a file</strong>. A snapshot is taken every hour, and older ones are kept for months.</p>
 </section>
 <section>
-<div><h2>Back up</h2><p>Only a USB drive helps if the laptop is lost or stolen.</p></div>
-<div><p>Plug the drive in, press <kbd>Win</kbd> <kbd>X</kbd> and choose Backups, then Set up. It shows how to prepare a new drive, which erases it. After that, plugging the drive in starts a backup and opens Backups. It also backs up daily while the drive stays in, and tells you when the last backup is two weeks old. Write down the backup password and keep it away from the laptop.</p></div>
+<h3>Use a USB drive</h3>
+<p>Plug it in and its files open. If it is encrypted, unlock it in <strong>USB drives</strong>. Eject it there before you unplug it.</p>
 </section>
 <section>
-<div><h2>Back up a phone</h2><p>Any Android phone, over its cable.</p></div>
-<div><p>It works like the laptop backup, on a second USB drive. Press <kbd>Win</kbd> <kbd>X</kbd>, choose Back up phone and follow it once. After that, plug in the drive and the phone, unlock the phone and choose File transfer on it. The backup starts by itself. It covers photos, files and chat media. It cannot copy texts, contacts or what is inside apps.</p>
-<p>To make room on the phone, plug in another drive and choose Move phone files. Each file is checked on the drive before it is deleted from the phone.</p></div>
+<h3>Back up the laptop</h3>
+<div>
+<p>Only a USB drive helps if the laptop is lost or stolen. Plug one in and choose <strong>Backups</strong>, then Set up. It shows how to prepare a new drive, which erases it. Write down the backup password and keep it away from the laptop.</p>
+<p>After that, plugging the drive in starts a backup. It also backs up daily while the drive stays in, and tells you when the last backup is two weeks old.</p>
+</div>
 </section>
 <section>
-<div><h2>Restore a backup</h2><p>After a fresh install.</p></div>
-<div><pre>sudo mount -m /dev/disk/by-label/backup /mnt/backup
+<h3>Restore a backup after a fresh install</h3>
+<pre>sudo mount -m /dev/disk/by-label/backup /mnt/backup
 sudo restic -r /mnt/backup/restic restore latest \
-  --target /</pre></div>
+  --target /</pre>
 </section>
 <section>
-<div><h2>Keep a display setting</h2><p>Settings changes displays only until you log out.</p></div>
-<div><p>Press <kbd>Win</kbd> <kbd>X</kbd> and choose Open system files. Write the scale or position in the <code>output</code> part of <code>niri/config.kdl</code>, then press <kbd>Win</kbd> <kbd>S</kbd>.</p></div>
+<h3>Back up an Android phone</h3>
+<div>
+<p>Use a second USB drive. Choose <strong>Back up phone</strong> and follow it once. After that, plug in the drive and the phone, unlock the phone and choose File transfer on it. The backup starts by itself.</p>
+<p>It covers photos, files and chat media. It cannot copy texts, contacts or what is inside apps.</p>
+</div>
 </section>
 <section>
-<div><h2>Start a project</h2><p>Each project keeps its own tools.</p></div>
-<div><pre>nix flake init -t my#rust
+<h3>Make room on the phone</h3>
+<p>Plug in another drive and choose <strong>Move phone files</strong>. Each file is checked on the drive before it is deleted from the phone.</p>
+</section>
+</div>
+
+<h2>Projects</h2>
+<div class="rows">
+<section>
+<h3>Start a project with its own tools</h3>
+<div>
+<pre>nix flake init -t my#rust
 direnv allow</pre>
-<p>There are also templates for golang, python, npm, java, c and cpp. The tools load when you enter the folder.</p></div>
+<p>There are also templates for golang, python, npm, java, c and cpp. The tools load when you enter the folder.</p>
+</div>
 </section>
 </div>
 </main>
-<svg class="hill" aria-hidden="true" viewBox="0 0 1280 140" preserveAspectRatio="none" style="margin-top: auto"><path d="M0 100 Q160 20 320 70 T640 40 T960 80 T1280 30 V140 H0Z" fill="var(--hill2)"/><path d="M0 130 Q240 40 520 105 T980 80 T1280 120 V140 H0Z" fill="var(--hill4)"/></svg>
 </body>
 </html>
