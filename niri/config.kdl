@@ -80,6 +80,7 @@ window-rule {
 window-rule {
     open-maximized true
     clip-to-geometry true
+    draw-border-with-background false // else the focus ring shows through glass windows
 }
 
 window-rule {
