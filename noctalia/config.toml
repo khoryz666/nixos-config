@@ -80,30 +80,40 @@ show_app_origin_indicator = false
 [control_center]
 width = 1000
 
+[shell.panel]
+session_placement = "floating" # Power is in the middle of the screen, not hung from the bar
+session_position = "center"
+
 # Power (Ctrl+Alt+Delete). One letter each, the first of the word where it can be.
 [[shell.session.actions]]
 action = "lock"
 label = "Lock"
+variant = "ghost"
 shortcut = "l"
 
 [[shell.session.actions]]
 action = "lock_and_suspend"
 label = "Sleep"
+variant = "ghost"
+glyph = "moon"
 shortcut = "s"
 
 [[shell.session.actions]]
 action = "reboot"
 label = "Restart"
+variant = "ghost"
 shortcut = "r"
 
 [[shell.session.actions]]
 action = "shutdown"
 label = "Shut down"
+variant = "ghost"
 shortcut = "d"
 
 [[shell.session.actions]]
 action = "logout"
 label = "Log out"
+variant = "ghost"
 shortcut = "o"
 
 # Headphones that wait for the laptop to call them come back after a restart.
