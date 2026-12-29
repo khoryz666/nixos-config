@@ -12,10 +12,8 @@ case "$mode" in light | dark) ;; *) echo "day-night light | dark" >&2; exit 2 ;;
 # an unsaved change.
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 mkdir -p "$config/noctalia"
-wallpaper="wallpaper.png"
-[ "$mode" = dark ] || wallpaper="wallpaper-light.png"
-printf '# Written by day-night.\n[shell]\navatar_path = "~/nixos-config/logo/%s.svg"\n[wallpaper.default]\npath = "~/.local/share/%s"\n' \
-    "$mode" "$wallpaper" > "$config/noctalia/logo.toml"
+printf '# Written by day-night.\n[shell]\navatar_path = "~/nixos-config/logo/%s.svg"\n[wallpaper.default]\npath = "~/.local/share/wallpaper-%s.jpg"\n' \
+    "$mode" "$mode" > "$config/noctalia/logo.toml"
 
 # The login screen cannot read the home folder. AccountsService keeps a copy for
 # it, under a name without .svg, so it must be a PNG to be recognised.

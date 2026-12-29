@@ -68,14 +68,18 @@ in
     # opencode/skills/{pdf,pptx,xlsx}/scripts are links to here. The skills'
     # texts are ours, their scripts are Anthropic's, moved by Settings > Updates.
     "anthropic-skills".source = "${anthropic-skills}/skills";
-  } // lib.genAttrs [ "wallpaper" "wallpaper-light" ] (name: {
-    # The wallpapers for night and day, drawn in ../noctalia and rendered here at 4K
-    # (16:10, as ThinkPads are). ../bin/day-night.sh picks one.
-    target = "${name}.png";
-    source = pkgs.runCommand "${name}.png" { nativeBuildInputs = [ pkgs.resvg ]; } ''
-      resvg --width 3840 --height 2400 ${../noctalia + "/${name}.svg"} $out
-    '';
-  });
+  } // lib.mapAttrs' (mode: { file, hash }: lib.nameValuePair "wallpaper-${mode}.jpg" {
+    # Windows 11's own wallpapers, 3840x2400. They are Microsoft's, so this public
+    # repo only links to them. The hashes are of the files on Microsoft's installer.
+    # ../bin/day-night.sh picks one.
+    source = pkgs.fetchurl {
+      url = "https://raw.githubusercontent.com/bartekl1/windows-ui-assets/21970f48b8f66b4d44742cb30388c1454512d681/Wallpapers/Windows%2011/Desktop/Windows/${file}";
+      inherit hash;
+    };
+  }) {
+    light = { file = "img0.jpg"; hash = "sha256-o3SRpeR54ZHP5Ue0hEJgN0Vc6KrP96sV+RklMwwkhk8="; };
+    dark = { file = "img19.jpg"; hash = "sha256-1UJiAyV0sVzPVB5A+hNHX/s52GgsGTg+kX8+1ei7ynE="; };
+  };
 
   # Settings changed in Noctalia's window go to ~/.local/state. Linking the file
   # makes Noctalia write through it, so every change is a git change.

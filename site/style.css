@@ -1,9 +1,9 @@
 /* style: the whole website.
  *
  * INTENT
- * - The site is the desktop wallpaper, noctalia/wallpaper.svg. You start in the
- *   sky and walk down the hills until it is dark at the bottom. Each colour below
- *   is one layer of that picture. Change them there and here together.
+ * - The site is one picture of hills under a pale sun. You start in the sky and
+ *   walk down the hills until it is dark at the bottom. Each colour below is one
+ *   layer of that picture, which is also behind the demo in index.html.
  * - Calm: two accents only. Sand (--sun) is the sun and the keys held with Win.
  *   Blue (--lit) is whatever is chosen now, as on the desktop.
  * - Same fonts as the desktop, kept in fonts/ so the page asks no other server.
