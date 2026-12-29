@@ -44,6 +44,8 @@ end = ["privacy", "bluetooth", "saved", "battery"]
 active_pill_size = 1.0
 inactive_pill_size = 1.0
 show_labels = false
+occupied_color = "outline_variant"
+empty_color = "outline_variant"
 pill_scale = 0.6
 
 [widget.clock]
@@ -108,15 +110,14 @@ shortcut = "o"
 [bluetooth]
 connect_when_enabled = true
 
-# Black, white and grey, for the shell and for every app below.
-# INTENT: quiet luxury. True black by night, white by day, thin lines, and no
-# colour that means nothing:
-# only errors, "saved" and "not saved", and the terminal's own colours have one.
+# Colours come from the wallpaper, the light one by day and the dark one by night,
+# for the shell and for every app below.
+# INTENT: quiet luxury. The wallpaper's blue but muted, on near white or true black.
 [theme]
 source = "wallpaper"
-wallpaper_scheme = "m3-monochrome" # drops the picture's colours
+wallpaper_scheme = "soft" # "faithful" is the same blue at full strength
 pure_black_dark = true
-terminal_colors = "standard" # else added and removed lines in a diff are both grey
+terminal_colors = "standard" # red, green and yellow stay what they are, for diffs
 mode = "auto" # light from sunrise to sunset at [location], dark at night
 
 [theme.templates]
@@ -134,7 +135,7 @@ auto_sync = true
 [idle.behavior.screensaver]
 enabled = true
 timeout = 300.0
-command = "ghostty --fullscreen=true -e timeout 330 cmatrix -C white"
+command = "ghostty --fullscreen=true -e timeout 330 cmatrix -C blue"
 resume_command = "noctalia msg session lock; pkill -x cmatrix"
 
 # Without an action Noctalia skips the behavior, and only its log says so.
