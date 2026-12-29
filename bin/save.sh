@@ -3,8 +3,8 @@
 # system that GitHub holds a copy of.
 #
 # INTENT
-# - One pipeline. Win+S (panel), Win+Shift+S (terminal) and Updates all end up
-#   here, so a fix to saving is made once. bin/apply.sh is only a terminal face.
+# - One pipeline. Win+S (panel), Win+Shift+S (terminal), Updates and the weekly
+#   update all end up here, so a fix to saving is made once. bin/apply.sh is only a terminal face.
 # - No UI here. This prints JSON or writes progress to a file; the panels in
 #   noctalia/plugins/desk only show it. Every command can be run by hand.
 # - main never holds a config that does not build. Order: commit, check
@@ -383,6 +383,21 @@ cmd_update() {
     deliver
 }
 
+# From the hourly timer in modules/home.nix. It waits quietly for a good moment, and
+# tries once a day at most. If none comes, the desk service says an update is due.
+cmd_auto() {
+    [ ! -e .git/adopt ] || exit 0
+    [ $(( ($(date +%s) - $(git log -1 --format=%at -- flake.lock)) / 86400 )) -ge 7 ] || exit 0
+    [ "$(date -r "$state/auto" +%F 2>/dev/null || true)" != "$(date +%F)" ] || exit 0
+    [ -z "$(git status --porcelain)" ] || exit 0
+    flock -n "$run/lock" true || exit 0 # a save is running
+    git fetch -q origin main 2>/dev/null || exit 0 # offline
+    touch "$state/auto"
+    # Said first, so the question at the end is expected.
+    notify-send "Updating" "You can keep working. Approve it when it asks, at the end." || true
+    cmd_update
+}
+
 # Go back by making a new save whose files equal the old one's. History only
 # grows, so this can itself be undone.
 cmd_back() {
@@ -417,6 +432,7 @@ case "${1:-}" in
     run) shift; cmd_run "$@" ;;
     try) cmd_try ;;
     update) cmd_update ;;
+    auto) cmd_auto ;;
     back) cmd_back "${2:?which save?}" ;;
     discard) cmd_discard ;;
     undiscard) cmd_undiscard ;;
@@ -425,7 +441,7 @@ case "${1:-}" in
     show) GIT_PAGER='less -+F' git show --stat --patch "${2:?which save?}" ;;
     log) less "$log" ;;
     *)
-        echo "save status | run [--name TEXT] | try | update | back REV" >&2
+        echo "save status | run [--name TEXT] | try | update | auto | back REV" >&2
         echo "     discard | undiscard | history | show REV | log" >&2
         exit 2
         ;;

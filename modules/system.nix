@@ -177,7 +177,7 @@ in
   services.printing.enable = true;
   services.avahi = { enable = true; nssmdns4 = true; };
 
-  # Weekly cleanup. Updates are manual: Settings > Updates.
+  # Weekly cleanup. The weekly update is in ./home.nix.
   nix.gc = { automatic = true; dates = "weekly"; options = "--delete-older-than 14d"; };
   nix.optimise.automatic = true;
 

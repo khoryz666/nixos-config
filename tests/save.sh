@@ -21,6 +21,7 @@ stub nix 'if [ "$1" = flake ]; then echo "{\"nodes\": {\"nixpkgs\": {\"locked\":
 stub system-switch 'exit "${SWITCH_CODE:-0}"'
 stub pkexec '[ -z "${SHELL:-}" ] || [ "$SHELL" != /not/in/etc/shells ] || exit 127; exec "$@"'
 stub checkout 'exit 0'
+stub notify-send 'exit 0'
 }
 export PATH="$top/bin:$PATH"
 export SHELL=/not/in/etc/shells # as a coding agent has it
@@ -99,6 +100,28 @@ is "and is from today, however old nixpkgs is" 0 "$(NIXOS_CONFIG="$top/b" XDG_ST
 fresh
 BUILD_FAILS=1 fails on b update
 is "a failed update leaves nothing" "start " "$(git -C "$top/b" log -1 --format=%s) $(git -C "$top/b" status --porcelain)"
+
+# The timer. Only an old update, and nothing unsaved, starts a new one.
+last() { git -C "$top/hub" log -1 --format=%s main; }
+fresh
+on b auto
+is "no update by itself within a week" start "$(last)"
+GIT_AUTHOR_DATE='2020-01-01T00:00:00' fresh
+echo mine > "$top/b/f"
+on b auto
+is "nor with something unsaved" "start mine" "$(last) $(cat "$top/b/f")"
+git -C "$top/b" checkout -q f
+mv "$top/hub" "$top/away"
+on b auto
+mv "$top/away" "$top/hub"
+is "nor offline" "start" "$(last)"
+BUILD_FAILS=1 fails on b auto
+is "one that fails leaves nothing" "start " "$(git -C "$top/b" log -1 --format=%s) $(git -C "$top/b" status --porcelain)"
+on b auto
+is "and is not tried again that day" start "$(last)"
+touch -d yesterday "$top/state-b/nixos-config/auto"
+on b auto
+is "but the next day" Update "$(last)"
 
 # Files edited while a build runs, which then fails.
 fresh

@@ -67,12 +67,12 @@ echo b > "$phone/DCIM/disk/b.jpg"
 fake rsync <<< $'#!/usr/bin/env bash\nexit 23'
 if PICK=disk bash "$script" move > /dev/null 2>&1; then fail "a failed copy passed"; fi
 have "$phone/DCIM/disk/b.jpg"
-# Setup fetches the lists once. After that it leaves them alone, with their edits.
+# Setup fetches the lists once, then brings them up to date. Offline it uses what is there.
 fake git <<'GIT'
 #!/usr/bin/env bash
 echo "$*" >> "$T/git"
-[ "$1" = clone ] || exit 0
 [ -z "${OFFLINE:-}" ] || exit 128
+[ "$1" = clone ] || exit 0
 mkdir -p "$3"
 printf '#!/usr/bin/env bash\necho "$*" >> "$T/setup"\n' > "$3/phone.sh"
 chmod +x "$3/phone.sh"
@@ -80,7 +80,10 @@ GIT
 if OFFLINE=1 bash "$script" setup > /dev/null 2>&1; then fail "setup passed without its lists"; fi
 gone "$t/setup"
 bash "$script" setup
+! grep -q pull "$t/git" || fail "setup updated lists it had just fetched"
 bash "$script" setup
-[ "$(cat "$t/setup")" = $'apply\napply' ] || fail "setup did not start"
+grep -q "pull -q --ff-only" "$t/git" || fail "setup did not update the lists"
+OFFLINE=1 bash "$script" setup > /dev/null
+[ "$(cat "$t/setup")" = $'apply\napply\napply' ] || fail "setup did not start"
 [ "$(grep -c ^clone "$t/git")" = 2 ] || fail "setup fetched lists that were there" # one offline, one real
 echo "Finding a phone, moving files off it and starting its setup work."

@@ -22,7 +22,7 @@ let
   checkout = command "checkout" (with pkgs; [ git openssh coreutils libnotify ]);
   # The root half of a save. Not in home.packages: only `save` calls it.
   system-switch = command "system-switch" (with pkgs; [ coreutils nix systemd ]);
-  save = command "save" (common ++ (with pkgs; [ git openssh less gitleaks ]) ++ [ checkout system-switch ]);
+  save = command "save" (common ++ (with pkgs; [ git openssh less gitleaks libnotify ]) ++ [ checkout system-switch ]);
   apply = command "apply" [ pkgs.git save ]; # Win+Shift+S
   backup-setup = command "backup-setup" (with pkgs; [ coreutils util-linux restic ]);
   bt = command "bt" (common ++ [ pkgs.bluez ]);
@@ -146,6 +146,22 @@ in
     Unit = { Description = "Attach ~/nixos-config to GitHub"; After = [ "network-online.target" ]; };
     Service = { Type = "oneshot"; RemainAfterExit = true; ExecStart = "${checkout}/bin/checkout"; };
     Install.WantedBy = [ "default.target" ];
+  };
+
+  # The weekly update. Root is still asked for at the end, with a touch or the
+  # password: without that, any program could install a system of its own.
+  systemd.user.services.nixos-config-update = {
+    Unit = {
+      Description = "Update this laptop when the last update is a week old";
+      ConditionACPower = true;
+      X-SwitchMethod = "keep-old"; # it is running when it switches, and must not be stopped by that
+    };
+    Service = { Type = "oneshot"; ExecStart = "${save}/bin/save auto"; };
+  };
+  systemd.user.timers.nixos-config-update = {
+    Unit.Description = "Look every hour for a good moment to update";
+    Timer.OnCalendar = "hourly";
+    Install.WantedBy = [ "timers.target" ];
   };
 
   home.packages = [ pkgs.adw-gtk3 pkgs.opencode day-night save apply bt restore phone add-program setup settings factory-reset backup-setup ];

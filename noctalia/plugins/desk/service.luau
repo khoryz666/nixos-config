@@ -35,10 +35,11 @@ local function readStatus()
     end
     noctalia.state.set("status", status)
 
-    -- A week, because browser and kernel fixes arrive only with an update.
-    if (status.days or 0) >= 7 and not toldUpdate then
+    -- Browser and kernel fixes arrive only with an update. `save auto` starts one
+    -- after 7 days, so at 9 it found no good moment or failed.
+    if (status.days or 0) >= 9 and not toldUpdate then
       toldUpdate = true
-      noctalia.notify("Update is due", `The last one was {status.days} days ago. Security fixes only arrive with an update.`, {
+      noctalia.notify("Update is due", `The last one was {status.days} days ago. It starts by itself when the laptop is charging, online and has nothing unsaved.`, {
         actions = { { id = "open", label = "Update" } },
         onAction = "onNotice",
         context = "updates",

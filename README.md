@@ -54,7 +54,7 @@ git stash pop   # marks the lines to choose from
 
 ## Rolling release
 
-This follows `nixos-unstable` and the newest stable kernel, so there is no release to move to. No version is chosen by hand anywhere: Settings > Updates brings the newest of everything, and `flake.lock` records what it brought, so it can be undone.
+This follows `nixos-unstable` and the newest stable kernel, so there is no release to move to. No version is chosen by hand anywhere: an update brings the newest of everything, once a week by itself or from Settings > Updates, and `flake.lock` records what it brought, so it can be undone.
 
 - If the build fails, nothing changes. The error names the option at fault.
 - If an update misbehaves, pick the previous entry in the boot menu. It shows for three seconds: an arrow key stops the countdown.

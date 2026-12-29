@@ -4,7 +4,7 @@
 #
 # INTENT
 # - What a Pixel is set up with is in a repository of its own, android-config, as
-#   this one is for the laptop. `phone setup` only fetches it and starts it.
+#   this one is for the laptop. `phone setup` only gets the newest and starts it.
 # - The rest is plain file transfer (MTP) over the cable. It needs no developer
 #   settings, so it works on any Android phone. App data, texts and contacts are out of reach.
 # - The backup itself is a restic service in modules/software.nix, like the
@@ -145,13 +145,15 @@ move() {
     echo "$count files are now in ${to#"$folder/"} on the drive."
 }
 
-# Kept in ~/Documents, because its lists are there to be edited. One that is there
-# already is used as it is, with its edits.
+# Kept in ~/Documents, because its lists are there to be edited. It is brought up to
+# date first. Edits stay: if they clash with GitHub, or offline, it is used as it is.
 setup() {
     local config="$HOME/Documents/android-config" github=khoryz666/android-config
     if [ ! -e "$config" ]; then
         git clone "https://github.com/$github.git" "$config" || stop "Could not fetch the phone setup. Connect to the internet and try again."
         git -C "$config" remote set-url --push origin "git@github.com:$github.git"
+    else
+        git -C "$config" pull -q --ff-only || echo "Could not get the newest lists from GitHub. Using the ones on this laptop."
     fi
     "$config/phone.sh" apply
 }

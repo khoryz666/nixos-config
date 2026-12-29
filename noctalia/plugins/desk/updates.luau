@@ -4,6 +4,7 @@
 -- INTENT
 -- - An update is saved and sent like an edit, so it is in History and can be undone
 --   like one.
+-- - It also starts by itself after a week, see cmd_auto in bin/save.sh.
 -- - It starts only when nothing else is unsaved, because one save should hold one
 --   thing. The button then says what to do first, not that it is disabled.
 
@@ -41,7 +42,7 @@ local function draw()
   k:finish(ui.column({ gap = 18, paddingV = 6 }, {
     kit.head("Updates", status ~= nil and status.days ~= nil and `The last update was {ago(status.days)}.` or nil),
     ui.row({ paddingH = 12 }, { ui.column({ flexGrow = 1 }, { kit.well({
-      ui.label({ text = "This brings new versions of every program. It can take a while, and you can keep working. If it fails, this laptop stays as it is.", fontSize = 14, maxLines = 4 }),
+      ui.label({ text = "This brings new versions of every program. It also starts by itself once a week, when the laptop is charging. It can take a while, and you can keep working. If it fails, this laptop stays as it is.", fontSize = 14, maxLines = 5 }),
     }) }) }),
     k:buttons(first, { id = "close", text = "Close", enter = function()
       panel.close()
