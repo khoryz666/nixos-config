@@ -28,6 +28,7 @@ let
              from visits v join urls u on u.id=v.url where v.id>$last order by v.id" 2>/dev/null)
         done
       '';
+      fit = "${pkgs.xrandr}/bin/xrandr --output Virtual-1 --preferred"; # --auto leaves an output that is on as it is
     in {
       nixpkgs.config.allowUnfree = true;
       system.stateVersion = lib.trivial.release;
@@ -76,8 +77,8 @@ let
         # Follow the size of the QEMU window. Then Chrome; closing it turns the VM off.
         displayManager.sessionCommands = ''
           ${pkgs.xset}/bin/xset s off -dpms
-          ${pkgs.xrandr}/bin/xrandr --auto
-          (${pkgs.xev}/bin/xev -root -event randr | while read -r _; do ${pkgs.xrandr}/bin/xrandr --auto; done) &
+          ${fit}
+          (${pkgs.xev}/bin/xev -root -event randr | while read -r _; do ${fit}; done) &
           ${visits} &
           ${pkgs.sxhkd}/bin/sxhkd -c ${keys} &
           (${pkgs.google-chrome}/bin/google-chrome-stable --start-maximized --no-first-run --password-store=basic; systemctl poweroff) &
