@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# phone: find an Android phone for its backup, or move files off it to make room.
+# phone: set up a Pixel, find an Android phone for its backup, or move files off it
+# to make room.
 #
 # INTENT
-# - Plain file transfer (MTP) over the cable. It needs no developer settings, so
-#   it works on any Android phone. App data, texts and contacts are out of reach.
+# - What a Pixel is set up with is in a repository of its own, android-config, as
+#   this one is for the laptop. `phone setup` only fetches it and starts it.
+# - The rest is plain file transfer (MTP) over the cable. It needs no developer
+#   settings, so it works on any Android phone. App data, texts and contacts are out of reach.
 # - The backup itself is a restic service in modules/software.nix, like the
 #   laptop's, set up by bin/backup-setup.sh. It calls `phone path` and `phone told`.
 # - The two backup drives are never offered for moved files.
@@ -142,9 +145,21 @@ move() {
     echo "$count files are now in ${to#"$folder/"} on the drive."
 }
 
+# Kept in ~/Documents, because its lists are there to be edited. One that is there
+# already is used as it is, with its edits.
+setup() {
+    local config="$HOME/Documents/android-config" github=khoryz666/android-config
+    if [ ! -e "$config" ]; then
+        git clone "https://github.com/$github.git" "$config" || stop "Could not fetch the phone setup. Connect to the internet and try again."
+        git -C "$config" remote set-url --push origin "git@github.com:$github.git"
+    fi
+    "$config/phone.sh" apply
+}
+
 case "${1:-}" in
+    setup) setup ;;
     path) path ;;
     told) told ;;
     move) move ;;
-    *) echo "phone move | path | told" >&2; exit 2 ;;
+    *) echo "phone setup | move | path | told" >&2; exit 2 ;;
 esac

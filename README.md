@@ -26,6 +26,7 @@ Edit `~/nixos-config`, then press **Win+S**. Make one change per save, so each o
 | Chinese input and fonts | `modules/chinese.nix` |
 | ThinkPad model, snapshots, disk layout | `modules/laptop.nix`, `modules/disk.nix` |
 | commands behind the panels | `bin/` |
+| the phone: its apps and settings | [android-config](https://github.com/khoryz666/android-config), which Settings > Set up phone fetches and runs |
 | AI tools | `opencode/`, which has its own README |
 | the website | `site/`. It goes online with each push |
 
@@ -47,7 +48,7 @@ git stash pop   # marks the lines to choose from
 ## Make it yours
 
 1. Fork this repository.
-2. Change `username` and `github` in `flake.nix`, your name in `git/config`, `time.timeZone` in `modules/system.nix` and `[location]` in `noctalia/config.toml`.
+2. Change `username` and `github` in `flake.nix`, your name in `git/config`, `time.timeZone` in `modules/system.nix` and `[location]` in `noctalia/config.toml`. For your own phone, fork android-config too and change `github` in `bin/phone.sh`.
 3. Swap in your model from [nixos-hardware](https://github.com/NixOS/nixos-hardware) in `modules/laptop.nix`.
 4. Follow the [install steps](https://khoryz666.github.io/nixos-config/install.html) with your fork's address and your user name.
 
