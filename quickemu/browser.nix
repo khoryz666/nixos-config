@@ -1,5 +1,6 @@
 # INTENT: a disposable browser VM. Boots straight into Chrome, all traffic goes
-# through the VPN or nowhere, and nothing survives closing the window.
+# through the VPN or nowhere, and nothing survives closing the window except the
+# list of visited addresses and text copied out.
 # Build, or update Chrome:
 #   nix build --impure -f ~/nixos-config/quickemu/browser.nix -o ~/VMs/browser/image
 # On a new machine also, once:
@@ -67,6 +68,8 @@ let
         '';
       };
 
+      services.spice-vdagentd.enable = true; # shares the clipboard with the host
+
       users.users.me = { isNormalUser = true; };
       services.displayManager.autoLogin = { enable = true; user = "me"; };
       services.xserver = {
@@ -79,6 +82,7 @@ let
           ${pkgs.xset}/bin/xset s off -dpms
           ${fit}
           (${pkgs.xev}/bin/xev -root -event randr | while read -r _; do ${fit}; done) &
+          ${pkgs.spice-vdagent}/bin/spice-vdagent
           ${visits} &
           ${pkgs.sxhkd}/bin/sxhkd -c ${keys} &
           (${pkgs.google-chrome}/bin/google-chrome-stable --start-maximized --no-first-run --password-store=basic; systemctl poweroff) &
