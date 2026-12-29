@@ -112,10 +112,10 @@ connect_when_enabled = true
 
 # Colours come from the wallpaper, the light one by day and the dark one by night,
 # for the shell and for every app below.
-# INTENT: quiet luxury. The wallpaper's blue but muted, on near white or true black.
+# INTENT: quiet luxury. One strong colour, the wallpaper's blue, on pale blue or true black.
 [theme]
 source = "wallpaper"
-wallpaper_scheme = "soft" # "faithful" is the same blue at full strength
+wallpaper_scheme = "faithful" # "soft" is the same blue, muted
 pure_black_dark = true
 terminal_colors = "standard" # red, green and yellow stay what they are, for diffs
 mode = "auto" # light from sunrise to sunset at [location], dark at night
