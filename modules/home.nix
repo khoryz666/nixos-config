@@ -68,12 +68,14 @@ in
     # opencode/skills/{pdf,pptx,xlsx}/scripts are links to here. The skills'
     # texts are ours, their scripts are Anthropic's, moved by Settings > Updates.
     "anthropic-skills".source = "${anthropic-skills}/skills";
-    # The one wallpaper, drawn in ../noctalia/wallpaper.svg and rendered here at
-    # 4K (16:10, as ThinkPads are). Noctalia shows it and themes the desktop from it.
-    "wallpaper.png".source = pkgs.runCommand "wallpaper.png" { nativeBuildInputs = [ pkgs.resvg ]; } ''
-      resvg --width 3840 --height 2400 ${../noctalia/wallpaper.svg} $out
+  } // lib.genAttrs [ "wallpaper" "wallpaper-light" ] (name: {
+    # The wallpapers for night and day, drawn in ../noctalia and rendered here at 4K
+    # (16:10, as ThinkPads are). ../bin/day-night.sh picks one.
+    target = "${name}.png";
+    source = pkgs.runCommand "${name}.png" { nativeBuildInputs = [ pkgs.resvg ]; } ''
+      resvg --width 3840 --height 2400 ${../noctalia + "/${name}.svg"} $out
     '';
-  };
+  });
 
   # Settings changed in Noctalia's window go to ~/.local/state. Linking the file
   # makes Noctalia write through it, so every change is a git change.

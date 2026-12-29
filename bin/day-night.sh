@@ -7,12 +7,15 @@ set -euo pipefail
 mode=${1:-}
 case "$mode" in light | dark) ;; *) echo "day-night light | dark" >&2; exit 2 ;; esac
 
-# The logo. Noctalia keeps a picture by its path, so the path must change, not
-# the file. This second config file is outside the repo, so that a sunset is not
+# The logo and the wallpaper. Noctalia keeps a picture by its path, so the path must
+# change, not the file. This second config file is outside the repo, so that a sunset is not
 # an unsaved change.
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 mkdir -p "$config/noctalia"
-printf '# Written by day-night.\n[shell]\navatar_path = "~/nixos-config/logo/%s.svg"\n' "$mode" > "$config/noctalia/logo.toml"
+wallpaper="wallpaper.png"
+[ "$mode" = dark ] || wallpaper="wallpaper-light.png"
+printf '# Written by day-night.\n[shell]\navatar_path = "~/nixos-config/logo/%s.svg"\n[wallpaper.default]\npath = "~/.local/share/%s"\n' \
+    "$mode" "$wallpaper" > "$config/noctalia/logo.toml"
 
 # The login screen cannot read the home folder. AccountsService keeps a copy for
 # it, under a name without .svg, so it must be a PNG to be recognised.

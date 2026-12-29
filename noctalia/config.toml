@@ -188,11 +188,12 @@ location = "~/.local/share/noctalia-plugins/community"
 auto_mount = true
 open_after_mount = true
 
-# One fixed wallpaper, from noctalia/wallpaper.svg (see modules/home.nix).
+# Black satin, from noctalia/wallpaper.svg (see modules/home.nix). By day
+# bin/day-night.sh puts wallpaper-light.svg, the ivory one, over this.
 [wallpaper.default]
 path = "~/.local/share/wallpaper.png"
 
-# The logo and Claude Code follow light and dark too. See bin/day-night.sh.
+# The wallpaper, logo and Claude Code follow light and dark too. See bin/day-night.sh.
 [hooks]
 started = ["day-night $(noctalia msg theme-mode-get)"]
 theme_mode_changed = ["day-night $NOCTALIA_THEME_MODE"]
