@@ -28,6 +28,8 @@ jobs:
       - uses: cachix/install-nix-action@v31
       - name: test saving
         run: nix shell --inputs-from . nixpkgs#gitleaks -c bash tests/save.sh
+      - name: test plugging in USB drives
+        run: bash tests/usb.sh
       - name: check the flake
         run: nix flake check --no-build
 

@@ -1,0 +1,63 @@
+What happens when a USB drive is plugged in, for Noctalia's USB plugin. Applied
+in ../modules/home.nix. auto_mount in ../noctalia/config.toml turns it on.
+
+INTENT
+- auto_mount works. The plugin looked a new drive up in the scan before it, did
+  not find it, and mounted nothing.
+- A drive named backup or phone opens Backups, not Files. systemd mounts these
+  two (../modules/software.nix), so the plugin's own try only shows an error.
+- A drive counts as new until its contents are known. The plugin looks once, and
+  udev may not have read the partitions yet, or a card reader may be empty.
+
+UPDATE: if the plugin changes these lines, the build stops here and this laptop
+keeps the version it has. Make these changes again, or drop them if upstream
+has them.
+
+--- a/usb-manager/service.luau
++++ b/usb-manager/service.luau
+@@ -366,6 +366,12 @@
+ local runAction -- forward declaration, used by auto-mount
+ 
+ local function autoMount(drive)
++  for _, volume in drive.volumes do
++    if volume.label == "backup" or volume.label == "phone" then
++      noctalia.runAsync({ "settings", "backups" })
++      return
++    end
++  end
+   if noctalia.getConfig("auto_mount") ~= true then
+     return
+   end
+@@ -457,6 +463,8 @@
+     end
+   end
+ 
++  snapshot = { drives = drives } -- before autoMount, which looks the drive up here
++
+   -- Arrivals and removals are not notified: the widget shows them, and the
+   -- desktop usually announces USB devices already. The one removal worth a
+   -- notification is a drive pulled while a volume was still mounted.
+@@ -467,10 +475,13 @@
+         mounted = true
+       end
+     end
+-    if known[name] == nil and not firstScan then
++    local before = known[name]
++    local fresh = before == nil or before.fresh
++    if fresh and not firstScan then
+       autoMount(drive)
+     end
+-    known[name] = { title = drive.title, mounted = mounted, at = os.time() }
++    fresh = drive.noMedia or (fresh and #drive.volumes == 0)
++    known[name] = { title = drive.title, mounted = mounted, at = os.time(), fresh = fresh }
+     if not mounted then
+       released[name] = nil -- seen released: a later remount counts again
+     end
+@@ -487,7 +498,6 @@
+     end
+   end
+   firstScan = false
+-  snapshot = { drives = drives }
+ end
+ 
+ -- What changes without any event: write activity (requests in flight or

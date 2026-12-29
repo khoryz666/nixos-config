@@ -63,7 +63,8 @@ in
     # Noctalia itself: that fails on a slow connection and never retries.
     "noctalia-plugins/community".source = pkgs.runCommand "noctalia-plugins" { } ''
       mkdir $out
-      cp -r ${noctalia-plugins}/{niri-displays,usb-manager} $out
+      cp -r --no-preserve=mode ${noctalia-plugins}/{niri-displays,usb-manager} $out
+      patch -d $out -p1 < ${../pkgs/usb-manager.patch}
     '';
     # opencode/skills/{pdf,pptx,xlsx}/scripts are links to here. The skills'
     # texts are ours, their scripts are Anthropic's, moved by Settings > Updates.

@@ -210,10 +210,14 @@ name = "pinned-community"
 kind = "path"
 location = "~/.local/share/noctalia-plugins/community"
 
-# Mount any USB drive when it is plugged in, and show it in Files.
+# Mount any USB drive when it is plugged in, and show it in Files. A backup drive
+# opens Backups instead, see pkgs/usb-manager.patch.
 [plugin_settings."rylos/usb-manager"]
 auto_mount = true
 open_after_mount = true
+# Not xdg-open, the default: it waits for Files, and Noctalia ends a command after
+# 5 s, which closed the window too. The folder is added at the end.
+file_manager = "setsid -f luciole > /dev/null 2>&1"
 
 # One transition everywhere: a circle with a very soft edge. Here for lock, unlock, sign
 # in and the day and night wallpaper; for windows it is in niri/config.kdl. Noctalia
