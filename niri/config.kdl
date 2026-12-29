@@ -83,6 +83,16 @@ window-rule {
     draw-border-with-background false // else the focus ring shows through glass windows
 }
 
+// Frosted glass: the wallpaper, blurred, behind windows that are see-through. Ghostty
+// asks for this itself.
+window-rule {
+    match app-id=r#"^dev\.zed\.Zed"#
+    match app-id=r#"^dev\.noctalia\."#
+    background-effect {
+        blur true
+    }
+}
+
 window-rule {
     match is-floating=true
     geometry-corner-radius 10

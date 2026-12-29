@@ -8,6 +8,7 @@
 [shell]
 button_borders = false
 card_borders = false
+settings_window_translucent = true
 polkit_agent = true # admin password prompts (mounting disks); off by default
 setup_wizard_enabled = false # bin/setup.sh is the first-login setup; theme is set below
 # ISO 8601 dates and 24-hour time with seconds, everywhere in the shell.
