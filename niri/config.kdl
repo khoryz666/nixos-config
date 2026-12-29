@@ -98,6 +98,41 @@ window-rule {
     geometry-corner-radius 10
 }
 
+// Windows open and close like the lock screen: a circle with a soft edge, here from the
+// middle. Slow enough to see, short enough for all day: keep both under half a second.
+animations {
+    window-open {
+        duration-ms 480
+        curve "ease-out-cubic"
+        custom-shader r"
+            vec4 open_color(vec3 coords_geo, vec3 size_geo) {
+                vec4 color = texture2D(niri_tex, (niri_geo_to_tex * coords_geo).st);
+                float r = length((coords_geo.xy - 0.5) * size_geo.xy) / length(size_geo.xy * 0.5);
+                float edge = niri_clamped_progress * 1.6;
+                return color * (1.0 - smoothstep(edge - 0.6, edge, r));
+            }
+        "
+    }
+    window-close {
+        duration-ms 360
+        curve "ease-out-quad"
+        custom-shader r"
+            vec4 close_color(vec3 coords_geo, vec3 size_geo) {
+                vec4 color = texture2D(niri_tex, (niri_geo_to_tex * coords_geo).st);
+                float r = length((coords_geo.xy - 0.5) * size_geo.xy) / length(size_geo.xy * 0.5);
+                float edge = (1.0 - niri_clamped_progress) * 1.6;
+                return color * (1.0 - smoothstep(edge - 0.6, edge, r));
+            }
+        "
+    }
+    // The same calm for moving between spaces, windows and the overview.
+    workspace-switch { spring damping-ratio=1.0 stiffness=450 epsilon=0.0001; }
+    horizontal-view-movement { spring damping-ratio=1.0 stiffness=450 epsilon=0.0001; }
+    window-movement { spring damping-ratio=1.0 stiffness=450 epsilon=0.0001; }
+    window-resize { spring damping-ratio=1.0 stiffness=450 epsilon=0.0001; }
+    overview-open-close { spring damping-ratio=1.0 stiffness=450 epsilon=0.0001; }
+}
+
 debug {
     // Lets a button in a notice bring its window to the front.
     honor-xdg-activation-with-invalid-serial

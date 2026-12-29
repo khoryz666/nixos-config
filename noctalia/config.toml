@@ -92,6 +92,9 @@ background_opacity = 0.7
 [osd]
 background_opacity = 0.7
 
+[shell.animation]
+speed = 0.85 # panels and notices, a little slower to match the windows
+
 [shell.panel]
 transparency_mode = "soft" # "glass" is clearer, but small grey text gets lost on it
 session_placement = "floating" # Power is in the middle of the screen, not hung from the bar
@@ -211,6 +214,20 @@ location = "~/.local/share/noctalia-plugins/community"
 [plugin_settings."rylos/usb-manager"]
 auto_mount = true
 open_after_mount = true
+
+# One transition everywhere: a circle with a very soft edge. Here for lock, unlock, sign
+# in and the day and night wallpaper; for windows it is in niri/config.kdl. Noctalia
+# picks where the circle starts. Without a list it picks one of twelve effects too.
+[lockscreen]
+transition = ["disc"]
+transition_duration = 1500.0
+edge_smoothness = 0.9
+
+[wallpaper]
+transition = ["disc"]
+transition_duration = 2400.0
+edge_smoothness = 0.9
+transition_on_startup = true
 
 # Windows 11's wallpaper (see modules/home.nix). By day bin/day-night.sh puts the
 # light one over this.
