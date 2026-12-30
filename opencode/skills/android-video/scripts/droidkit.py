@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import html
 import importlib.util
+import os
 import re
 import shlex
 import subprocess
@@ -27,7 +28,7 @@ import droid  # noqa: E402
 SPEED = 1.0
 W, H = demokit.CANVAS["width"], demokit.CANVAS["height"]
 MARGIN = 40
-REMOTE = "/sdcard/android-video.mp4"
+REMOTE = f"/sdcard/android-video-{os.getpid()}.mp4"
 LIMIT = 175  # screenrecord itself stops at 180 s
 
 
@@ -43,7 +44,7 @@ class Scene:
     def __init__(self) -> None:
         self.began = time.monotonic()
         self.captions: list[list] = []  # [start, end, text]
-        self.taps: list[tuple[float, int, int]] = []
+        self.taps: list[tuple[float, int, int, float]] = []
 
     def now(self) -> float:
         return time.monotonic() - self.began
@@ -62,7 +63,12 @@ class Scene:
         """The centre of the one thing on screen with exactly this text. Waits for it to appear."""
         end = time.monotonic() + seconds
         while True:
-            places = {(x, y) for x, y, name, _ in droid.screen() if name == text}
+            try:
+                places = {(x, y) for x, y, name, _ in droid.screen() if name == text}
+            except SystemExit:
+                places = set()
+                if time.monotonic() > end:
+                    raise
             if len(places) == 1:
                 return places.pop()
             if time.monotonic() > end:
@@ -74,7 +80,7 @@ class Scene:
     def tap(self, target: str | tuple[int, int], pause: float = 0.8) -> None:
         """Tap a text, or a place (x, y) when it has none."""
         x, y = self.find(target) if isinstance(target, str) else target
-        self.taps.append((self.now(), x, y))
+        self.taps.append((self.now(), x, y, pause))
         wait(pause)  # the viewer sees where, then what happens
         droid.adb("shell", "input", "tap", str(x), str(y))
         wait(0.8)
@@ -141,9 +147,11 @@ def subtitles(scene: Scene, screen: tuple[int, int], length: float) -> str:
     r, k = 26, 14  # a circle from four curves, k past the middle of each side
     ring = (f"m {r} 0 b {r + k} 0 {2 * r} {r - k} {2 * r} {r} b {2 * r} {r + k} {r + k} {2 * r} {r} {2 * r} "
             f"b {r - k} {2 * r} 0 {r + k} 0 {r} b 0 {r - k} {r - k} 0 {r} 0")
-    for start, tx, ty in scene.taps:
+    for tap in scene.taps:
+        start, tx, ty = tap[0], tap[1], tap[2]
+        pause = tap[3] if len(tap) > 3 else 0.8
         cx, cy = x + tx * w / screen[0], y + ty * h / screen[1]
-        lines.append(f"Dialogue: 1,{stamp(start)},{stamp(start + 0.8 * SPEED + 0.3)},Caption,,0,0,0,,"
+        lines.append(f"Dialogue: 1,{stamp(start)},{stamp(start + pause * SPEED + 0.3)},Caption,,0,0,0,,"
                      f"{{\\an5\\pos({cx:.0f},{cy:.0f})\\1c&H4444EF&\\1a&H70&\\3c&H4444EF&\\bord3\\p1}}{ring}")
     return "\n".join(lines) + "\n"
 
@@ -183,6 +191,8 @@ class Recorder:
             old.unlink()
 
     def next(self, name: str) -> Path:
+        if not name or Path(name).name != name or name in (".", ".."):
+            raise ValueError(f"unsafe clip name: {name!r}")
         self.n += 1
         return self.out / f"{self.n:02d}-{name}.mp4"
 
@@ -219,8 +229,19 @@ class Recorder:
             self.run(scene, fn)
         finally:
             length = scene.now()
-            droid.adb("shell", "pkill -INT screenrecord || true")
-            process.wait(timeout=30)
+            try:
+                subprocess.run(
+                    ["adb", "shell", "pkill -INT screenrecord || killall -INT screenrecord || true"],
+                    capture_output=True,
+                    timeout=10,
+                )
+            except Exception:
+                pass
+            try:
+                process.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)
         if length > LIMIT:
             sys.exit(f"{name} took {length:.0f} s, and the phone stops recording at 180. Split it into two clips.")
         droid.adb("pull", REMOTE, str(raw), timeout=300)
@@ -242,9 +263,12 @@ class Recorder:
     def run(self, scene: Scene, fn) -> None:
         try:
             fn(scene)
-        except Exception:
+        except (Exception, SystemExit):
             droid.OUT = self.out
-            droid.main(["shot", "error"])
+            try:
+                droid.main(["shot", "error"])
+            except BaseException:
+                pass
             raise
 
 
@@ -255,8 +279,12 @@ def tidy(on: bool) -> None:
     """A status bar with a full battery and no notifications. Only on an emulator: it changes a setting."""
     if droid.adb("shell", "getprop", "ro.boot.qemu").strip() != b"1":
         return
-    steps = ("enter", "clock -e hhmm 1000", "battery -e level 100 -e plugged false", "notifications -e visible false") if on else ("exit",)
-    droid.adb("shell", "settings put global sysui_demo_allowed 1; " + "; ".join(DEMO + step for step in steps))
+    if on:
+        steps = ("enter", "clock -e hhmm 1000", "battery -e level 100 -e plugged false", "notifications -e visible false")
+        cmd = "settings put global sysui_demo_allowed 1; " + "; ".join(DEMO + step for step in steps)
+    else:
+        cmd = DEMO + "exit; settings put global sysui_demo_allowed 0"
+    droid.adb("shell", cmd)
 
 
 def main() -> None:
@@ -270,6 +298,8 @@ def main() -> None:
     sys.modules["droidkit"] = sys.modules["__main__"]  # a story that imports it gets this one, with its SPEED
     sys.path.insert(0, str(a.story.parent))
     spec = importlib.util.spec_from_file_location(a.story.stem, a.story)
+    if spec is None or spec.loader is None:
+        sys.exit(f"cannot load story module: {a.story}")
     story = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(story)
     out = a.out / a.story.stem
