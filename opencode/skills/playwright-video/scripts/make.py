@@ -4,7 +4,7 @@
 
 STORY.py defines run(rec) and may set SIZE (default 1600x900), SCALE (1; 2 for phone), START_URL
 and CANVAS (default 1920x1080; every clip is fitted and centered on it).
---fast runs at 0.1x waits for a dry run. Output: DIR/<story>/NN-*.webm clips and DIR/<story>.mp4.
+--fast runs at 0.1x waits for a dry run. Output: DIR/<story>/NN-*.mp4 clips and DIR/<story>.mp4.
 """
 import argparse
 import importlib.util
@@ -27,6 +27,8 @@ import demokit  # noqa: E402
 story = Path(a.story).resolve()
 sys.path.insert(0, str(story.parent))  # the story may import its own helpers
 spec = importlib.util.spec_from_file_location(story.stem, story)
+if spec is None or spec.loader is None:
+    sys.exit(f"cannot load story module: {story}")
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 

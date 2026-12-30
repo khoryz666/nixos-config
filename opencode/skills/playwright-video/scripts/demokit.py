@@ -3,10 +3,12 @@
 CLI: pw demokit.py frames VIDEO [EVERY_SECONDS] [OUT_PREFIX]   (3x3 contact sheets to review a video)
 """
 import glob
+import json
 import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 SPEED = float(os.environ.get("DEMO_SPEED", "1"))  # 0.1 = dry run; every wait() scales by it
@@ -76,17 +78,23 @@ def caption(page, html, hold=0.0):
 
 
 def clear_caption(page):
-    caption(page, "", hold=0.01)
+    page.evaluate(
+        """() => { try { sessionStorage.removeItem('demo-cap'); } catch {}
+                  const c = document.getElementById('demo-cap'); if (c) c.innerHTML = ''; }"""
+    )
 
 
 def title_card(page, title, sub="", hold=3.5):
-    page.evaluate("""() => { try { sessionStorage.removeItem('demo-cap'); } catch {}
-                             const c = document.getElementById('demo-cap'); if (c) c.innerHTML = ''; }""")
+    clear_caption(page)
     page.evaluate(
         """([t, s]) => { const c = document.getElementById('demo-card');
-             c.innerHTML = `<h1>${t}</h1><p>${s}</p>`; c.style.display = 'flex'; }""", [title, sub])
+             if (!c) return;
+             c.textContent = '';
+             const h = document.createElement('h1'); h.textContent = t;
+             const p = document.createElement('p'); p.textContent = s;
+             c.append(h, p); c.style.display = 'flex'; }""", [title, sub])
     wait(page, hold)
-    page.evaluate("document.getElementById('demo-card').style.display='none'")
+    page.evaluate("() => { const c = document.getElementById('demo-card'); if (c) c.style.display = 'none'; }")
 
 
 def _point(page, loc):
@@ -156,6 +164,14 @@ CANVAS = {"width": 1920, "height": 1080}  # every clip is fitted and centered on
 BACKDROP = "0x0f172a"
 
 
+def _concat_file_line(path):
+    resolved = str(Path(path).resolve())
+    if "\n" in resolved or "\r" in resolved:
+        raise ValueError(f"path contains newline: {resolved!r}")
+    escaped = resolved.replace("'", r"'\''")
+    return f"file '{escaped}'"
+
+
 def frames_to_clip(shots, end_time, dst, canvas=CANVAS):
     """shots: [(jpeg_path, timestamp_s)] as the screencast sent them (only on change).
     Each frame lasts until the next one; the last until end_time. Output: mp4 fitted onto canvas."""
@@ -164,8 +180,8 @@ def frames_to_clip(shots, end_time, dst, canvas=CANVAS):
     listing = Path(dst).with_suffix(".frames.txt")
     lines = []
     for (path, t), nxt in zip(shots, shots[1:] + [(None, end_time)]):
-        lines += [f"file '{Path(path).resolve()}'", f"duration {max(nxt[1] - t, 0.001):.3f}"]
-    lines.append(f"file '{Path(shots[-1][0]).resolve()}'")  # concat demuxer ignores the last duration otherwise
+        lines += [_concat_file_line(path), f"duration {max(nxt[1] - t, 0.001):.3f}"]
+    lines.append(_concat_file_line(shots[-1][0]))  # concat demuxer ignores the last duration otherwise
     listing.write_text("\n".join(lines) + "\n")
     w, h = canvas["width"], canvas["height"]
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
@@ -193,16 +209,22 @@ class Screencast:
             return
         path = self.folder / f"{len(self.shots):06d}.jpg"
         path.write_bytes(base64.b64decode(event["data"]))
-        self.shots.append((path, event["metadata"]["timestamp"]))
+        ts = event.get("metadata", {}).get("timestamp")
+        self.shots.append((path, ts if ts is not None else time.time()))
         self.cdp.send("Page.screencastFrameAck", {"sessionId": event["sessionId"]})
 
-    def stop(self, dst, canvas=CANVAS):
-        import time
+    def stop(self, dst, canvas=CANVAS, save=True):
         end = time.time()
         self.stopped = True
-        self.cdp.send("Page.stopScreencast")
-        frames_to_clip(self.shots, end, dst, canvas)
-        shutil.rmtree(self.folder, ignore_errors=True)
+        try:
+            self.cdp.send("Page.stopScreencast")
+        except Exception:
+            pass
+        try:
+            if save:
+                frames_to_clip(self.shots, end, dst, canvas)
+        finally:
+            shutil.rmtree(self.folder, ignore_errors=True)
         return dst
 
 
@@ -226,7 +248,7 @@ class Recorder:
         else:
             kw = dict(viewport=size, device_scale_factor=scale, is_mobile=scale > 1, has_touch=scale > 1)
         ctx = self.browser.new_context(**kw)
-        ctx.add_init_script(f"({OVERLAY_JS})({HIDE!r})")
+        ctx.add_init_script(f"({OVERLAY_JS})({json.dumps(HIDE)})")
         return ctx
 
     def _run(self, page, fn):
@@ -246,11 +268,15 @@ class Recorder:
         self.n += 1
         dst = self.out / f"{self.n:02d}-{name}.mp4"
         cast = Screencast(page, self.out / "frames", size["width"] * scale, size["height"] * scale)
+        ok = False
         try:
             self._run(page, fn)
+            ok = True
         finally:
-            cast.stop(dst, self.canvas)
-            ctx.close()
+            try:
+                cast.stop(dst, self.canvas, save=ok)
+            finally:
+                ctx.close()
         print("clip", dst)
 
     def chore(self, fn):
@@ -268,11 +294,11 @@ class Recorder:
 def join(out_dir, mp4):
     """Concatenate the clips (already on the same canvas) in order into one mp4."""
     out_dir = Path(out_dir).resolve()  # concat resolves list entries against the list's folder
-    clips = sorted(glob.glob(str(out_dir / "[0-9][0-9]-*.mp4")))
+    clips = sorted(glob.glob(os.path.join(glob.escape(str(out_dir)), "[0-9][0-9]-*.mp4")))
     if not clips:
         raise SystemExit(f"no clips in {out_dir}")
     listing = out_dir / "list.txt"
-    listing.write_text("".join(f"file '{c}'\n" for c in clips))
+    listing.write_text("".join(_concat_file_line(c) + "\n" for c in clips))
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
                     "-c", "copy", "-movflags", "+faststart", str(mp4)], check=True)
     print("video", mp4)
@@ -282,9 +308,10 @@ def join(out_dir, mp4):
 def frames(video, every=10, prefix=None):
     """3x3 contact sheets, one frame every `every` seconds. Look at them before handing the video over."""
     prefix = prefix or str(Path(video).with_suffix("")) + "-frames"
+    ff_prefix = prefix.replace("%", "%%")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video),
-                    "-vf", f"fps=1/{every},scale=640:-1,tile=3x3", f"{prefix}-%02d.png"], check=True)
-    sheets = sorted(glob.glob(f"{prefix}-*.png"))
+                    "-vf", f"fps=1/{every},scale=640:-1,tile=3x3", f"{ff_prefix}-%02d.png"], check=True)
+    sheets = sorted(glob.glob(f"{glob.escape(prefix)}-*.png"))
     print("\n".join(sheets))
     return sheets
 

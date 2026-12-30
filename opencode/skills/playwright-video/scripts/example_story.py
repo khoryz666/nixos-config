@@ -3,7 +3,6 @@
 One clip per role and moment, in the order things happen. Chores do the steps the audience already knows.
 """
 import os
-import re
 
 from demokit import caption, click, show, title_card, type_in, wait  # noqa: F401
 
