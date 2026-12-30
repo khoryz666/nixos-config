@@ -106,8 +106,12 @@ title "Installing. This takes a while."
 # this ends. Two builds at a time, sharing the cores, keep the need small.
 swapoff "$swap" 2> /dev/null || true
 rm -f "$swap"
-{ btrfs filesystem mkswapfile --size 16g "$swap" && swapon "$swap"; } > /dev/null \
-    || echo "No swap file. The install goes on without it."
+avail_gib=$(df -BG --output=avail /mnt/nix | tail -n1 | tr -dc '0-9')
+swap_gib=$(( avail_gib > 32 ? 16 : avail_gib > 24 ? (avail_gib - 20) : 0 ))
+if [ "$swap_gib" -gt 0 ]; then
+    { btrfs filesystem mkswapfile --size "${swap_gib}g" "$swap" && swapon "$swap"; } > /dev/null \
+        || echo "No swap file. The install goes on without it."
+fi
 cores=$(( ($(nproc) + 1) / 2 ))
 # --keep-going: one failed download does not cancel the rest, so each try gets
 # further. Ctrl+C stops at once instead of counting as a failed try.
