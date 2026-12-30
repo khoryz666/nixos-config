@@ -12,9 +12,11 @@ contents is skipped, because LibreOffice rebuilds it.
 from __future__ import annotations
 
 import html
+import os
 import re
 import shutil
 import sys
+import tempfile
 import zipfile
 from datetime import datetime
 from pathlib import Path
@@ -40,12 +42,21 @@ def write(path: Path, xml: str) -> Path:
     folder.mkdir(exist_ok=True)
     backup = folder / f"{path.stem}.{datetime.now():%Y%m%d-%H%M%S-%f}{path.suffix}"
     shutil.copy2(path, backup)
-    new = path.with_name(path.name + ".new")
-    with zipfile.ZipFile(backup) as zin, zipfile.ZipFile(new, "w") as zout:
-        for info in zin.infolist():
-            data = xml.encode("utf-8") if info.filename == "content.xml" else zin.read(info.filename)
-            zout.writestr(info, data, compress_type=info.compress_type)
-    new.replace(path)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".new", dir=path.parent)
+    os.close(fd)
+    new = Path(tmp_name)
+    try:
+        with zipfile.ZipFile(backup) as zin, zipfile.ZipFile(new, "w") as zout:
+            for info in zin.infolist():
+                data = xml.encode("utf-8") if info.filename == "content.xml" else zin.read(info.filename)
+                out_info = zipfile.ZipInfo(info.filename, date_time=info.date_time)
+                out_info.compress_type = info.compress_type
+                out_info.external_attr = info.external_attr
+                zout.writestr(out_info, data, compress_type=info.compress_type)
+        new.replace(path)
+    except BaseException:
+        new.unlink(missing_ok=True)
+        raise
     return backup
 
 
@@ -83,8 +94,11 @@ class Text:
             elif tag in ("text:tab", "text:line-break"):
                 self.chars.append(("\t" if tag == "text:tab" else " ", i, 0, free))
             elif tag in ("text:p", "text:h") and (closing or empty):
-                self.chars.append(("\n", i, 0, False))
-                self.ends.append(i)
+                if not fields:
+                    self.chars.append(("\n", i, 0, False))
+                    self.ends.append(i)
+                else:
+                    self.chars.append((" ", i, 0, False))
         self.visible = "".join(c for c, *_ in self.chars)
 
     def find(self, words: str) -> int:
@@ -106,8 +120,10 @@ class Text:
             first = piece == chosen[0][1]
             put = encode(new) if first else ""
             if piece % 2:  # a tag that stands for spaces
-                left = len([c for c in self.chars if c[1] == piece]) - len(offsets)
-                pieces[piece] = "<text:s/>" * left + put
+                total = len([c for c in self.chars if c[1] == piece])
+                before = min(offsets)
+                after = total - 1 - max(offsets)
+                pieces[piece] = "<text:s/>" * before + put + "<text:s/>" * after
             else:
                 raw = html.unescape(pieces[piece])
                 pieces[piece] = html.escape(raw[:min(offsets)], quote=False) + put + html.escape(raw[max(offsets) + 1:], quote=False)
@@ -115,16 +131,21 @@ class Text:
 
     def after(self, anchor: str, new: str) -> str:
         start = self.find(anchor)
-        end = self.ends[self.visible.count("\n", 0, start)]
+        idx = self.visible.count("\n", 0, start)
+        if idx >= len(self.ends):
+            sys.exit(f"anchor is not inside a paragraph: {anchor[:80]!r}")
+        end = self.ends[idx]
         tag = re.match(r"</?(text:[ph])", self.pieces[end])[1]
         depth, opening = 1, end
         while depth:  # back to the tag that opens this paragraph, past any inside it
             opening -= 2
+            if opening < 0:
+                sys.exit("malformed ODT: unclosed paragraph tag")
             if re.match(rf"<{tag}\b", self.pieces[opening]) and not self.pieces[opening].endswith("/>"):
                 depth -= 1
             elif self.pieces[opening] == f"</{tag}>":
                 depth += 1
-        same = re.sub(r'\s(?:xml:id|text:id)="[^"]*"', "", self.pieces[opening])
+        same = re.sub(r"""\s(?:xml:id|text:id)=["'][^"']*["']""", "", self.pieces[opening])
         pieces = self.pieces[:]
         pieces[end] += f"{same}{encode(new)}</{tag}>"
         return "".join(pieces)
