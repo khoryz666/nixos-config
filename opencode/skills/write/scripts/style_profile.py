@@ -17,7 +17,7 @@ from pathlib import Path
 from doctext import paragraphs
 
 SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z“\"(])")
-FIRST_PERSON = re.compile(r"\b(I|we|our|us|my)\b")
+FIRST_PERSON = re.compile(r"\b(?:I|[Ww]e|[Oo]ur|[Uu]s|[Mm]y)\b")
 CONTRACTIONS = re.compile(r"\b\w+'(?:t|re|ve|ll|d|m)\b", re.IGNORECASE)
 CITATION_RE = re.compile(r"\[\d+(?:\s*,\s*\d+)*\]|\([A-Z][^()]{0,80}?\d{4}[a-z]?\)")
 CONNECTIVES = {
@@ -73,8 +73,8 @@ def profile(paths: list[Path], min_words: int) -> dict:
             "p10": round(statistics.quantiles(lengths, n=10)[0], 1) if len(lengths) >= 10 else 0,
             "p90": round(statistics.quantiles(lengths, n=10)[8], 1) if len(lengths) >= 10 else 0,
         },
-        "first_person": count(FIRST_PERSON.pattern),
-        "contractions": count(CONTRACTIONS.pattern),
+        "first_person": len(FIRST_PERSON.findall(text)),
+        "contractions": len(CONTRACTIONS.findall(text)),
         "punctuation": {
             "semicolons": text.count(";"),
             "colons": text.count(":"),
@@ -84,7 +84,7 @@ def profile(paths: list[Path], min_words: int) -> dict:
         },
         "connectives": {name: count(pattern) for name, pattern in CONNECTIVES.items()},
         "ai_tells": {
-            tell: len(re.findall(re.escape(tell), text, flags=re.IGNORECASE))
+            tell: len(re.findall(rf"\b{re.escape(tell)}\b", text, flags=re.IGNORECASE))
             for tell in AI_TELLS
         },
         "citations": len(CITATION_RE.findall(text)),

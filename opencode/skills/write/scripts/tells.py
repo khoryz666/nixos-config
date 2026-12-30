@@ -16,9 +16,9 @@ from pathlib import Path
 from doctext import paragraphs
 from style_profile import AI_TELLS, CONTRACTIONS, FIRST_PERSON, SENTENCE_SPLIT
 
-BANNED = ["Moreover", "Thus", "Additionally", "In conclusion"]
+BANNED = ["Moreover", "Thus", "Additionally"]
 CHECKS = [(f"AI tell “{t}”", re.compile(rf"\b{re.escape(t)}\b", re.I)) for t in AI_TELLS] + [
-    (f"connective “{c}”", re.compile(rf"\b{c}\b")) for c in BANNED] + [
+    (f"connective “{c}”", re.compile(rf"\b{re.escape(c)}\b", re.I)) for c in BANNED] + [
     ("em dash", re.compile("—")), ("exclamation", re.compile(r"!(?!\[)")),
     ("semicolon", re.compile(";")), ("centre dot", re.compile("[·•]")),
     ("first person", FIRST_PERSON), ("contraction", CONTRACTIONS),

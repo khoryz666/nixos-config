@@ -23,10 +23,15 @@ YEAR = re.compile(r"(19|20)\d\d")
 
 def backing_numbers(root: Path) -> set[str]:
     """Every number in the backing files, also rounded to 0-4 decimals ("0.10436" backs "0.104")."""
+    if not root.exists():
+        sys.exit(f"backing path not found: {root}")
     files = [root] if root.is_file() else [p for p in root.rglob("*") if p.is_file()]
     out = set()
     for p in files:
-        data = p.read_bytes() if p.stat().st_size < 20_000_000 else b"\0"
+        try:
+            data = p.read_bytes() if p.stat().st_size < 20_000_000 else b"\0"
+        except OSError:
+            continue
         if b"\0" in data[:4096]:
             continue
         for m in re.finditer(r"\d+(?:\.\d+)?", data.decode("utf-8", "replace").replace(",", "")):

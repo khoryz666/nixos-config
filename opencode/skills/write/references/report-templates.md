@@ -316,7 +316,7 @@ pick 3 to 6 patterns, keep the source's nouns and terms, then check against
 
 ## Concluding
 
-- In conclusion, [X] offers [A], [B] and [C]. However, its success depends on [factor 1], [factor 2] and [factor 3].
+- Overall, [X] offers [A], [B] and [C]. However, its success depends on [factor 1], [factor 2] and [factor 3].
 - [Problem] is driven by [cause 1] and [cause 2], which harm [effect 1] and [effect 2].
 - Addressing [problem] needs [action A], [action B] and [action C].
 - Going forward, [actor] needs to [action] while [condition].
