@@ -28,7 +28,7 @@ STEPS=(
     "keys|Five keys|needed|All you need to get around"
     "fingerprint|Fingerprint|optional|Unlock and approve with a touch"
     "backup|Backup|optional|Copy this laptop to a USB drive"
-    "ai|AI tools|optional|Sign in to opencode and Claude Code"
+    "ai|AI tools|optional|Sign in to opencode"
     "apps|Apps|optional|Sign in to Telegram and Discord"
 )
 
@@ -45,7 +45,6 @@ opencode_ok() {
     [ -e "$dir/opencode.db" ] || return 1
     [ "$(sqlite3 -readonly -cmd '.timeout 2000' "$dir/opencode.db" 'select count(*) from credential' 2> /dev/null)" -gt 0 ] 2> /dev/null
 }
-claude_ok() { [ -s "$HOME/.claude/.credentials.json" ]; }
 
 # Flag left at boot by modules/system.nix while the password is still the first one.
 done_password() { [ ! -e "/run/first-password/$USER" ]; }
@@ -55,7 +54,7 @@ done_github() { gh auth token --hostname github.com > /dev/null 2>&1; }
 done_keys() { [ -e "$state/did-keys" ]; }
 done_fingerprint() { grep -q ' - #' <<< "$(fingers)"; }
 done_backup() { [ -s /var/lib/backup-usb/last ]; } # written when a backup has finished
-done_ai() { opencode_ok && claude_ok; }
+done_ai() { opencode_ok; }
 done_apps() { [ -e "$state/did-apps" ]; }
 
 is_done() { "done_$1"; }
@@ -157,10 +156,6 @@ do_backup() { backup-setup; }
 
 do_ai() {
     opencode_ok || opencode auth login || return 1
-    if ! claude_ok; then
-        echo "Next is Claude Code. Sign in, then type /exit."
-        claude || return 1
-    fi
 }
 
 do_apps() {

@@ -23,14 +23,6 @@ png="${XDG_RUNTIME_DIR:-/tmp}/logo.png"
         org.freedesktop.Accounts.User SetIconFile s "$png"
 } || echo "day-night: the login screen keeps its old picture" >&2
 
-# Claude Code: its theme "custom:ayu" is Ayu Light or Ayu Dark. It reads the file
-# again when it changes. Without the theme library there is nothing to do.
-ayu="$HOME/.claude/plugins/marketplaces/claude-themes-library/themes/ayu/ayu-$mode/themes/ayu-$mode.json"
-if [ -e "$ayu" ]; then
-    mkdir -p "$HOME/.claude/themes"
-    cp --no-preserve=mode "$ayu" "$HOME/.claude/themes/ayu.json"
-fi
-
 # OBS cannot follow the system. It reads this at its next start.
 obs="$config/obs-studio/user.ini"
 theme=com.obsproject.Yami.Original

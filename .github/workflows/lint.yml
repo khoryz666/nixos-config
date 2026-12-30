@@ -64,10 +64,3 @@ jobs:
           for skill in skills/*/; do
             test -f "$skill/SKILL.md" || { echo "missing SKILL.md: $skill"; exit 1; }
           done
-
-      - name: no Claude-only references
-        run: |
-          if grep -rnE 'claude -p|\.claude/|mcp__[Cc]laude|ANTHROPIC_API_KEY|present_files' \
-            skills --include='*.md' --include='*.py' --include='*.js' --include='*.html'; then
-            echo "Claude-only reference found"; exit 1
-          fi

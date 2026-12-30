@@ -32,7 +32,7 @@ let
   day-night = command "day-night" (with pkgs; [ coreutils gnugrep gnused resvg systemd ]);
   open-note = command "open-note" (with pkgs; [ coreutils jq procps obsidian ]);
   setup = command "setup" (common ++ (with pkgs; [
-    gum networkmanager gh git openssh ghostty xdg-utils fprintd opencode claude-code sqlite
+    gum networkmanager gh git openssh ghostty xdg-utils fprintd opencode sqlite
   ]) ++ [ save checkout restore backup-setup ]);
   factory-reset = command "factory-reset" (common ++ [ pkgs.gum pkgs.ghostty save ]);
   settings = command "settings" (common ++ (with pkgs; [

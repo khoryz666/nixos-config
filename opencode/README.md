@@ -38,7 +38,7 @@ echo '. ~/.config/opencode/env.sh' >> ~/.bashrc
 
 A fresh install needs nothing else. OpenCode supplies its own
 skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
-`~/.claude` and `~/.agents` are not needed.
+`~/.agents` is not needed.
 
 ## Contents
 

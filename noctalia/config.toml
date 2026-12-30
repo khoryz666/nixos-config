@@ -238,7 +238,7 @@ transition_on_startup = true
 [wallpaper.default]
 path = "~/.local/share/wallpaper-dark.jpg"
 
-# The wallpaper, logo and Claude Code follow light and dark too. See bin/day-night.sh.
+# The wallpaper and logo follow light and dark too. See bin/day-night.sh.
 [hooks]
 started = ["day-night $(noctalia msg theme-mode-get)"]
 theme_mode_changed = ["day-night $NOCTALIA_THEME_MODE"]
