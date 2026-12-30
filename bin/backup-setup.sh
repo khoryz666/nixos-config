@@ -50,7 +50,9 @@ store() {
     printf '%s\n' "$1" | sudo tee "$file.new" > /dev/null
 }
 
+note="The first time takes a while."
 if sudo test -e "$repo/config"; then
+    note="Only what is new or changed is copied."
     code=0
     [ ! -s "$file" ] || opens "$file" || code=$?
     if [ ! -s "$file" ] || [ "$code" = 12 ]; then
@@ -85,7 +87,7 @@ if [ "$name" = phone ]; then
     sudo install -d -o "$owner" "$repo"
     echo "Plug in the phone, unlock it and choose File transfer on it."
 fi
-echo "Backing up. The first time takes a while."
+echo "Backing up. $note"
 sudo systemctl start "$unit" || {
     sudo systemctl status --no-pager "$unit"
     exit 1
