@@ -94,7 +94,7 @@ Default for every new deck unless the user wants a throwaway.
 
 ```bash
 python scripts/thumbnail.py template.pptx template-thumbs   # .potx: copy to .pptx first
-python3 -c "import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall('unpacked')" deck.pptx
+python3 -c 'import sys,zipfile; from pathlib import Path; sys.path.insert(0,"scripts"); from office.common import safe_extract; z=zipfile.ZipFile(sys.argv[1]); safe_extract(z, Path("unpacked")); z.close()' deck.pptx
 python scripts/add_slide.py unpacked/ slide2.xml --after slide2.xml
 # reorder or delete slides in <p:sldIdLst> of ppt/presentation.xml
 python scripts/clean.py unpacked/
@@ -104,7 +104,7 @@ python scripts/office/validate.py out.pptx --original deck.pptx
 ```
 
 - Do all add, delete and reorder work before editing content.
-- Never copy a slide file by hand. Duplicates share chart and SmartArt parts.
+- Never copy a slide file by hand (use `add_slide.py`, which updates bookkeeping and notes any shared chart/SmartArt parts).
 - `python-pptx` cannot duplicate slides, loses formatting through
   `text_frame.text` (assign `run.text`), and cannot read SVG or EMF.
 - Convert `.ppt` first with `soffice.py --convert-to pptx`. `.potx` packs the

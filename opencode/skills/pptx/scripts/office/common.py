@@ -50,9 +50,17 @@ def rels_source_part(rels_file, root):
     return part
 
 
+MAX_EXTRACT_ENTRIES = 10_000
+MAX_EXTRACT_BYTES = 500 * 1024 * 1024
+
+
 def safe_extract(archive, dest):
     dest = dest.resolve()
-    for item in archive.infolist():
+    items = archive.infolist()
+    if len(items) > MAX_EXTRACT_ENTRIES:
+        raise ValueError(f"archive has too many entries ({len(items)} > {MAX_EXTRACT_ENTRIES})")
+    total_bytes = 0
+    for item in items:
         if stat.S_ISLNK(item.external_attr >> 16):
             raise ValueError(f"symlink archive entry not allowed: {item.filename!r}")
         if PureWindowsPath(item.filename).anchor:
@@ -60,6 +68,9 @@ def safe_extract(archive, dest):
         target = (dest / item.filename).resolve()
         if not target.is_relative_to(dest):
             raise ValueError(f"unsafe archive entry: {item.filename!r}")
+        total_bytes += item.file_size
+        if total_bytes > MAX_EXTRACT_BYTES:
+            raise ValueError(f"archive exceeds uncompressed size limit ({MAX_EXTRACT_BYTES} bytes)")
         archive.extract(item, dest)
 
 

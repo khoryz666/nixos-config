@@ -129,7 +129,18 @@ def add_presentation_rel(unpacked, dest):
         f'<Relationship Id="{rid}" '
         f'Type="{SLIDE_REL_TYPE}" Target="slides/{dest}"/>'
     )
-    rels_path.write_text(rels.replace("</Relationships>", f"  {entry}\n</Relationships>"), encoding="utf-8")
+    if "</Relationships>" in rels:
+        updated = rels.replace("</Relationships>", f"  {entry}\n</Relationships>", 1)
+    elif re.search(r"<Relationships\b[^>]*/>", rels):
+        updated = re.sub(
+            r"(<Relationships\b[^>]*?)/>",
+            rf"\1>\n  {entry}\n</Relationships>",
+            rels,
+            count=1,
+        )
+    else:
+        die("presentation.xml.rels has no <Relationships> element")
+    rels_path.write_text(updated, encoding="utf-8")
     return rid
 
 
@@ -177,7 +188,7 @@ def insert_slide_id(unpacked, slide_id, rid, after_rid):
         die("presentation.xml has no <p:sldIdLst> (or <p:sldMasterIdLst> to anchor a new one)")
 
     path.write_text(xml, encoding="utf-8")
-    inner = re.search(r"<p:sldIdLst>(.*)</p:sldIdLst>", xml, re.DOTALL)
+    inner = re.search(r"<p:sldIdLst\b[^>]*>(.*)</p:sldIdLst>", xml, re.DOTALL)
     entries = re.findall(r"<p:sldId\b[^>]*>", inner.group(1)) if inner else []
     position = next(
         (index for index, element in enumerate(entries, 1) if f'r:id="{rid}"' in element),
@@ -233,15 +244,17 @@ def own_tags(unpacked, element, slide_part):
     part = copy.relative_to(unpacked).as_posix()
     add_content_type(unpacked, part, TAGS_XML)
     relative = posixpath.relpath(part, posixpath.dirname(slide_part))
-    return element.replace(f'Target="{target}"', f'Target="{relative}"')
+    return re.sub(r"""\bTarget=(["'])[^"']*\1""", f'Target="{relative}"', element, count=1)
 
 
 def duplicate_slide(unpacked, source, after):
+    if not re.fullmatch(r"slide\d+\.xml", source):
+        die(f"invalid source slide name: {source!r} (expected slideN.xml)")
     slides_dir = unpacked / "ppt" / "slides"
     rels_dir = slides_dir / "_rels"
-    source_slide = slides_dir / source
-    if not source_slide.exists():
-        die(f"{source_slide} not found")
+    source_slide = (slides_dir / source).resolve()
+    if source_slide.parent != slides_dir.resolve() or not source_slide.is_file():
+        die(f"{slides_dir / source} not found")
     dest = f"slide{next_slide_number(slides_dir)}.xml"
     after_rid = precheck(unpacked, after, dest)
     shutil.copy2(source_slide, slides_dir / dest)

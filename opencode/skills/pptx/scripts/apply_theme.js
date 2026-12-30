@@ -8,6 +8,7 @@
 // check fails. Also repairs pptxgenjs faults that make PowerPoint offer repair.
 
 const fs = require("fs");
+const path = require("path");
 
 const SLOTS = [
 	"dk1", "lt1", "dk2", "lt2",
@@ -88,13 +89,13 @@ async function applyTheme(deckPath, theme, outPath = deckPath) {
 	for (const name of Object.keys(zip.files)) {
 		if (!name.endsWith(".xml")) continue;
 		const xml = await zip.file(name).async("string");
-		const badColor = xml.match(/<a:srgbClr val="((?![0-9A-Fa-f]{6}")[^"]*)"/);
+		const badColor = xml.match(/<a:srgbClr\b[^>]*\bval="((?![0-9A-Fa-f]{6}")[^"]*)"/);
 		if (badColor) {
 			throw new Error(
 				`${shown(name)} has an <a:srgbClr> whose val is ${shown(badColor[1])}, not six hex digits. Use the hex value from the theme object. Nothing was changed.`
 			);
 		}
-		const badDash = [...xml.matchAll(/<a:prstDash val="([^"]*)"/g)].find(
+		const badDash = [...xml.matchAll(/<a:prstDash\b[^>]*\bval="([^"]*)"/g)].find(
 			(match) => !DASHES.has(match[1].trim())
 		);
 		if (badDash) {
@@ -110,7 +111,15 @@ async function applyTheme(deckPath, theme, outPath = deckPath) {
 	for (const name of Object.keys(zip.files)) {
 		if (zip.files[name].dir) delete zip.files[name];
 	}
-	fs.writeFileSync(outPath, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+	const buf = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+	const tmpPath = path.join(path.dirname(outPath), `.${path.basename(outPath)}.${process.pid}.tmp`);
+	try {
+		fs.writeFileSync(tmpPath, buf);
+		fs.renameSync(tmpPath, outPath);
+	} catch (error) {
+		try { fs.unlinkSync(tmpPath); } catch {}
+		throw error;
+	}
 }
 
 module.exports = { applyTheme };

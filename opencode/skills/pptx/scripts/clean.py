@@ -80,30 +80,37 @@ def remove_orphan_slides(root):
             rels.unlink()
             removed.append(rels.relative_to(root).as_posix())
 
-    if removed:
-        rels_path = root / "ppt" / "_rels" / "presentation.xml.rels"
-        if rels_path.exists():
-            xml = rels_path.read_text(encoding="utf-8")
-            changed = False
+    rels_path = root / "ppt" / "_rels" / "presentation.xml.rels"
+    if rels_path.exists():
+        xml = rels_path.read_text(encoding="utf-8")
+        changed = False
 
-            def drop_orphan(match):
-                nonlocal changed
-                element = match.group(0)
-                if attr(element, "Type") != SLIDE_REL_TYPE:
-                    return element
-                target = attr(element, "Target")
-                try:
-                    part = opc_target(target or "", "ppt/presentation.xml", attr(element, "TargetMode") or "")
-                except ValueError:
-                    return element
-                if part and posixpath.basename(part) not in referenced:
-                    changed = True
-                    return ""
+        def drop_orphan(match):
+            nonlocal changed
+            element = match.group(0)
+            if attr(element, "Type") != SLIDE_REL_TYPE:
                 return element
+            target = attr(element, "Target")
+            try:
+                part = opc_target(target or "", "ppt/presentation.xml", attr(element, "TargetMode") or "")
+            except ValueError:
+                return element
+            if part and (posixpath.basename(part) not in referenced or not (root / part).exists()):
+                changed = True
+                return ""
+            return element
 
-            xml = REL_RE.sub(drop_orphan, xml)
-            if changed:
-                rels_path.write_text(xml, encoding="utf-8")
+        xml = REL_RE.sub(drop_orphan, xml)
+        if changed:
+            rels_path.write_text(xml, encoding="utf-8")
+
+    app_xml = root / "docProps" / "app.xml"
+    if app_xml.is_file():
+        app_text = app_xml.read_text(encoding="utf-8", errors="replace")
+        remaining = sum(1 for name in referenced if (slides_dir / name).exists())
+        updated_app = re.sub(r"(<Slides>)\d+(</Slides>)", rf"\g<1>{remaining}\g<2>", app_text, count=1)
+        if updated_app != app_text:
+            app_xml.write_text(updated_app, encoding="utf-8")
     return removed
 
 
@@ -191,7 +198,9 @@ def update_content_types(root, removed):
     def drop(match):
         element = match.group(0)
         part = (attr(element, "PartName") or "").lstrip("/")
-        return "" if part in removed else element
+        if not part:
+            return element
+        return "" if (part in removed or not (root / part).exists()) else element
 
     xml = path.read_text(encoding="utf-8")
     updated = re.sub(r"<Override\b[^>]*/>", drop, xml)
@@ -216,8 +225,7 @@ def clean(root):
         removed += gone
         if not gone:
             break
-    if removed:
-        update_content_types(root, removed)
+    update_content_types(root, removed)
     return removed
 
 

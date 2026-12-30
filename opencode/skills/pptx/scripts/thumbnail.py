@@ -200,6 +200,9 @@ def main():
     parser.add_argument("--cols", type=int, default=DEFAULT_COLS)
     args = parser.parse_args()
 
+    if args.cols < 1:
+        print("Error: --cols must be at least 1", file=sys.stderr)
+        sys.exit(1)
     cols = min(args.cols, MAX_COLS)
     if args.cols > MAX_COLS:
         print(f"Warning: Columns limited to {MAX_COLS}")

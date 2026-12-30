@@ -78,10 +78,8 @@ def check_package(root, errors, verbose=False):
         except ValueError as error:
             errors.append(f"{name}: {error}")
 
-    content_types = {}
     defaults = {}
     overrides = {}
-    part_count = 0
     if "[Content_Types].xml" in xml_parts:
         ct_root = xml_parts["[Content_Types].xml"]
         for element in ct_root:
@@ -90,7 +88,6 @@ def check_package(root, errors, verbose=False):
                 defaults[element.get("Extension", "").lower()] = element.get("ContentType", "")
             elif tag == "Override":
                 part = element.get("PartName", "").lstrip("/")
-                part_count += 1
                 if part in overrides:
                     errors.append(
                         f"[Content_Types].xml: duplicate override for /{part}. Fix: keep one Override"
@@ -102,9 +99,9 @@ def check_package(root, errors, verbose=False):
                     f"[Content_Types].xml: Override for /{part} points to a missing part. Fix: remove the Override"
                 )
         for name in files:
-            if name == "[Content_Types].xml" or not name.endswith((".xml", ".rels", ".bin")):
+            if name == "[Content_Types].xml":
                 continue
-            extension = name.rsplit(".", 1)[-1].lower()
+            extension = name.rsplit(".", 1)[-1].lower() if "." in posixpath.basename(name) else ""
             if name not in overrides and extension not in defaults:
                 errors.append(
                     f"[Content_Types].xml: no Default or Override for /{name}. Fix: add a matching entry"
@@ -133,10 +130,11 @@ def check_package(root, errors, verbose=False):
 
     pres_name = "ppt/presentation.xml"
     pres_rels_name = "ppt/_rels/presentation.xml.rels"
-    if pres_name not in files or pres_rels_name not in xml_parts:
-        errors.append(
-            "ppt/presentation.xml or its .rels is missing. Fix: restore the presentation part"
-        )
+    if pres_name not in xml_parts or pres_rels_name not in xml_parts:
+        if pres_name not in files or pres_rels_name not in files:
+            errors.append(
+                "ppt/presentation.xml or its .rels is missing. Fix: restore the presentation part"
+            )
     else:
         pres_rels = {}
         for rel in xml_parts[pres_rels_name]:
@@ -151,7 +149,6 @@ def check_package(root, errors, verbose=False):
                 target = None
             if rid and target:
                 pres_rels[rid] = (rel.get("Type", ""), target)
-        slide_rids = []
         for element in xml_parts[pres_name].iter():
             if local(element.tag) != "sldId":
                 continue
@@ -170,7 +167,6 @@ def check_package(root, errors, verbose=False):
                 errors.append(
                     f"ppt/presentation.xml: <p:sldId> target {target} is missing. Fix: restore the slide or remove the entry"
                 )
-            slide_rids.append(rid)
 
     for name, path in sorted(files.items()):
         if not SLIDE_PART_RE.match(name):
@@ -282,6 +278,30 @@ def check_slide(name, tree, errors):
         )
 
 
+def check_against_original(root, original_path, errors):
+    try:
+        with zipfile.ZipFile(original_path) as orig_zip:
+            orig_pres = ElementTree.fromstring(orig_zip.read("ppt/presentation.xml"))
+    except Exception as error:
+        errors.append(f"original template {original_path}: cannot read ppt/presentation.xml ({error})")
+        return
+    pres_path = root / "ppt" / "presentation.xml"
+    if not pres_path.is_file():
+        return
+    try:
+        curr_pres = parse_xml(pres_path)
+    except ValueError:
+        return
+    orig_sz = next((el for el in orig_pres.iter() if local(el.tag) == "sldSz"), None)
+    curr_sz = next((el for el in curr_pres.iter() if local(el.tag) == "sldSz"), None)
+    if orig_sz is not None and curr_sz is not None:
+        if (orig_sz.get("cx"), orig_sz.get("cy")) != (curr_sz.get("cx"), curr_sz.get("cy")):
+            errors.append(
+                f"ppt/presentation.xml: slide size ({curr_sz.get('cx')}x{curr_sz.get('cy')}) "
+                f"differs from --original ({orig_sz.get('cx')}x{orig_sz.get('cy')}). Fix: keep the template slide size"
+            )
+
+
 def main():
     parser = argparse.ArgumentParser(description="Validate PowerPoint package structure and slide XML.")
     parser.add_argument("path", help="Packed .pptx/.potx file or unpacked directory")
@@ -312,13 +332,14 @@ def main():
             )
             sys.exit(0)
         packed = path
-        folders = folder_entries(packed)
         temp_dir = tempfile.TemporaryDirectory()
         root = Path(temp_dir.name)
         try:
+            folders = folder_entries(packed)
             with zipfile.ZipFile(packed) as archive:
                 safe_extract(archive, root)
         except Exception as error:
+            temp_dir.cleanup()
             print(f"Error: cannot unpack {packed}: {error}", file=sys.stderr)
             sys.exit(2)
     elif path.is_dir():
@@ -329,6 +350,8 @@ def main():
 
     try:
         check_package(root, errors, verbose=args.verbose)
+        if args.original:
+            check_against_original(root, Path(args.original), errors)
         if folders:
             if args.auto_repair and packed is not None:
                 rezip(root, packed)
