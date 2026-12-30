@@ -15,16 +15,23 @@ let
       # Opens the addresses in the host's ~/VMs/browser/links, one per line.
       keys = pkgs.writeText "sxhkdrc" ''
         ctrl + alt + j
-          xargs ${pkgs.google-chrome}/bin/google-chrome-stable < /run/links
+          xargs -r -d '\n' ${pkgs.google-chrome}/bin/google-chrome-stable -- < /run/links
       '';
       # Appends each visited address to the host's ~/Videos/browser-vm.log.
       # shortcut: Chrome saves its history about every 10 s, so the last pages before closing can be missing.
       visits = pkgs.writeShellScript "visits" ''
         last=0
+        snap=$(mktemp -d)
+        trap 'rm -rf "$snap"' EXIT
+        src="$HOME/.config/google-chrome/Default/History"
         while sleep 3; do
+          [ -f "$src" ] || continue
+          cp -f "$src" "$snap/History" 2>/dev/null || continue
+          cp -f "$src-wal" "$snap/History-wal" 2>/dev/null || rm -f "$snap/History-wal"
+          cp -f "$src-shm" "$snap/History-shm" 2>/dev/null || rm -f "$snap/History-shm"
           while IFS='|' read -r id line; do
             echo "$line" > /dev/virtio-ports/visits && last=$id
-          done < <(${pkgs.sqlite}/bin/sqlite3 "file:$HOME/.config/google-chrome/Default/History?immutable=1" \
+          done < <(${pkgs.sqlite}/bin/sqlite3 "$snap/History" \
             "select v.id, datetime(v.visit_time/1000000-11644473600,'unixepoch','localtime')||'  '||u.url
              from visits v join urls u on u.id=v.url where v.id>$last order by v.id" 2>/dev/null)
         done
