@@ -15,6 +15,7 @@ in
 
     # dev tools
     nodejs ripgrep jre gh
+    antigravity-cli # `agy`, Antigravity's terminal agent
     jq fd file tree unzip zip wget htop fastfetch
     gcc gnumake # native npm and pip builds outside a dev shell
     # opencode's playwright and document skills use python
