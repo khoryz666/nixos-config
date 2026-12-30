@@ -50,8 +50,8 @@ class Diagram:
 
     def line(self, x1, y1, x2, y2, *, color="#cccccc", width=2, arrow=False) -> str:
         end = "block;endFill=1" if arrow else "none"
-        return self._add(f'value="" style="endArrow={end};html=1;strokeColor={color};strokeWidth={width};" '
-                         'edge="1" parent="1"',
+        style = f"endArrow={end};html=1;strokeColor={color};strokeWidth={width};"
+        return self._add(f'value="" style={quoteattr(style)} edge="1" parent="1"',
                          f'<mxGeometry relative="1" as="geometry"><mxPoint x="{x1}" y="{y1}" as="sourcePoint"/>'
                          f'<mxPoint x="{x2}" y="{y2}" as="targetPoint"/></mxGeometry>')
 
@@ -63,7 +63,7 @@ class Diagram:
         style = (f"edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor={color};"
                  f"strokeWidth={width};dashed={int(dashed)};fontFamily={self.font};fontColor={color};{ports}")
         return self._add(f'value={quoteattr(label)} style={quoteattr(style)} edge="1" parent="1" '
-                         f'source="{source}" target="{target}"', '<mxGeometry relative="1" as="geometry"/>')
+                         f'source={quoteattr(source)} target={quoteattr(target)}', '<mxGeometry relative="1" as="geometry"/>')
 
     def xml(self) -> str:
         return (f'<mxfile host="drawio"><diagram id={quoteattr(self.name)} name={quoteattr(self.name)}>'

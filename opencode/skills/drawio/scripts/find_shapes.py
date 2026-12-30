@@ -34,7 +34,8 @@ def fetch_json(url: str, timeout: int) -> object:
 
 
 def absolute_image_url(style: str) -> str:
-    return ABSOLUTE_IMAGE_RE.sub(r"\1image=https://app.diagrams.net/", style)
+    clean = re.sub(r'[\x00-\x1f\x7f"<>]', "", style)
+    return ABSOLUTE_IMAGE_RE.sub(r"\1image=https://app.diagrams.net/", clean)
 
 
 def search_icons(query: str) -> list[str]:
@@ -67,14 +68,15 @@ def main() -> None:
         for shape in index:
             tags = words(shape.get("tags") or "")
             if terms and all(term in tags for term in terms):
+                w, h = shape.get("w") or 0, shape.get("h") or 0
                 matches.append(
-                    f"{shape.get('title', 'shape')} {shape.get('w')}x{shape.get('h')} "
+                    f"{shape.get('title', 'shape')} {w}x{h} "
                     f"{absolute_image_url(shape.get('style', ''))}"
                 )
                 if len(matches) >= LIMIT:
                     break
         if len(matches) < LIMIT:
-            matches.extend(search_icons(query))
+            matches.extend(search_icons(query)[: LIMIT - len(matches)])
         print(f"# {query}")
         print("\n".join(matches) if matches else "(no match)")
 
