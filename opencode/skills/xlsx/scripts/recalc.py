@@ -19,8 +19,9 @@ import tempfile
 import time
 import zipfile
 from pathlib import Path
-from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape
+
+from defusedxml import ElementTree as ET
 
 from office.common import opc_target
 from office.soffice import get_soffice_env, run_soffice
@@ -199,9 +200,9 @@ def patch_sheet(xml, cells, missing, skip=()):
             clean_attrs += f' t="{kind}"'
         ext = EXT_RE.search(body)
         suffix = ext.group(0) if ext else ""
-        new_value = f"<v>{escape(text)}</v>" if kind in ("str", "e") else f"<v>{text}</v>"
-        new_body = formula.group(0) + new_value + suffix
         prefix = match.group("prefix") or ""
+        new_value = f"<{prefix}v>{escape(text)}</{prefix}v>" if kind in ("str", "e") else f"<{prefix}v>{text}</{prefix}v>"
+        new_body = formula.group(0) + new_value + suffix
         return f"<{prefix}c{clean_attrs}>{new_body}</{prefix}c>"
 
     return CELL_RE.sub(replace_cell, xml)
@@ -357,7 +358,11 @@ def recalc(filename, timeout=30):
     if not path.exists():
         return {"error": f"File {filename} does not exist"}
     abs_path = os.path.realpath(filename)
-    if not zipfile.is_zipfile(abs_path) or not zipfile.ZipFile(abs_path).namelist() or "xl/workbook.xml" not in zipfile.ZipFile(abs_path).namelist():
+    if not zipfile.is_zipfile(abs_path):
+        return {"error": f"{filename} is not an .xlsx or .xlsm workbook; recalc.py cannot read it"}
+    with zipfile.ZipFile(abs_path) as check_zip:
+        names = check_zip.namelist()
+    if not names or "xl/workbook.xml" not in names:
         return {"error": f"{filename} is not an .xlsx or .xlsm workbook; recalc.py cannot read it"}
     if not (os.access(abs_path, os.W_OK) and os.access(os.path.dirname(abs_path), os.W_OK)):
         return {"error": f"{filename} or its folder is not writable; recalc.py needs to write to both"}
@@ -434,9 +439,9 @@ def recalc(filename, timeout=30):
 
 def main():
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
-    args = [arg for arg in sys.argv[1:] if arg != "--force"]
-    if not args:
-        print("Usage: python recalc.py <excel_file> [timeout_seconds] [--force]")
+    args = sys.argv[1:]
+    if not args or any(arg.startswith("-") for arg in args):
+        print("Usage: python recalc.py <excel_file> [timeout_seconds]")
         print("Recalculates formulas with LibreOffice and writes only the cached values back.")
         print("Prints JSON with status, total_errors, total_formulas, error_summary and not_computed.")
         sys.exit(1)
