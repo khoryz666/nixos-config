@@ -129,10 +129,10 @@ in
       fi
       modes=/org.openoffice.Office.UI.ToolbarMode
       for app in Writer Calc Impress Draw; do
-        for at in "$modes\"><prop oor:name=\"Active$app\"" \
-          "$modes/Applications/org.openoffice.Office.UI.ToolbarMode:Application['$app']\"><prop oor:name=\"Active\""; do
-          grep -qF "$at" "$xcu" || sed -i "s|</oor:items>|<item oor:path=\"$at oor:op=\"fuse\"><value>notebookbar.ui</value></prop></item>\n&|" "$xcu"
-        done
+        grep -qF "oor:name=\"Active$app\"" "$xcu" \
+          || sed -i "s|</oor:items>|<item oor:path=\"$modes\"><prop oor:name=\"Active$app\" oor:op=\"fuse\"><value>notebookbar.ui</value></prop></item>\n&|" "$xcu"
+        grep -qF "Application['$app']" "$xcu" \
+          || sed -i "s|</oor:items>|<item oor:path=\"$modes/Applications/org.openoffice.Office.UI.ToolbarMode:Application['$app']\"><prop oor:name=\"Active\" oor:op=\"fuse\"><value>notebookbar.ui</value></prop></item>\n&|" "$xcu"
       done
     fi
   '';
