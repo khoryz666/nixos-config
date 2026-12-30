@@ -71,8 +71,26 @@ close_drive() {
     fi
 }
 
+# tally <separator>: passes a list on, and shows how long it is so far. A phone is slow to list.
+tally() {
+    gawk -v RS="$1" -v ORS="$1" '
+        NR % 25 == 1 { printf "\r\033[K%d so far", NR > "/dev/stderr" }
+        { print }
+        END { printf "\r\033[K" > "/dev/stderr" }'
+}
+
 # FAT and exFAT keep times to two seconds.
-copy() { rsync -rt --modify-window=2 --info=progress2 "$@"; }
+copy() { rsync -rt --modify-window=2 "$@"; }
+
+# bar <done> <all>
+bar() {
+    local filled
+    printf -v filled '%*s' $(($1 * 30 / $2)) ''
+    printf '\r\033[K[%-30s] %d of %d' "${filled// /#}" "$1" "$2"
+}
+
+# stop, for work long enough that the window may be out of sight.
+failed() { notify-send -u critical "Phone files not moved" "$1" || true; stop "$1"; }
 
 # For the backup service, which starts when its drive is plugged in. The phone may
 # come later or still be locked, so it gets ten minutes.
@@ -99,7 +117,7 @@ told() {
 }
 
 move() {
-    local root list uuid picked count size to
+    local root list uuid picked count size to files i left=""
     root=$(find_phone)
     list=$(drives)
     uuid=$(choose_drive "Move files to which drive?" "$list")
@@ -113,7 +131,7 @@ move() {
         find "$root" -mindepth 2 -maxdepth 3 \( -name '.*' -o -path "$root/*/Android" \) -prune -o -type d -printf '%P\n'
         find "$root"/*/Android/media -mindepth 4 -maxdepth 4 -type d -path '*/Media/*' ! -name '.*' -printf '%H/%P\n' 2> /dev/null \
             | awk -v root="$root/" '{ print substr($0, length(root) + 1) }' || true # no chat apps
-    } | sort > "$work/folders"
+    } | tally '\n' | sort > "$work/folders"
     [ -s "$work/folders" ] || stop "No folders found. Unlock the phone and try again."
     picked=$(awk '{ name = $0; sub(/^[^\/]*\//, "", name); print name "\t" $0 }' "$work/folders" \
         | gum choose --no-limit --height 20 --header "Space marks a folder, Enter goes on" --label-delimiter $'\t')
@@ -122,7 +140,7 @@ move() {
     echo "Counting."
     while IFS= read -r from; do
         find "$root/$from" -name '.*' -prune -o -type f -printf "%s\t%H/%P\0" || stop "The phone stopped answering. Nothing was moved."
-    done <<< "$picked" | sort -zu > "$work/files" # a folder and one inside it can both be marked
+    done <<< "$picked" | tally '\0' | sort -zu > "$work/files" # a folder and one inside it can both be marked
     gawk -v RS='\0' -v ORS='\0' -v root="$root/" -v total="$work/total" '{
             size += substr($0, 1, index($0, "\t") - 1); count++
             print substr($0, index($0, "\t") + 1 + length(root))
@@ -135,14 +153,23 @@ move() {
     to="$folder/Phone files/$(date '+%Y-%m-%d %H%M%S')"
     mkdir -p "$to"
     echo "Copying. Keep the phone unlocked."
-    copy --from0 --files-from="$work/move" "$root/" "$to/" \
-        || { close_drive; stop "Copying stopped. Nothing was deleted from the phone."; }
+    copy --info=progress2 --from0 --files-from="$work/move" "$root/" "$to/" \
+        || { close_drive; failed "Copying stopped. Nothing was deleted from the phone."; }
     sync -f "$folder"
     echo "Checking each file, then deleting it from the phone."
-    copy --checksum --remove-source-files --from0 --files-from="$work/move" "$root/" "$to/" \
-        || { close_drive; stop "Some files are still on the phone. The reason is above."; }
+    # A few at a time: rsync says nothing while it compares, which takes as long as copying.
+    mapfile -d '' -t files < "$work/move"
+    for ((i = 0; i < count; i += 10)); do
+        bar "$i" "$count"
+        printf '%s\0' "${files[@]:i:10}" \
+            | copy --checksum --remove-source-files --from0 --files-from=- "$root/" "$to/" || left=1
+    done
+    bar "$count" "$count"
+    echo
     close_drive
+    [ -z "$left" ] || failed "Some files are still on the phone. The reason is above."
     echo "$count files are now in ${to#"$folder/"} on the drive."
+    notify-send "Phone files moved" "$count files are on the drive now." || true
 }
 
 # Kept in ~/Documents, because its lists are there to be edited. It is brought up to

@@ -62,6 +62,13 @@ gone "$phone/DCIM/disk/a.jpg"; have "$phone/DCIM/Camera/it's a [1] photo.jpg"; h
 rm -r "$phone/Android/media"; echo c > "$phone/DCIM/disk/c.jpg"
 PICK=disk bash "$script" move > /dev/null; gone "$phone/DCIM/disk/c.jpg"
 
+# Files are checked and deleted ten at a time. None may be missed.
+for n in $(seq 25); do echo "$n" > "$phone/DCIM/disk/n $n.jpg"; done
+PICK=disk bash "$script" move > "$t/out" 2>&1
+[ -z "$(ls "$phone/DCIM/disk")" ] || fail "files were left on the phone"
+[ "$(cat "$t"/disk/Phone\ files/*/Internal\ shared\ storage/DCIM/disk/n\ *.jpg | sort -n | tr '\n' ' ')" = "$(seq -s ' ' 25) " ] || fail "a moved file is wrong"
+grep -q '20 of 25' "$t/out" || fail "the bar does not move"
+
 # A copy that fails must delete nothing.
 echo b > "$phone/DCIM/disk/b.jpg"
 fake rsync <<< $'#!/usr/bin/env bash\nexit 23'
