@@ -42,10 +42,10 @@ FILE_LIMIT = 15         # max files listed in count mode
 OUTLINE_LIMIT = 80
 
 OUTLINE_RE = re.compile(
-    r"^\s*(export\s+)?(default\s+)?(async\s+)?"
-    r"(def|class|function|func|fn|interface|type|enum|struct|impl|trait|module|"
-    r"public|private|protected|internal|static|const\s+\w+\s*=\s*(async\s*)?\(|"
-    r"(let|var)\s+\w+\s*=\s*(async\s*)?\()\b"
+    r"^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?"
+    r"(?:(?:def|class|function|func|fn|interface|type|enum|struct|impl|trait|module|"
+    r"public|private|protected|internal|static)\b|"
+    r"(?:const|let|var)\s+\w+\s*=\s*(?:async\s*)?\()"
 )
 
 
@@ -69,11 +69,28 @@ def rel(p, root):
     return r.replace("\\", "/")
 
 
+LINE_PREFIX_RE = re.compile(r"^(.+?)([:-]\d+[:-].*)$")
+
+
+def rel_line(line, root):
+    m = LINE_PREFIX_RE.match(line)
+    if not m:
+        return line
+    return rel(m.group(1), root) + m.group(2)
+
+
 # ---------------- ripgrep backend ----------------
 
 def rg_base(a):
     cmd = ["rg", "-H", "--no-heading", "--color", "never", "--max-columns", str(MAX_COLS),
            "--max-columns-preview"]
+    # Positive filters first, negative exclusions after: in ripgrep, later -g rules win.
+    if a.glob:
+        for g in a.glob:
+            cmd += ["-g", g]
+    if a.type:
+        for t in a.type:
+            cmd += ["-g", "*.%s" % t.lstrip(".")]
     for d in NOISE_DIRS:
         cmd += ["-g", "!**/%s/**" % d]
     for f in NOISE_FILES:
@@ -83,12 +100,6 @@ def rg_base(a):
             cmd += ["-g", "!**/%s/**" % d]
         for t in TEST_FILES:
             cmd += ["-g", "!%s" % t]
-    if a.glob:
-        for g in a.glob:
-            cmd += ["-g", g]
-    if a.type:
-        for t in a.type:
-            cmd += ["-g", "*.%s" % t.lstrip(".")]
     if a.word:
         cmd.append("-w")
     if a.ignore_case:
@@ -101,12 +112,14 @@ def rg_base(a):
 def rg_counts(a):
     cmd = rg_base(a) + ["-c", "--", a.pattern, a.path]
     p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if p.returncode >= 2:
+        return None, (p.stderr.strip() or f"rg exited with code {p.returncode}")
     counts = []
     for line in p.stdout.splitlines():
         f, _, n = line.rpartition(":")
         if f and n.isdigit():
             counts.append((f, int(n)))
-    return counts
+    return counts, None
 
 
 def rg_lines(a, files):
@@ -122,6 +135,19 @@ def rg_lines(a, files):
 
 def walk(root, a, name_glob=None):
     if os.path.isfile(root):
+        fn = os.path.basename(root)
+        if any(fnmatch.fnmatch(fn, g) for g in NOISE_FILES):
+            return
+        if name_glob is not None:
+            if fnmatch.fnmatch(fn, name_glob) or fnmatch.fnmatch(root, name_glob):
+                yield root
+            return
+        if not a.tests and any(fnmatch.fnmatch(fn, t) for t in TEST_FILES):
+            return
+        if a.glob and not any(fnmatch.fnmatch(fn, g) or fnmatch.fnmatch(root, g) for g in a.glob):
+            return
+        if a.type and not any(fn.endswith("." + t.lstrip(".")) for t in a.type):
+            return
         yield root
         return
     for dp, dns, fns in os.walk(root):
@@ -198,7 +224,10 @@ def mode_search(a):
     use_rg = shutil.which("rg") is not None and not os.environ.get("LEAN_FIND_NO_RG")
     rx = None
     if use_rg:
-        counts = rg_counts(a)
+        counts, err = rg_counts(a)
+        if err is not None:
+            out("search error: %s" % err)
+            return 2
     else:
         try:
             rx = py_regex(a)
@@ -222,7 +251,7 @@ def mode_search(a):
         if a.lines and len(lines) > LINE_LIMIT * 4:
             lines = lines[: LINE_LIMIT * 4] + ["... (%d more lines cut; narrow PATH/-g)" % (len(lines) - LINE_LIMIT * 4)]
         for l in lines:
-            out(rel(l, root))
+            out(rel_line(l, root))
         return 0
 
     out("%d matches in %d files; showing counts (narrow to <=%d hits to see lines):" % (total, len(counts), LINE_LIMIT))
