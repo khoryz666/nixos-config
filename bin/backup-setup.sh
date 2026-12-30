@@ -118,7 +118,11 @@ if [ "$name" = phone ]; then
 fi
 # It may have started by itself when the drive was plugged in.
 if [ "$(systemctl is-active "$unit" || true)" != activating ]; then
-    gum confirm "Back up now?" || { echo "Not now. It starts by itself the next time you plug the drive in."; exit 0; }
+    gum confirm "Back up now?" || {
+        sudo systemctl stop "mnt-$name.mount" || true
+        echo "Not now. It starts by itself the next time you plug the drive in."
+        exit 0
+    }
     since=now
 else
     since=$(systemctl show --timestamp=unix -P InactiveExitTimestamp "$unit") # catch up with it
@@ -140,12 +144,18 @@ wait "$drawing" || true # so it draws nothing over what comes next
     exit 1
 }
 
-printf '\nBackup finished.\n'
-tell "Laptop backed up" "Eject the drive before you unplug it."
+# The service ejects the drive when it ends. That takes a while if much is still to be written.
+unplug="Eject the drive before you unplug it."
+for _ in $(seq 60); do
+    mountpoint -q "/mnt/$name" || { unplug="You can unplug the drive."; break; }
+    sleep 1
+done
+printf '\nBackup finished. %s\n' "$unplug"
+tell "Laptop backed up" "$unplug"
 echo "Restore everything with:"
+echo "  sudo mount -m $drive /mnt/$name"
 if [ "$name" = phone ]; then
     echo "  restic -r $repo restore latest --target ~/Phone"
 else
-    echo "  sudo mount -m $drive /mnt/backup"
     echo "  sudo restic -r $repo restore latest --target /"
 fi

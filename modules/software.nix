@@ -173,6 +173,8 @@ in
   systemd.services.restic-backups-usb = {
     wantedBy = [ "dev-disk-by\\x2dlabel-backup.device" ];
     unitConfig.RequiresMountsFor = "/mnt/backup";
+    unitConfig.OnSuccess = "eject@backup.service";
+    unitConfig.OnFailure = "eject@backup.service";
     unitConfig.ConditionPathExists = [
       "/dev/disk/by-label/backup"
       "/etc/restic/password"
@@ -183,6 +185,13 @@ in
       StateDirectory = "backup-usb";
       ExecStartPost = "${stamp "backup-usb"}";
     };
+  };
+
+  # Unmounts a backup drive, so it can be unplugged. Not from the backup itself:
+  # stopping the mount cancels a backup that is still ending, and it reads as failed.
+  systemd.services."eject@".serviceConfig = {
+    Type = "oneshot";
+    ExecStart = "${config.systemd.package}/bin/systemctl stop mnt-%i.mount";
   };
 
   # The same for an Android phone, on a drive of its own labelled "phone". Only
@@ -214,6 +223,8 @@ in
   systemd.services.restic-backups-phone = {
     wantedBy = [ "dev-disk-by\\x2dlabel-phone.device" ];
     unitConfig.RequiresMountsFor = "/mnt/phone";
+    unitConfig.OnSuccess = "eject@phone.service";
+    unitConfig.OnFailure = "eject@phone.service";
     unitConfig.ConditionPathExists = [
       "/dev/disk/by-label/phone"
       "/etc/restic/phone-password"
@@ -222,7 +233,6 @@ in
     serviceConfig = {
       StateDirectory = "backup-phone";
       ExecStartPost = "${stamp "backup-phone"}";
-      ExecStopPost = [ "+${config.systemd.package}/bin/systemctl --no-block stop mnt-phone.mount" ]; # so it can be unplugged
     };
   };
 
