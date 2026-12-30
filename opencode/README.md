@@ -17,13 +17,12 @@ mv ~/.config/opencode ~/.config/opencode.backup
 ln -s ~/nixos-config/opencode ~/.config/opencode
 ```
 
-The scripts of `pdf`, `pptx` and `xlsx` come from Anthropic. NixOS fetches
-them. Elsewhere, fetch them once:
-
-```bash
-git clone https://github.com/anthropics/skills.git ~/code/anthropic-skills
-ln -s ~/code/anthropic-skills/skills ~/.local/share/anthropic-skills
-```
+The scripts of `pdf`, `pptx` and `xlsx` live in the skill folders and use
+open source libraries (`pypdf`, `pdfplumber`, `reportlab`, `pdf2image`,
+`python-pptx`, `openpyxl`, `pandas`, `Pillow`, `defusedxml`, `lxml`,
+`pytesseract`, `markitdown` and `pptxgenjs`) and system tools (`qpdf`, Poppler,
+Tesseract, LibreOffice). NixOS installs them. Elsewhere, install them with pip,
+npm and the system package manager.
 
 OpenCode reads `opencode.json`, `cli.json`, `skills/` and
 `learned/` from `~/.config/opencode`. Press `/reload` if it is already running.
@@ -70,8 +69,8 @@ skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
 | `research` | Find high-quality sources and file them in Zotero by question, each with its PDF and what to read, or answer a question from them |
 | `recap` | What is done, what is left and the next step, in plain words |
 
-Adapted from [anthropics/skills](https://github.com/anthropics/skills). The texts are here and shortened, the
-scripts are used as they are.
+The `pdf`, `pptx` and `xlsx` skills keep our own short texts and helper scripts,
+built on open source libraries.
 
 | Skill | Does |
 |---|---|
@@ -101,13 +100,13 @@ OpenCode built-in.
 ## Prerequisites
 
 Linux or macOS, OpenCode with a connected provider, `git`, `python3` and Node.js
-(npm). Document skills install their Python/npm packages on demand.
-Optional: draw.io Desktop for exports; LibreOffice for PDF and spreadsheet checks.
+(npm). Install the document skills' Python and npm packages on demand unless
+NixOS provides them. Optional: draw.io Desktop for exports; LibreOffice for PDF
+and spreadsheet checks.
 
 ## License
 
-MIT, except the skills below, which are Apache 2.0 and modified for personal use.
-Each keeps its `LICENSE.txt`.
+MIT, except the skill below, which is Apache 2.0 and modified for personal use.
+It keeps its `LICENSE.txt`.
 
-- `pdf`, `pptx`, `xlsx`: [anthropics/skills](https://github.com/anthropics/skills), Anthropic
 - `drawio`: [jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp), © 2025 JGraph Ltd

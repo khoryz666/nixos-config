@@ -1,7 +1,6 @@
 ---
 name: pdf
 description: Use for anything with PDF files, such as reading or extracting text and tables, merging, splitting, rotating, watermarking, creating, filling forms, encrypting or decrypting, extracting images, or OCR on scans.
-license: Complete terms in LICENSE.txt
 ---
 
 # pdf

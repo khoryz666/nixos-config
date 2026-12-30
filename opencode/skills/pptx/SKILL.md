@@ -1,7 +1,6 @@
 ---
 name: pptx
 description: "Use whenever a .pptx or .potx file is involved as input or output: creating decks or presentations, reading or extracting slide text, editing or updating decks, combining or splitting slides, templates, layouts, speaker notes or comments. Trigger on \"deck\", \"slides\", \"presentation\" or a .pptx/.potx filename."
-license: Complete terms in LICENSE.txt
 ---
 
 # pptx
@@ -21,7 +20,7 @@ Words follow the `write` skill. Paths are relative to this skill's directory.
 | `add_slide.py unpacked/ slide2.xml [--after slideN.xml]` | Duplicate a slide or layout with all bookkeeping. On a `.pptx`, pass `-o` or it rewrites the input |
 | `clean.py unpacked/` | Drop unreferenced slides, media and rels. Run after `<p:sldIdLst>` is final |
 | `apply_theme.js` | `await applyTheme("deck.pptx", THEME)` after `writeFile()` writes theme colours and name |
-| `office/validate.py deck.pptx [--original src.pptx]` | Schema, rels, content types, charts. Each failure names its fix |
+| `office/validate.py deck.pptx [--original src.pptx]` | Package structure, rels, content types and slide XML faults. Each failure names its fix |
 | `office/soffice.py --headless --convert-to pdf deck.pptx` | LibreOffice wrapper. Bare `soffice` hangs |
 
 ## pptxgenjs gotchas

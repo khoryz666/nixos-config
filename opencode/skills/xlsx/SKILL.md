@@ -1,7 +1,6 @@
 ---
 name: xlsx
 description: "Use when a spreadsheet file is the main input or output: open, read, edit, fix, create or convert .xlsx, .xlsm, .xltx, .csv or .tsv files, add formulas, formatting or charts, or clean messy tabular data. Not when the deliverable is a Word document, HTML report, script, database or Google Sheets."
-license: Complete terms in LICENSE.txt
 ---
 
 # xlsx

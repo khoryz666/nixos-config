@@ -4,6 +4,7 @@ let
   # Notes when a backup finished, in /var/lib/<name>/last.
   stamp = name: pkgs.writeShellScript "${name}-stamp" "${pkgs.coreutils}/bin/date '+%Y-%m-%d %H:%M' > /var/lib/${name}/last";
   phone = "/etc/profiles/per-user/${username}/bin/phone"; # bin/phone.sh, from home.nix
+  pptxgenjs = pkgs.callPackage ../pkgs/pptxgenjs.nix { };
 in
 {
   environment.systemPackages = with pkgs; [
@@ -16,7 +17,11 @@ in
     nodejs ripgrep jre gh
     jq fd file tree unzip zip wget htop fastfetch
     gcc gnumake # native npm and pip builds outside a dev shell
-    (python3.withPackages (ps: [ ps.playwright ])) # opencode's playwright skills use python
+    # opencode's playwright and document skills use python
+    (python3.withPackages (ps: with ps; [
+      playwright pypdf pdfplumber reportlab pdf2image
+      openpyxl pandas python-pptx pillow defusedxml lxml pytesseract
+    ]))
     playwright-test # `playwright` CLI for node
 
     # containers
@@ -34,7 +39,7 @@ in
     cmatrix # the screensaver, see [idle.behavior.screensaver] in noctalia/config.toml
     ytcut # terminal music player that adds songs from YouTube; from flake.nix
     # media and documents
-    ffmpeg ocrmypdf tesseract
+    ffmpeg ocrmypdf tesseract poppler-utils qpdf markitdown
     # Whole-disk snapshots, for when Settings > Restore a file is not enough
     btrfs-assistant
 
@@ -50,6 +55,7 @@ in
   environment.sessionVariables = {
     PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers}";
     PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS = "true";
+    NODE_PATH = "${pptxgenjs}/lib/node_modules"; # opencode's pptx skill uses pptxgenjs
   };
 
   # Zotero ready made from zotero.org, so no laptop compiles it. pkgs/zotero.nix

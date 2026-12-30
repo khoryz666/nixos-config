@@ -3,7 +3,7 @@
 # the app) is a git change. Win+S saves, sends and applies it.
 # Single files are linked, not whole folders, because helix, nushell and
 # opencode write runtime files (grammars, history, sessions) next to them.
-{ config, pkgs, lib, sourceRev, github, anthropic-skills, noctalia-plugins, ... }:
+{ config, pkgs, lib, sourceRev, github, noctalia-plugins, ... }:
 let
   repo = "${config.home.homeDirectory}/nixos-config";
   link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
@@ -66,9 +66,6 @@ in
       cp -r --no-preserve=mode ${noctalia-plugins}/{niri-displays,usb-manager} $out
       patch -d $out -p1 < ${../pkgs/usb-manager.patch}
     '';
-    # opencode/skills/{pdf,pptx,xlsx}/scripts are links to here. The skills'
-    # texts are ours, their scripts are Anthropic's, moved by Settings > Updates.
-    "anthropic-skills".source = "${anthropic-skills}/skills";
   } // lib.mapAttrs' (mode: { file, hash }: lib.nameValuePair "wallpaper-${mode}.jpg" {
     # Windows 11's own wallpapers, 3840x2400. They are Microsoft's, so this public
     # repo only links to them. The hashes are of the files on Microsoft's installer.

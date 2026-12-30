@@ -19,8 +19,6 @@
       url = "github:noctalia-dev/luciole"; # file manager, not in nixpkgs yet
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Scripts for opencode's pdf, pptx and xlsx skills. See modules/home.nix.
-    anthropic-skills = { url = "github:anthropics/skills"; flake = false; };
     # Flathub's recipe for Zotero names the newest version. See pkgs/zotero.nix.
     zotero-flathub = { url = "github:flathub/org.zotero.Zotero"; flake = false; };
     noctalia-plugins = { url = "github:noctalia-dev/community-plugins"; flake = false; };
@@ -30,7 +28,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, disko, nixos-hardware, luciole, ytcut, anthropic-skills, zotero-flathub, noctalia-plugins, ... }:
+  outputs = { self, nixpkgs, home-manager, disko, nixos-hardware, luciole, ytcut, zotero-flathub, noctalia-plugins, ... }:
     let
       username = "hongye";
       github = "khoryz666/nixos-config"; # where this repository lives; yours, if you copied it
@@ -57,7 +55,7 @@
             home-manager.backupFileExtension = "hm-bak";
             home-manager.users.${username} = ./modules/home.nix;
             home-manager.extraSpecialArgs = {
-              inherit github anthropic-skills noctalia-plugins;
+              inherit github noctalia-plugins;
               # The commit this system is built from, for the first ~/nixos-config checkout.
               sourceRev = self.rev or self.dirtyRev or "";
             };
