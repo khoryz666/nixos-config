@@ -11,7 +11,6 @@ from __future__ import annotations
 import re
 import subprocess
 import sys
-from pathlib import PurePath
 
 PATTERNS = {
     "private key": r"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----",
@@ -32,7 +31,11 @@ RX = {name: re.compile(p) for name, p in PATTERNS.items()}
 
 
 def git(*args: str) -> str:
-    return subprocess.run(["git", *args], capture_output=True, text=True, errors="replace", check=True).stdout
+    try:
+        return subprocess.run(["git", *args], capture_output=True, text=True, errors="replace", check=True).stdout
+    except subprocess.CalledProcessError as error:
+        detail = (error.stderr or "").strip() or f"git exited {error.returncode}"
+        sys.exit(f"find_secrets: {detail}")
 
 
 def redact(s: str) -> str:
@@ -51,7 +54,8 @@ def scan_tracked() -> list[str]:
         if SENSITIVE_FILES.search(path) and not SAFE_FILES.search(path):
             found.append(f"{path}: sensitive file is tracked")
         try:
-            data = open(path, "rb").read(5_000_000)
+            with open(path, "rb") as fh:
+                data = fh.read(5_000_000)
         except OSError:
             continue
         if b"\0" not in data[:4096]:
@@ -61,15 +65,25 @@ def scan_tracked() -> list[str]:
 
 
 def scan_history() -> list[str]:
-    found, commit, path = [], "", ""
-    for line in git("log", "-p", "--all", "--no-color", "--no-ext-diff", "--format=commit %h").splitlines():
+    found, commit, path, in_hunk = [], "", "", False
+    for line in git("-c", "core.quotePath=false", "log", "-m", "-p", "--all",
+                    "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/",
+                    "--format=commit %h").splitlines():
         if line.startswith("commit "):
-            commit = line.split()[1]
-        elif line.startswith("+++ b/"):
+            commit, path, in_hunk = line.split()[1], "", False
+        elif line.startswith("diff --git "):
+            in_hunk = False
+            parts = line.split(" b/", 1)
+            path = parts[1] if len(parts) == 2 else ""
+            if path and SENSITIVE_FILES.search(path) and not SAFE_FILES.search(path):
+                found.append(f"{commit} {path}: sensitive file was committed")
+        elif not in_hunk and line.startswith("+++ b/"):
             path = line[6:]
             if SENSITIVE_FILES.search(path) and not SAFE_FILES.search(path):
                 found.append(f"{commit} {path}: sensitive file was committed")
-        elif line.startswith("+") and not line.startswith("+++"):
+        elif line.startswith("@@ "):
+            in_hunk = True
+        elif in_hunk and line.startswith("+"):
             found += scan_line(f"{commit} {path}", line[1:])
     return list(dict.fromkeys(found))
 
