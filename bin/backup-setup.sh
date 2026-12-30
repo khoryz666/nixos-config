@@ -62,6 +62,9 @@ bar() {
     done
 }
 
+# The phone's service tells how it ended by itself, see bin/phone.sh.
+tell() { [ "$name" = phone ] || notify-send "$@" || true; }
+
 note="The first time takes a while."
 if sudo test -e "$repo/config"; then
     note="Only what is new or changed is copied."
@@ -99,17 +102,23 @@ if [ "$name" = phone ]; then
     sudo install -d -o "$owner" "$repo"
     echo "Plug in the phone, unlock it and choose File transfer on it."
 fi
+# It may have started by itself when the drive was plugged in.
+if [ "$(systemctl is-active "$unit" || true)" != activating ]; then
+    gum confirm "Back up now?" || { echo "Not now. It starts by itself the next time you plug the drive in."; exit 0; }
+fi
 echo "Backing up. $note"
 journalctl -f -n 0 -o cat -u "$unit" > >(bar) 2> /dev/null &
 follow=$!
 trap 'kill "$follow" 2> /dev/null || true' EXIT
 sudo systemctl start "$unit" || {
     echo
+    tell -u critical "Laptop not backed up" "The window with the backup says why."
     sudo systemctl status --no-pager "$unit"
     exit 1
 }
 
 printf '\r\033[K\nBackup finished.\n'
+tell "Laptop backed up" "Eject the drive before you unplug it."
 echo "Restore everything with:"
 if [ "$name" = phone ]; then
     echo "  restic -r $repo restore latest --target ~/Phone"
