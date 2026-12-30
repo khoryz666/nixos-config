@@ -55,14 +55,16 @@ case "${1:-}" in
         [[ "$name" =~ ^[A-Za-z0-9_][A-Za-z0-9_+-]*(\.[A-Za-z0-9_][A-Za-z0-9_+-]*)*$ ]] \
             || { echo "Not a program name: $name" >&2; exit 2; }
         grep -qF "$marker" "$list" || { echo "The line \"$marker\" is missing from modules/software.nix." >&2; exit 1; }
-        # Read whole first: under pipefail, grep -q stopping early can fail the pipe.
-        if grep -qxF -- "$name" <<< "$(sed 's/#.*//' "$list" | tr -s ' \t[]();' '\n')"; then
-            echo "$name is already in your system." >&2
-            exit 0
-        fi
         entry=$name
         # Nix reads 0ad as a number followed by a word, so such names are quoted.
         [[ "$name" =~ ^[0-9] ]] && entry="pkgs.\"$name\""
+        # Read whole first: under pipefail, grep -q stopping early can fail the pipe.
+        # Scope to environment.systemPackages so option/attribute names elsewhere do not match.
+        pkgs_block=$(sed -n '/environment\.systemPackages = with pkgs; \[/,/^  \];/p' "$list" | sed 's/#.*//' | tr -s ' \t[]();' '\n')
+        if grep -qxF -- "$name" <<< "$pkgs_block" || grep -qxF -- "$entry" <<< "$pkgs_block"; then
+            echo "$name is already in your system." >&2
+            exit 0
+        fi
         sed -i "s|^\( *\)$marker|\1$entry\n&|" "$list"
         # To stderr: Open reads stdout as JSON, and a terminal shows both.
         echo "Added $name. Press Win S to install it." >&2
