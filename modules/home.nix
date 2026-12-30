@@ -3,7 +3,7 @@
 # the app) is a git change. Win+S saves, sends and applies it.
 # Single files are linked, not whole folders, because helix, nushell and
 # opencode write runtime files (grammars, history, sessions) next to them.
-{ config, pkgs, lib, sourceRev, github, noctalia-plugins, ... }:
+{ config, pkgs, lib, sourceRev, github, noctalia-plugins, ponytail, ... }:
 let
   repo = "${config.home.homeDirectory}/nixos-config";
   link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
@@ -48,7 +48,6 @@ in
     "niri/config.kdl"
     "opencode/opencode.json"
     "opencode/cli.json"
-    "opencode/skills"
     "opencode/learned/preferences.md"
     "ghostty/config"
     "noctalia/config.toml"
@@ -82,6 +81,19 @@ in
   # Settings changed in Noctalia's window go to ~/.local/state. Linking the file
   # makes Noctalia write through it, so every change is a git change.
   xdg.stateFile."noctalia/settings.toml".source = link "noctalia/settings.toml";
+
+  # Shared Agent Skills folder, read by both OpenCode and Antigravity (`agy`).
+  home.file.".agents/skills".source = link "opencode/skills";
+  # Ponytail plugin for Antigravity (`agy`), from flake.nix; OpenCode fetches it
+  # from npm. Putting AGENTS.md in rules/ makes the ruleset always-on alongside
+  # the /ponytail skills. (`opencode-websearch` is OpenCode-only; agy searches natively.)
+  home.file.".gemini/config/plugins/ponytail".source = pkgs.runCommand "ponytail-plugin" { } ''
+    mkdir -p $out/rules
+    cp ${ponytail}/plugin.json $out/
+    cp -r --no-preserve=mode ${ponytail}/skills $out/
+    rm -f $out/skills/plugin.json
+    cp ${ponytail}/AGENTS.md $out/rules/AGENTS.md
+  '';
 
   # The VM's settings only. Its disk and ISOs stay in ~/VMs/windows-11: too big for git.
   home.file."VMs/windows-11.conf".source = link "quickemu/windows-11.conf";

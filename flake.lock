@@ -113,6 +113,22 @@
         "type": "github"
       }
     },
+    "ponytail": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797270297,
+        "narHash": "sha256-HEOaEVuNmyjMYNSpZwHJxjfgYRbBqvaqqzYOs4zl7g8=",
+        "owner": "DietrichGebert",
+        "repo": "ponytail",
+        "rev": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DietrichGebert",
+        "repo": "ponytail",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "disko": "disko",
@@ -121,6 +137,7 @@
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs",
         "noctalia-plugins": "noctalia-plugins",
+        "ponytail": "ponytail",
         "ytcut": "ytcut",
         "zotero-flathub": "zotero-flathub"
       }

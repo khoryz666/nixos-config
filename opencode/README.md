@@ -5,8 +5,10 @@ My global OpenCode config. It is the `opencode/` folder of
 
 ## Install
 
-On NixOS, Home Manager installs OpenCode and links `opencode.json`, `cli.json`
-and `skills/` into `~/.config/opencode`.
+On NixOS, Home Manager installs OpenCode, links `opencode.json`, `cli.json`
+and `learned/preferences.md` into `~/.config/opencode`, links `skills/` to
+`~/.agents/skills`, and installs `ponytail` into `~/.gemini/config/plugins/ponytail`
+so Antigravity (`agy`) uses both the skills and Ponytail too.
 
 Elsewhere, link the whole folder. Move any existing `~/.config/opencode` away
 first:
@@ -24,8 +26,9 @@ open source libraries (`pypdf`, `pdfplumber`, `reportlab`, `pdf2image`,
 Tesseract, LibreOffice). NixOS installs them. Elsewhere, install them with pip,
 npm and the system package manager.
 
-OpenCode reads `opencode.json`, `cli.json`, `skills/` and
-`learned/` from `~/.config/opencode`. Press `/reload` if it is already running.
+OpenCode reads `opencode.json`, `cli.json` and `learned/` from
+`~/.config/opencode`, and skills from `~/.agents/skills` (or `skills/` inside
+`~/.config/opencode`). Press `/reload` if it is already running.
 
 Update with `git -C ~/nixos-config pull`. Credentials are not in git; run
 `opencode auth login` once. Off NixOS, source `env.sh` from your shell rc for
@@ -36,8 +39,7 @@ echo '. ~/.config/opencode/env.sh' >> ~/.bashrc
 ```
 
 A fresh install needs nothing else. OpenCode supplies its own
-skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
-`~/.agents` is not needed.
+skills (`opencode`, `report`, `browser`), and ponytail is fetched from npm.
 
 ## Contents
 

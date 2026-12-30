@@ -22,13 +22,14 @@
     # Flathub's recipe for Zotero names the newest version. See pkgs/zotero.nix.
     zotero-flathub = { url = "github:flathub/org.zotero.Zotero"; flake = false; };
     noctalia-plugins = { url = "github:noctalia-dev/community-plugins"; flake = false; };
+    ponytail = { url = "github:DietrichGebert/ponytail"; flake = false; };
     ytcut = {
       url = "github:khoryz666/ytcut"; # our own terminal music player
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, disko, nixos-hardware, luciole, ytcut, zotero-flathub, noctalia-plugins, ... }:
+  outputs = { self, nixpkgs, home-manager, disko, nixos-hardware, luciole, ytcut, zotero-flathub, noctalia-plugins, ponytail, ... }:
     let
       username = "hongye";
       github = "khoryz666/nixos-config"; # where this repository lives; yours, if you copied it
@@ -55,7 +56,7 @@
             home-manager.backupFileExtension = "hm-bak";
             home-manager.users.${username} = ./modules/home.nix;
             home-manager.extraSpecialArgs = {
-              inherit github noctalia-plugins;
+              inherit github noctalia-plugins ponytail;
               # The commit this system is built from, for the first ~/nixos-config checkout.
               sourceRev = self.rev or self.dirtyRev or "";
             };
