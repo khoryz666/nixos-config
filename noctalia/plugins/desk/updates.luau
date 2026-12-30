@@ -51,9 +51,21 @@ local function draw()
 end
 k = kit.new(draw)
 
+local isOpen = false
+noctalia.state.watch("status", function()
+  if isOpen then
+    draw()
+  end
+end)
+
 function onOpen()
+  isOpen = true
   run.refresh()
   draw()
+end
+
+function onClose()
+  isOpen = false
 end
 
 function onKey(chord, pressed)
