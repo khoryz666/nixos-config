@@ -68,6 +68,7 @@ skills (`opencode`, `report`, `browser`); ponytail is fetched from npm;
 | `release` | Version, changelog, tag and a check of the download, also private source with public downloads |
 | `research` | Find high-quality sources and file them in Zotero by question, each with its PDF and what to read, or answer a question from them |
 | `recap` | What is done, what is left and the next step, in plain words |
+| `lean-search` | Find the exact code to change in a large repo with grep-style search, reading few tokens |
 
 The `pdf`, `pptx` and `xlsx` skills keep our own short texts and helper scripts,
 built on open source libraries.
@@ -110,3 +111,6 @@ MIT, except the skill below, which is Apache 2.0 and modified for personal use.
 It keeps its `LICENSE.txt`.
 
 - `drawio`: [jgraph/drawio-mcp](https://github.com/jgraph/drawio-mcp), © 2025 JGraph Ltd
+
+`lean-search` is adapted from
+[zishaan1911/antigravity-lean-search](https://github.com/zishaan1911/antigravity-lean-search).
