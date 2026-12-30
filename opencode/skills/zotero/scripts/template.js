@@ -37,10 +37,12 @@ async function folder(path) { // the collection "Parent/Child", made where it is
 const person = (firstName, lastName) => ({ firstName, lastName, creatorType: 'author' });
 const org = name => ({ lastName: name, fieldMode: 1, creatorType: 'author' });
 
-async function create(type, fields, creators, path) { // skipped if an item with this url is already filed there
+async function create(type, fields, creators, path) { // skipped if a matching item is already filed there
   const col = collection(path);
-  const dup = fields.url && col.getChildItems(false, false)
-    .find(i => i.isRegularItem() && i.getField('url') === fields.url);
+  const existing = col.getChildItems(false, false).filter(i => i.isRegularItem());
+  const dup = fields.url
+    ? existing.find(i => i.getField('url') === fields.url)
+    : (fields.title && existing.find(i => i.itemType === type && i.getField('title') === fields.title));
   if (dup) { log.push(`exists ${dup.key} ${fields.title}`); return dup; }
   const it = new Zotero.Item(type);
   it.libraryID = lib;
@@ -88,8 +90,12 @@ async function note(it, html) { // skipped if the item has a note
 
 async function move(key, fromPath, toPath) {
   const it = await item(key);
-  it.addToCollection(collection(toPath).id);
-  if (fromPath) it.removeFromCollection(collection(fromPath).id);
+  const toId = collection(toPath).id;
+  it.addToCollection(toId);
+  if (fromPath) {
+    const fromId = collection(fromPath).id;
+    if (fromId !== toId) it.removeFromCollection(fromId);
+  }
   await it.saveTx();
   log.push(`moved ${key} ${it.getField('title')} -> ${toPath}`);
 }

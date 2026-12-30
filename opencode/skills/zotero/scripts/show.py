@@ -37,7 +37,11 @@ def reading_list(root: str, db=zotlib.DB) -> int:
 def main(args: list[str], db=zotlib.DB) -> None:
     items = zotlib.load(zotlib.connect(db))
     if args[:1] == ["--recent"]:
-        since = datetime.now(timezone.utc) - timedelta(minutes=float(args[1]) if len(args) > 1 else 60)
+        try:
+            minutes = float(args[1]) if len(args) > 1 else 60
+        except ValueError:
+            sys.exit(f"invalid minutes value: {args[1]!r}")
+        since = datetime.now(timezone.utc) - timedelta(minutes=minutes)
         keys = sorted((k for k, it in items.items() if it.modified >= since.strftime("%Y-%m-%d %H:%M:%S")),
                       key=lambda k: items[k].modified, reverse=True)
     else:

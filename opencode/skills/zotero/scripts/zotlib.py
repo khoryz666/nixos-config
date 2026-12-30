@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import atexit
 import html
 import json
+import os
 import random
 import re
 import shutil
 import sqlite3
 import string
+import sys
 import tempfile
 import zipfile
 from dataclasses import dataclass, field
@@ -54,6 +57,7 @@ class Item:
 def connect(db: Path = DB) -> sqlite3.Connection:
     """Open a copy (with its WAL), so the running Zotero is never touched."""
     tmp = Path(tempfile.mkdtemp(prefix="zotero-"))
+    atexit.register(shutil.rmtree, tmp, ignore_errors=True)
     for suffix in ("", "-wal"):
         src = Path(str(db) + suffix)
         if src.exists():
@@ -87,14 +91,23 @@ def load(con: sqlite3.Connection) -> dict[str, Item]:
     paths = collection_paths(con)
     for c, i in con.execute("select collectionID, itemID from collectionItems"):
         items[i].collections.append(paths[c])
-    for i, parent in con.execute("select itemID, parentItemID from itemAttachments where parentItemID is not null"):
-        items[i].parent = items[parent].key
-        items[parent].children.append(items[i].key)
+    for table in ("itemAttachments", "itemNotes", "itemAnnotations"):
+        try:
+            rows = con.execute(f"select itemID, parentItemID from {table} where parentItemID is not null")
+        except sqlite3.OperationalError:
+            continue
+        for i, parent in rows:
+            if i in items and parent in items:
+                items[i].parent = items[parent].key
+                items[parent].children.append(items[i].key)
     return {it.key: it for it in items.values()}
 
 
 def user_key(con: sqlite3.Connection) -> str:
-    return con.execute("select value from settings where setting='account' and key='localUserKey'").fetchone()[0]
+    row = con.execute("select value from settings where setting='account' and key='localUserKey'").fetchone()
+    if not row:
+        sys.exit("Zotero database has no localUserKey (open Zotero once to initialize it)")
+    return row[0]
 
 
 def describe(it: Item, items: dict[str, Item]) -> str:
@@ -130,8 +143,9 @@ def citations(xml: str) -> list[Citation]:
     out = []
     for name, body in MARK.findall(xml):
         p = _payload(name)
-        out.append(Citation([c["uris"][0].rsplit("/", 1)[1] for c in p["citationItems"]],
-                            p["properties"]["plainCitation"], html.unescape(re.sub(r"<[^>]+>", "", body))))
+        keys = [c["uris"][0].rsplit("/", 1)[1] for c in p.get("citationItems", []) if c.get("uris")]
+        stored = p.get("properties", {}).get("plainCitation", "")
+        out.append(Citation(keys, stored, html.unescape(re.sub(r"<[^>]+>", "", body))))
     return out
 
 
@@ -155,7 +169,19 @@ def citation_mark(items: list[Item], user: str) -> str:
 
 def write_content(src: Path, dst: Path, xml: str) -> None:
     """Copy src to dst with a new content.xml; entry order and compression kept (mimetype first, stored)."""
-    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w") as zout:
-        for info in zin.infolist():
-            data = xml.encode("utf-8") if info.filename == "content.xml" else zin.read(info.filename)
-            zout.writestr(info, data, compress_type=info.compress_type)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{dst.name}.", suffix=".tmp", dir=dst.parent)
+    os.close(fd)
+    tmp = Path(tmp_name)
+    try:
+        with zipfile.ZipFile(src) as zin, zipfile.ZipFile(tmp, "w") as zout:
+            for info in zin.infolist():
+                data = xml.encode("utf-8") if info.filename == "content.xml" else zin.read(info.filename)
+                out_info = zipfile.ZipInfo(info.filename, date_time=info.date_time)
+                out_info.compress_type = info.compress_type
+                out_info.external_attr = info.external_attr
+                zout.writestr(out_info, data, compress_type=info.compress_type)
+        tmp.replace(dst)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
