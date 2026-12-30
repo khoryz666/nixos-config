@@ -21,8 +21,12 @@ def _launch(p):
             except Exception:
                 pass
         for exe in ("chromium", "chromium-browser", "google-chrome"):
-            if shutil.which(exe):
-                return p.chromium.launch(executable_path=shutil.which(exe))
+            exe_path = shutil.which(exe)
+            if exe_path:
+                try:
+                    return p.chromium.launch(executable_path=exe_path)
+                except Exception:
+                    pass
         raise first
 
 
@@ -48,8 +52,12 @@ def login(pg, url, user, password, user_label="Email", pass_label="Password", su
 
 def shot(target, name):
     """Screenshot a page or one element (e.g. a dialog) to OUT/name.png; prints the absolute path."""
+    if not name or Path(name).name != name or name in (".", ".."):
+        raise ValueError(f"unsafe screenshot name: {name!r}")
     OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / f"{name}.png"
+    path = (OUT / f"{name}.png").resolve()
+    if path.parent != OUT:
+        raise ValueError(f"unsafe screenshot name: {name!r}")
     target.screenshot(path=str(path))
     print(path)
     return path
@@ -78,7 +86,10 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     with page() as pg:
         if os.environ.get("PW_USER"):
-            login(pg, sys.argv[1], os.environ["PW_USER"], os.environ["PW_PASS"])
+            pw_pass = os.environ.get("PW_PASS")
+            if pw_pass is None:
+                sys.exit("PW_USER is set without PW_PASS")
+            login(pg, sys.argv[1], os.environ["PW_USER"], pw_pass)
         else:
             pg.goto(sys.argv[1], wait_until="networkidle")
         probe(pg)
