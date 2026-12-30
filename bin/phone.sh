@@ -117,7 +117,7 @@ told() {
 }
 
 move() {
-    local root list uuid picked count size to files i left=""
+    local root list uuid picked count size to files i f left=""
     root=$(find_phone)
     list=$(drives)
     uuid=$(choose_drive "Move files to which drive?" "$list")
@@ -158,7 +158,11 @@ move() {
     sync -f "$folder"
     echo "Checking each file, then deleting it from the phone."
     # A few at a time: rsync says nothing while it compares, which takes as long as copying.
+    # Drop page cache on destination files so --checksum verifies bytes read back from the drive.
     mapfile -d '' -t files < "$work/move"
+    for f in "${files[@]}"; do
+        [ -f "$to/$f" ] && dd if="$to/$f" iflag=nocache count=0 status=none 2>/dev/null || true
+    done
     for ((i = 0; i < count; i += 10)); do
         bar "$i" "$count"
         printf '%s\0' "${files[@]:i:10}" \
