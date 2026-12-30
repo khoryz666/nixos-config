@@ -117,9 +117,6 @@ in
   # login's stack. Noctalia's lock screen talks to the reader itself. passwd skips
   # the finger too: Setup answers its questions, and it would wait for a touch.
   services.fprintd.enable = true;
-  # Lenovo's driver for the Elan reader in the ThinkPad E14 and E15 (04f3:0c4b).
-  # The built-in one takes it for a swipe reader and loses the connection.
-  services.fprintd.tod = { enable = true; driver = pkgs.libfprint-2-tod1-elan; };
   security.pam.services.login.fprintAuth = false;
   security.pam.services.passwd.fprintAuth = false;
 
@@ -142,11 +139,13 @@ in
       niri validate -c ${../niri/config.kdl} > out 2>&1 || { cat out
         broken "niri/config.kdl:$(awk '$2 == "│" { n = $1 } $1 == "·" { exit } END { print n + 0 }' out): niri does not understand this line."; }
       noctalia config validate ${../noctalia/config.toml} > out 2>&1 || { cat out
-        broken "noctalia/config.toml:$(sed -nE 's/^ERROR [^:]*:([0-9]+):[0-9]+: /\1: /p' out | head -n1)"; }
+        msg=$(sed -nE 's/^ERROR [^:]*:([0-9]+):[0-9]+: /\1: /p' out | head -n1)
+        broken "noctalia/config.toml:''${msg:-0: $(grep -m1 -E '\S' out || echo 'invalid config')}"; }
       cd ${../noctalia/plugins}
       for file in $(find * -name '*.luau'); do
         luau-compile --null "$file" > $TMPDIR/out 2>&1 || { cat $TMPDIR/out
-          broken "noctalia/plugins/$(sed -nE 's/^(\.\/)?([^(]*)\(([0-9]+),[0-9]+\): /\2:\3: /p' $TMPDIR/out | head -n1)"; }
+          msg=$(sed -nE 's/^(\.\/)?([^(]*)\(([0-9]+),[0-9]+\): /\2:\3: /p' $TMPDIR/out | head -n1)
+          broken "noctalia/plugins/''${msg:-$file:0: $(grep -m1 -E '\S' $TMPDIR/out || echo 'compile error')}"; }
       done
       touch $out
     '')

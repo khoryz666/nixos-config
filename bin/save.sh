@@ -170,7 +170,9 @@ build_error() {
     # From the check in modules/system.nix, for files that Nix itself does not read.
     where=$(sed -n 's/^desktop-config> broken: //p' "$log" | tail -n1)
     if [ -n "$where" ]; then
-        jq -n --arg where "$where" '$where | capture("^(?<file>[^:]+):(?<line>[0-9]+): (?<error>.*)$") | .line |= tonumber'
+        jq -n --arg where "$where" '
+            ($where | capture("^(?<file>[^:]+):(?<line>[0-9]+): (?<error>.*)$") | .line |= tonumber)
+            // {error: $where}'
         return
     fi
     message=$(grep -E '^[[:space:]]*error:[[:space:]]*[^[:space:]]' "$log" | tail -n1 | sed -E 's/^[[:space:]]*error:[[:space:]]*//' || true)
