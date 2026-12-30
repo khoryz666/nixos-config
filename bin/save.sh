@@ -55,10 +55,14 @@ write_progress() {
     timeout 1 noctalia msg plugin hongye/desk:service all progress > /dev/null 2>&1 || true
 }
 
+steps=(secrets fetch build send switch) # in the order they run
 at() {
+    local i
     step=$1
     write_progress running
-    echo "$2"
+    for i in "${!steps[@]}"; do
+        [ "${steps[i]}" != "$step" ] || echo "Step $((i + 1)) of ${#steps[@]}: $2"
+    done
 }
 
 undo_commit() {
@@ -360,6 +364,7 @@ cmd_run() {
 # Runs the edits without saving them. A reboot brings the old system back.
 cmd_try() {
     begin "Try until restart"
+    steps=(build switch)
     git add -A -N # a flake sees only files git knows about
     build
     switch_over test
@@ -373,6 +378,7 @@ cmd_update() {
     require_clean
     take_in # before the new commit, so the two cannot clash
     undo=lock
+    echo "Getting new versions"
     nix flake update >> "$log" 2>&1 || stop failed "Could not get new versions. Check your connection."
     if ! git diff --quiet -- flake.lock; then
         git add flake.lock
