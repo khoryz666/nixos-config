@@ -1,13 +1,16 @@
 # The laptop itself: a ThinkPad with UEFI and one SSD, AMD or Intel. For a model's
 # own quirks, swap lenovo-thinkpad below for its nixos-hardware profile, such as
 # lenovo-thinkpad-e14-amd or lenovo-thinkpad-t14.
-{ nixos-hardware, username, ... }:
+{ nixos-hardware, pkgs, username, ... }:
 {
   imports = [
     nixos-hardware.nixosModules.lenovo-thinkpad # laptop power, TrackPoint
     nixos-hardware.nixosModules.common-pc-laptop-ssd # TRIM
     ./disk.nix
   ];
+  # Lenovo's driver for the Elan reader in the ThinkPad E14 and E15 (04f3:0c4b).
+  # The built-in one takes it for a swipe reader and loses the connection.
+  services.fprintd.tod = { enable = true; driver = pkgs.libfprint-2-tod1-elan; };
   # Drivers needed before the disk is mounted: NVMe or SATA, btrfs, and USB for
   # keyboards and installer sticks. KVM loads itself for the CPU it finds.
   boot.initrd.availableKernelModules = [ "nvme" "ahci" "btrfs" "xhci_pci" "thunderbolt" "usb_storage" "sd_mod" ];
