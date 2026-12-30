@@ -21,12 +21,8 @@ from pathlib import Path
 OUT = Path(os.environ.get("DROID_OUT", "/tmp/droid-shots"))
 
 
-def adb_try(*args: str, timeout: int = 60) -> subprocess.CompletedProcess[bytes]:
-    return subprocess.run(["adb", *args], capture_output=True, timeout=timeout)
-
-
 def adb(*args: str, timeout: int = 60) -> bytes:
-    run = adb_try(*args, timeout=timeout)
+    run = subprocess.run(["adb", *args], capture_output=True, timeout=timeout)
     if run.returncode:
         sys.exit(f"adb {' '.join(args)}: {run.stderr.decode(errors='replace').strip()}")
     return run.stdout
@@ -49,15 +45,19 @@ def nodes(xml: str) -> list[tuple[int, int, str, str]]:
 def screen() -> list[tuple[int, int, str, str]]:
     last_err = ""
     for _ in range(3):  # fails while something on screen still moves
-        run = adb_try("exec-out", "uiautomator dump /dev/tty")
-        dump = run.stdout.decode("utf-8", "replace")
-        if run.returncode == 0 and "</hierarchy>" in dump:
+        try:
+            dump = adb("exec-out", "uiautomator dump /dev/tty").decode("utf-8", "replace")
+        except SystemExit as err:
+            last_err = str(err)[:200]
+            time.sleep(1)
+            continue
+        if "</hierarchy>" in dump:
             start = dump.find("<?xml")
             if start == -1:
                 start = dump.find("<hierarchy")
             if start != -1:
                 return nodes(dump[start:dump.index("</hierarchy>") + len("</hierarchy>")])
-        last_err = (run.stderr.decode("utf-8", "replace").strip() or dump.strip())[:200]
+        last_err = dump.strip()[:200]
         time.sleep(1)
     sys.exit(f"could not read the screen: {last_err}")
 
