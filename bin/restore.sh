@@ -31,7 +31,7 @@ case "${1:-}" in
         for copy in "$snapshots"/*/snapshot/"$path"; do
             [ -f "$copy" ] || continue
             stat -c $'%Y\t%s\t%n' -- "$copy"
-        done | sort -t $'\t' -k1,1nr -u | head -n 12 | jq -R '
+        done | sort -t $'\t' -k1,1nr -k2,2n -u | head -n 12 | jq -R '
             split("\t") as [$at, $size, $copy]
             | {copy: $copy, size: ($size | tonumber), at: ($at | tonumber),
                when: ($at | tonumber | strflocaltime("%Y-%m-%d %H:%M"))}' | jq -s .
@@ -39,17 +39,29 @@ case "${1:-}" in
     put)
         copy=${2:?copy}
         path="/home/$(inside "${3:?file}")"
-        [[ "$copy" == "$snapshots"/*/snapshot/* ]] || { echo "Not a snapshot: $copy" >&2; exit 1; }
+        snap_root=$(realpath -e -- "$snapshots" 2>/dev/null) || { echo "Not a snapshot: $copy" >&2; exit 1; }
+        real_copy=$(realpath -e -- "$copy" 2>/dev/null) || { echo "Not a snapshot: $copy" >&2; exit 1; }
+        [[ "$real_copy" == "$snap_root"/*/snapshot/* ]] && [ -f "$real_copy" ] \
+            || { echo "Not a snapshot: $copy" >&2; exit 1; }
         mkdir -p -- "$(dirname -- "$path")"
         if [ -e "$path" ]; then
+            dir=$(dirname -- "$path")
             name=$(basename -- "$path")
+            stamp=$(date +%H%M%S)
             case "$name" in
-                ?*.*) kept="${name%.*} before restore $(date +%H%M%S).${name##*.}" ;;
-                *) kept="$name before restore $(date +%H%M%S)" ;;
+                ?*.*) stem="${name%.*} before restore $stamp"; ext=".${name##*.}" ;;
+                *) stem="$name before restore $stamp"; ext="" ;;
             esac
-            mv -n -- "$path" "$(dirname -- "$path")/$kept"
+            kept="$dir/$stem$ext"
+            n=2
+            while [ -e "$kept" ]; do
+                kept="$dir/$stem ($n)$ext"
+                n=$((n + 1))
+            done
+            mv -n -- "$path" "$kept"
+            [ ! -e "$path" ] || { echo "Could not move existing file aside: $path" >&2; exit 1; }
         fi
-        cp -a -- "$copy" "$path"
+        cp -a -- "$real_copy" "$path"
         ;;
     folder)
         # For a whole folder, or a file whose name is forgotten: the newest copy

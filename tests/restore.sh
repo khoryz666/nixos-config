@@ -31,7 +31,13 @@ bash "$restore" put "$SNAPSHOTS/1/snapshot/${file#/home/}" "$file"
 is "the old version is back" first "$(cat "$file")"
 is "the present one is kept beside it" now "$(cat "$work/my notes before restore "*.txt)"
 if bash "$restore" put /etc/hostname "$file" 2> /dev/null; then echo "FAILED: took a file that is no copy" >&2; exit 1; fi
+if bash "$restore" put "$SNAPSHOTS/1/snapshot/../../../../etc/hostname" "$file" 2> /dev/null; then echo "FAILED: allowed path traversal" >&2; exit 1; fi
 is "a refused copy changes nothing" first "$(cat "$file")"
+# Same-second restore must not overwrite the existing file.
+echo latest > "$file"
+bash "$restore" put "$SNAPSHOTS/1/snapshot/${file#/home/}" "$file"
+bash "$restore" put "$SNAPSHOTS/3/snapshot/${file#/home/}" "$file"
+is "same-second restores keep every copy" "3" "$(find "$work" -maxdepth 1 -name 'my notes before restore *.txt' | wc -l | tr -d ' ')"
 rm "$file"
 bash "$restore" put "$SNAPSHOTS/3/snapshot/${file#/home/}" "$file"
 is "a deleted file comes back" second "$(cat "$file")"
