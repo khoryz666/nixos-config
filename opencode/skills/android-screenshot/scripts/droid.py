@@ -21,8 +21,12 @@ from pathlib import Path
 OUT = Path(os.environ.get("DROID_OUT", "/tmp/droid-shots"))
 
 
+def adb_try(*args: str, timeout: int = 60) -> subprocess.CompletedProcess[bytes]:
+    return subprocess.run(["adb", *args], capture_output=True, timeout=timeout)
+
+
 def adb(*args: str, timeout: int = 60) -> bytes:
-    run = subprocess.run(["adb", *args], capture_output=True, timeout=timeout)
+    run = adb_try(*args, timeout=timeout)
     if run.returncode:
         sys.exit(f"adb {' '.join(args)}: {run.stderr.decode(errors='replace').strip()}")
     return run.stdout
@@ -33,19 +37,29 @@ def nodes(xml: str) -> list[tuple[int, int, str, str]]:
     found = []
     for node in ET.fromstring(xml).iter("node"):
         text = node.get("text") or node.get("content-desc") or ""
-        left, top, right, bottom = map(int, re.findall(r"-?\d+", node.get("bounds", "[0,0][0,0]")))
+        coords = re.findall(r"-?\d+", node.get("bounds", ""))
+        if len(coords) != 4:
+            continue
+        left, top, right, bottom = map(int, coords)
         if (text or node.get("clickable") == "true") and right > left and bottom > top:
             found.append(((left + right) // 2, (top + bottom) // 2, text, node.get("class", "").rsplit(".", 1)[-1]))
     return found
 
 
 def screen() -> list[tuple[int, int, str, str]]:
+    last_err = ""
     for _ in range(3):  # fails while something on screen still moves
-        dump = adb("exec-out", "uiautomator dump /dev/tty").decode("utf-8", "replace")
-        if "</hierarchy>" in dump:
-            return nodes(dump[dump.index("<"):dump.index("</hierarchy>") + len("</hierarchy>")])
+        run = adb_try("exec-out", "uiautomator dump /dev/tty")
+        dump = run.stdout.decode("utf-8", "replace")
+        if run.returncode == 0 and "</hierarchy>" in dump:
+            start = dump.find("<?xml")
+            if start == -1:
+                start = dump.find("<hierarchy")
+            if start != -1:
+                return nodes(dump[start:dump.index("</hierarchy>") + len("</hierarchy>")])
+        last_err = (run.stderr.decode("utf-8", "replace").strip() or dump.strip())[:200]
         time.sleep(1)
-    sys.exit(f"could not read the screen: {dump.strip()[:200]}")
+    sys.exit(f"could not read the screen: {last_err}")
 
 
 def main(argv: list[str]) -> None:
@@ -66,12 +80,18 @@ def main(argv: list[str]) -> None:
                 sys.exit(f"{len(places)} things are called {text!r}. See `ui`, then `adb shell input tap X Y`.")
             adb("shell", "input", "tap", *map(str, places.pop()))
         case ["shot", name]:
+            if not name or Path(name).name != name or name in (".", ".."):
+                sys.exit(f"unsafe screenshot name: {name!r}")
             png = adb("exec-out", "screencap", "-p")
             if not png.startswith(b"\x89PNG"):
                 sys.exit("the phone sent no picture")
-            OUT.mkdir(parents=True, exist_ok=True)
-            (OUT / f"{name}.png").write_bytes(png)
-            print(OUT / f"{name}.png")
+            out_dir = OUT.resolve()
+            out_dir.mkdir(parents=True, exist_ok=True)
+            dst = (out_dir / f"{name}.png").resolve()
+            if dst.parent != out_dir:
+                sys.exit(f"unsafe screenshot name: {name!r}")
+            dst.write_bytes(png)
+            print(dst)
         case _:
             sys.exit(__doc__)
 
