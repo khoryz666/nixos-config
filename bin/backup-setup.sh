@@ -50,16 +50,30 @@ store() {
     printf '%s\n' "$1" | sudo tee "$file.new" > /dev/null
 }
 
-# Draws the lines restic writes while it copies. The journal has them, because
-# the backup is a service.
+# Draws how far restic is, from the lines the service writes to the journal. It
+# moves every second: restic gives no percentage while it looks for changes, for
+# the last files, or while it removes old backups, which can take the longest.
 bar() {
-    local line filled
-    while read -r line; do
-        # [0:05] 12.34%  300 files 1.2 GiB, total 301 files 9.8 GiB, 0 errors ETA 1:00
-        [[ $line =~ ^\[[0-9:]+\]\ +([0-9]+)\.[0-9]+%.*,\ total\ .*\ ETA\ ([0-9:]+)$ ]] || continue
-        printf -v filled '%*s' $((BASH_REMATCH[1] * 30 / 100)) ''
-        printf '\r\033[K[%-30s] %d%%, %s left' "${filled// /#}" "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+    local line filled percent=0 what="Looking for changes" time
+    SECONDS=0
+    while :; do
+        if read -r -t 1 line; then
+            # [0:05] 12.34%  300 files 1.2 GiB, total 301 files 9.8 GiB, 0 errors ETA 1:00
+            if [[ $line =~ ^\[[0-9:]+\]\ +([0-9]+)\.[0-9]+%.*,\ total\ .*\ ETA\ ([0-9:]+)$ ]]; then
+                percent=${BASH_REMATCH[1]} what="Copying, ${BASH_REMATCH[2]} left"
+            elif [[ $line =~ ^\[[0-9:]+\]\ +([0-9].*),\ total\ (.*),\ [0-9]+\ errors$ && ${BASH_REMATCH[1]} = "${BASH_REMATCH[2]}" ]]; then
+                percent=100 what="Writing the last files"
+            elif [[ $line =~ ^snapshot\ [0-9a-f]+\ saved$ ]]; then
+                percent=100 what="Copied. Removing old backups"
+            fi
+        elif [ $? -le 128 ]; then # not a second without news, but the end
+            break
+        fi
+        printf -v filled '%*s' $((percent * 30 / 100)) ''
+        printf -v time '%d:%02d' $((SECONDS / 60)) $((SECONDS % 60))
+        printf '\r\033[K[%-30s] %3d%%  %s  %s' "${filled// /#}" "$percent" "$time" "$what"
     done
+    printf '\r\033[K'
 }
 
 # The phone's service tells how it ended by itself, see bin/phone.sh.
@@ -105,19 +119,28 @@ fi
 # It may have started by itself when the drive was plugged in.
 if [ "$(systemctl is-active "$unit" || true)" != activating ]; then
     gum confirm "Back up now?" || { echo "Not now. It starts by itself the next time you plug the drive in."; exit 0; }
+    since=now
+else
+    since=$(systemctl show --timestamp=unix -P InactiveExitTimestamp "$unit") # catch up with it
 fi
 echo "Backing up. $note"
-journalctl -f -n 0 -o cat -u "$unit" > >(bar) 2> /dev/null &
+sudo -v # if it has to ask again, then before the bar and not under it
+exec {news}< <(exec journalctl -f -n all --since "$since" -o cat -u "$unit" 2> /dev/null)
 follow=$!
 trap 'kill "$follow" 2> /dev/null || true' EXIT
-sudo systemctl start "$unit" || {
-    echo
+bar <&"$news" &
+drawing=$!
+code=0
+sudo systemctl start "$unit" || code=$?
+kill "$follow" 2> /dev/null || true
+wait "$drawing" || true # so it draws nothing over what comes next
+[ "$code" = 0 ] || {
     tell -u critical "Laptop not backed up" "The window with the backup says why."
     sudo systemctl status --no-pager "$unit"
     exit 1
 }
 
-printf '\r\033[K\nBackup finished.\n'
+printf '\nBackup finished.\n'
 tell "Laptop backed up" "Eject the drive before you unplug it."
 echo "Restore everything with:"
 if [ "$name" = phone ]; then
