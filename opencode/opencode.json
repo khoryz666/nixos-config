@@ -1,8 +1,8 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "plugins": [
-    "@dietrichgebert/ponytail",
-    "opencode-websearch"
+    "@dietrichgebert/ponytail@5.4.0",
+    "opencode-websearch@0.7.1"
   ],
   "formatter": true,
   "snapshots": true,
@@ -51,6 +51,16 @@
     {
       "action": "read",
       "resource": "**/.ssh/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/.config/gh/**",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/nixos-config/noctalia-key",
       "effect": "deny"
     },
     {
