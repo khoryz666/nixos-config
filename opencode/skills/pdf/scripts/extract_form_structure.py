@@ -24,6 +24,8 @@ def extract(pdf_path):
             result["pages"].append(
                 {
                     "page_number": page_number,
+                    "pdf_width": float(page.width),
+                    "pdf_height": float(page.height),
                     "width": float(page.width),
                     "height": float(page.height),
                 }
@@ -41,7 +43,7 @@ def extract(pdf_path):
                 )
             for line in page.lines:
                 x0, x1 = float(line["x0"]), float(line["x1"])
-                if abs(x1 - x0) > float(page.width) * 0.5:
+                if abs(x1 - x0) > float(page.width) * 0.5 and abs(float(line["top"]) - float(line["bottom"])) <= 2.0:
                     result["lines"].append(
                         {
                             "page": page_number,

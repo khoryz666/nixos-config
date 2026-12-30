@@ -29,11 +29,13 @@ def patch_choice_options():
 
 def validate_choice(info, value):
     if info["type"] == "checkbox":
-        allowed = {info.get("checked_value"), info.get("unchecked_value")}
+        allowed = {v for v in (info.get("checked_value"), info.get("unchecked_value")) if v is not None}
+        if not allowed:
+            allowed = {"/Yes", "/On", "/Off"}
         if value not in allowed:
             return (
                 f'ERROR: Invalid value "{value}" for checkbox field "{info["field_id"]}". '
-                f'Use "{info.get("checked_value")}" or "{info.get("unchecked_value")}"'
+                f"Valid values are: {sorted(allowed)}"
             )
     elif info["type"] == "radio_group":
         allowed = [option["value"] for option in info.get("radio_options", [])]

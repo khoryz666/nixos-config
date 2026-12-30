@@ -60,8 +60,12 @@ def get_field_info(reader):
     for field_id, field in (reader.get_fields() or {}).items():
         if field.get("/Kids"):
             if field.get("/FT") == "/Btn":
-                radio_names.add(field_id)
-            continue
+                flags = int(field.get("/Ff", 0) or 0)
+                if flags & (1 << 15):  # Radio bit in PDF spec
+                    radio_names.add(field_id)
+                    continue
+            if field.get("/FT") is None:
+                continue  # non-terminal container node
         by_id[field_id] = make_field(field_id, field)
 
     radios = {}
@@ -104,7 +108,7 @@ def get_field_info(reader):
     def sort_key(field):
         if "radio_options" in field:
             options = field["radio_options"]
-            rect = options[0]["rect"] if options else [0, 0, 0, 0]
+            rect = (options[0].get("rect") if options else None) or [0, 0, 0, 0]
         else:
             rect = field.get("rect") or [0, 0, 0, 0]
         return (field.get("page", 0), -rect[1], rect[0])
