@@ -25,6 +25,8 @@ jobs:
           bash tests/phone.sh
       - name: test restoring a file
         run: bash tests/restore.sh
+      - name: test the backup's progress bar
+        run: bash tests/backup.sh
       - uses: cachix/install-nix-action@v31
       - name: test saving
         run: nix shell --inputs-from . nixpkgs#gitleaks -c bash tests/save.sh

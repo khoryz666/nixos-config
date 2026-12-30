@@ -148,6 +148,7 @@ in
   services.restic.backups.usb = {
     initialize = true;
     repository = "/mnt/backup/restic";
+    progressFps = 0.5; # for the bar in bin/backup-setup.sh
     passwordFile = "/etc/restic/password";
     paths = [
       "/home/${username}"
@@ -196,6 +197,7 @@ in
     user = username;
     initialize = true;
     repository = "/mnt/phone/restic";
+    progressFps = 0.5;
     passwordFile = "/etc/restic/phone-password";
     dynamicFilesFrom = "${phone} path";
     backupCleanupCommand = "${phone} told || true";

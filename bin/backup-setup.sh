@@ -50,6 +50,18 @@ store() {
     printf '%s\n' "$1" | sudo tee "$file.new" > /dev/null
 }
 
+# Draws the lines restic writes while it copies. The journal has them, because
+# the backup is a service.
+bar() {
+    local line filled
+    while read -r line; do
+        # [0:05] 12.34%  300 files 1.2 GiB, total 301 files 9.8 GiB, 0 errors ETA 1:00
+        [[ $line =~ ^\[[0-9:]+\]\ +([0-9]+)\.[0-9]+%.*,\ total\ .*\ ETA\ ([0-9:]+)$ ]] || continue
+        printf -v filled '%*s' $((BASH_REMATCH[1] * 30 / 100)) ''
+        printf '\r\033[K[%-30s] %d%%, %s left' "${filled// /#}" "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+    done
+}
+
 note="The first time takes a while."
 if sudo test -e "$repo/config"; then
     note="Only what is new or changed is copied."
@@ -88,13 +100,16 @@ if [ "$name" = phone ]; then
     echo "Plug in the phone, unlock it and choose File transfer on it."
 fi
 echo "Backing up. $note"
+journalctl -f -n 0 -o cat -u "$unit" > >(bar) 2> /dev/null &
+follow=$!
+trap 'kill "$follow" 2> /dev/null || true' EXIT
 sudo systemctl start "$unit" || {
+    echo
     sudo systemctl status --no-pager "$unit"
     exit 1
 }
 
-echo
-echo "Backup finished."
+printf '\r\033[K\nBackup finished.\n'
 echo "Restore everything with:"
 if [ "$name" = phone ]; then
     echo "  restic -r $repo restore latest --target ~/Phone"
