@@ -15,7 +15,17 @@ import sys
 
 def git(*args: str, stdin: str = "") -> str:
     # Bytes, because text mode would rewrite Windows line endings and refuse other encodings.
-    out = subprocess.run(["git", *args], input=stdin.encode("utf-8", "surrogateescape"), stdout=subprocess.PIPE, check=True)
+    try:
+        out = subprocess.run(
+            ["git", *args],
+            input=stdin.encode("utf-8", "surrogateescape"),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=True,
+        )
+    except subprocess.CalledProcessError as error:
+        detail = error.stderr.decode("utf-8", "replace").strip() or f"git exited {error.returncode}"
+        sys.exit(f"hunks: {detail}")
     return out.stdout.decode("utf-8", "surrogateescape")
 
 
@@ -29,10 +39,20 @@ def parse(diff: str) -> list[tuple[str, str, str]]:
         head, _, rest = chunk.partition("\n@@")
         if not rest:
             continue  # binary, mode-only or rename-only change
-        path = head.split("\n", 1)[0].split(" b/", 1)[-1]
+        header_lines = head.split("\n")
+        plus_line = next((l for l in header_lines if l.startswith("+++ ")), "")
+        if plus_line.startswith("+++ b/"):
+            path = plus_line[6:]
+        elif plus_line == "+++ /dev/null":
+            minus_line = next((l for l in header_lines if l.startswith("--- a/")), "")
+            path = minus_line[6:] if minus_line else header_lines[0].split(" b/", 1)[-1]
+        else:
+            path = header_lines[0].split(" b/", 1)[-1]
         for hunk in ("@@" + rest).split("\n@@"):
             hunk = hunk if hunk.startswith("@@") else "@@" + hunk
-            out.append((path, head + "\n", hunk.rstrip("\n") + "\n"))
+            if not hunk.endswith("\n"):
+                hunk += "\n"
+            out.append((path, head + "\n", hunk))
     return out
 
 
@@ -48,13 +68,16 @@ def main(argv: list[str]) -> None:
     while stage and paths and paths[0].isdigit():
         nums.append(int(paths.pop(0)))
     paths = paths[1:] if paths[:1] == ["--"] else paths
-    hunks = parse(git("diff", "--no-color", "--no-ext-diff", "--", *paths))
+    hunks = parse(git("-c", "core.quotePath=false", "diff", "--no-color", "--no-ext-diff",
+                      "--src-prefix=a/", "--dst-prefix=b/", "--", *paths))
     if not stage:
         for n, (path, _, hunk) in enumerate(hunks, 1):
             print(f"{n:3} {path} {summary(hunk)}")
         if not hunks:
             print("no unstaged hunks")
         return
+    if not hunks:
+        sys.exit("no unstaged hunks to stage")
     if not nums or any(not 1 <= n <= len(hunks) for n in nums):
         sys.exit(f"pick hunk numbers from 1 to {len(hunks)}")
     patch, last = "", None
