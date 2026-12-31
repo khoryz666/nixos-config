@@ -11,14 +11,31 @@
 set -euo pipefail
 
 repo="$HOME/nixos-config"
+mode_file="${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/mode.toml"
 
 in_terminal() {
     setsid -f ghostty -e sh -c "$1; echo; printf 'Press Enter to close. '; read -r _" > /dev/null 2>&1
 }
 desk() { noctalia msg panel-open "hongye/desk:$1" ${2:+"$2"}; }
 
+configured_mode() {
+    if [ -f "$mode_file" ]; then
+        sed -n 's/^mode = "\(.*\)"/\1/p' "$mode_file" | head -n1
+    else
+        echo auto
+    fi
+}
+
+cycle_mode() {
+    case "$(configured_mode)" in
+        auto) day-night light ;;
+        light) day-night dark ;;
+        *) day-night auto ;;
+    esac
+}
+
 values() {
-    local wifi wired bluetooth phone sound scale battery mode days fingers version file out
+    local wifi wired bluetooth phone sound scale battery power_mode focus night theme_cfg theme_now theme_label days fingers version file out
     # The slow questions go out together, each to its own file: one after
     # another they took seconds the first time (power profiles alone 4.7 s).
     out=$(mktemp -d)
@@ -32,11 +49,31 @@ values() {
     powerprofilesctl get 2>/dev/null | sed 's/power-saver/Power saver/; s/balanced/Balanced/; s/performance/Performance/' > "$out/mode" &
     fprintd-list "$USER" 2>/dev/null | grep -c ' - #' > "$out/fingers" &
     phone list 2>/dev/null | jq -r '.phones[0] // empty | .name + (if .charge then ", \(.charge)%" else "" end)' > "$out/phone" &
+    noctalia msg notification-dnd-status 2>/dev/null | tr -d "'[:space:]" > "$out/focus" &
+    noctalia msg config-get nightlight.enabled 2>/dev/null | tr -d "'[:space:]" > "$out/night" &
+    noctalia msg theme-mode-get 2>/dev/null | tr -d "'[:space:]" > "$out/theme_now" &
     wait
     wifi=$(cat "$out/wifi"); wired=$(cat "$out/wired"); bluetooth=$(cat "$out/bluetooth"); sound=$(cat "$out/sound")
     [ -n "$wifi" ] || wifi="$wired"
-    phone=$(cat "$out/phone"); scale=$(cat "$out/scale"); mode=$(cat "$out/mode"); fingers=$(cat "$out/fingers")
+    phone=$(cat "$out/phone"); scale=$(cat "$out/scale"); power_mode=$(cat "$out/mode"); fingers=$(cat "$out/fingers")
+    focus=$(cat "$out/focus"); night=$(cat "$out/night"); theme_now=$(cat "$out/theme_now")
     rm -rf "$out"
+    case "$focus" in
+        on) focus="On" ;;
+        off) focus="Off" ;;
+        *) focus="" ;;
+    esac
+    case "$night" in
+        true) night="On" ;;
+        false) night="Off" ;;
+        *) night="" ;;
+    esac
+    theme_cfg=$(configured_mode)
+    case "$theme_cfg" in
+        light) theme_label="Light" ;;
+        dark) theme_label="Dark" ;;
+        *) theme_label="Auto${theme_now:+, $theme_now}" ;;
+    esac
     battery=""
     for file in /sys/class/power_supply/BAT*/capacity; do
         if [ -r "$file" ]; then battery="$(cat "$file")%"; fi
@@ -45,10 +82,12 @@ values() {
     days=$(( ($(date +%s) - ${days:-$(date +%s)}) / 86400 )) # as in save.sh
     version=$(nixos-version 2>/dev/null | cut -d. -f1,2 || true)
     jq -n --arg wifi "${wifi:-Not connected}" --arg bluetooth "$bluetooth" --arg phone "$phone" --arg sound "$sound" --arg displays "$scale" \
-        --arg battery "$mode${battery:+${mode:+, }$battery}" --arg days "$days" \
+        --arg focus "$focus" --arg night "$night" --arg mode "$theme_label" \
+        --arg battery "$power_mode${battery:+${power_mode:+, }$battery}" --arg days "$days" \
         --arg fingers "${fingers:-0}" --arg version "$version" '
         def cap: (.[0:1] | ascii_upcase) + .[1:];
-        {wifi: $wifi, bluetooth: ($bluetooth | cap), phone: $phone, sound: $sound, displays: $displays, battery: $battery,
+        {wifi: $wifi, bluetooth: ($bluetooth | cap), phone: $phone, sound: $sound, displays: $displays,
+         focus: $focus, night: $night, mode: $mode, battery: $battery,
          updates: (if $days == "0" then "Today" elif $days == "1" then "Yesterday" else "\($days) days ago" end),
          fingerprint: (if $fingers == "0" then "None" elif $fingers == "1" then "1 finger" else "\($fingers) fingers" end),
          about: ("NixOS " + $version)}'
@@ -62,9 +101,17 @@ case "${1:-}" in
     printers) setsid -f system-config-printer > /dev/null 2>&1 ;;
     disks) noctalia msg panel-open rylos/usb-manager:panel ;;
     displays) noctalia msg panel-open raycursive/niri-displays:panel ;;
+    focus)
+        noctalia msg notification-dnd-toggle
+        noctalia msg plugin hongye/desk:service all focus > /dev/null 2>&1 || true
+        ;;
     night) noctalia msg nightlight-toggle ;;
     sound) noctalia msg panel-open control-center audio ;;
     battery) noctalia msg panel-open control-center power ;;
+    mode) cycle_mode ;;
+    mode-light) day-night light ;;
+    mode-dark) day-night dark ;;
+    mode-auto) day-night auto ;;
     look) noctalia msg settings-open ;;
     backups) desk backups ;;
     restore) desk backups restore ;;

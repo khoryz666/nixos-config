@@ -37,7 +37,7 @@ let
   factory-reset = command "factory-reset" (common ++ [ pkgs.gum pkgs.ghostty save ]);
   settings = command "settings" (common ++ (with pkgs; [
     git ghostty helix networkmanager wireplumber power-profiles-daemon fprintd system-config-printer xdg-utils
-  ]) ++ [ save setup factory-reset backup-setup phone ]);
+  ]) ++ [ save setup factory-reset backup-setup phone day-night ]);
 in
 {
   imports = [ ./agents.nix ];

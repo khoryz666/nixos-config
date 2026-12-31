@@ -15,12 +15,23 @@ local values = {}
 local group = 1
 local k
 
+local function loadValues()
+  run.json({ "settings", "values" }, function(read)
+    values = read or {}
+    draw()
+  end)
+end
+
 local function openRow(row)
   return function()
-    run.go({ "settings", row.id })
-    if not row.still then
-      panel.close()
+    if row.still then
+      run.json({ "settings", row.id }, function()
+        loadValues()
+      end)
+      return
     end
+    run.go({ "settings", row.id })
+    panel.close()
   end
 end
 
@@ -46,7 +57,11 @@ local function draw()
   for _, row in settings.rows do
     if row.group == group then
       table.insert(right, k:row({
-        id = row.id, name = row.name, value = row.value and values[row.value] or nil, height = 44, enter = openRow(row),
+        id = row.id,
+        name = row.name,
+        value = row.value and values[row.value] or row.hint or nil,
+        height = 44,
+        enter = openRow(row),
       }))
     end
   end
@@ -58,6 +73,7 @@ local function draw()
     ui.separator({ thickness = 1, color = "outline_variant", orientation = "vertical" }),
     ui.column({ gap = 2, flexGrow = 1 }, kit.list(
       ui.row({ paddingH = 12, paddingV = 6 }, { kit.title(settings.groups[group]) }),
+      ui.row({ paddingH = 12, paddingV = 4 }, { kit.line() }),
       table.unpack(right)
     )),
   }), "group" .. group)
@@ -66,10 +82,7 @@ k = kit.new(draw)
 
 function onOpen()
   draw()
-  run.json({ "settings", "values" }, function(read)
-    values = read or {}
-    draw()
-  end)
+  loadValues()
 end
 
 function onKey(chord, pressed)

@@ -41,16 +41,17 @@ local function draw()
   local color, text = choose()
   local mark = nil
   if color then
-    mark = text ~= "" and kit.state(color, text)
+    mark = text ~= "" and kit.state(color, text, nil, 13)
       or ui.box({ width = 7, height = 7, radius = 2, fill = color })
   end
   barWidget.render(ui.row({ gap = 14, align = "center" }, kit.list(
-    noctalia.state.get("online") == false and ui.label({ text = "No Wi-Fi", fontSize = 13 }) or nil,
+    noctalia.state.get("focus") == true and kit.state("primary", "Focus", nil, 13) or nil,
+    noctalia.state.get("online") == false and kit.state(kit.WAIT, "No Wi-Fi", nil, 13) or nil,
     mark
   )))
 end
 
-for _, key in { "status", "progress", "online", "dark" } do
+for _, key in { "status", "progress", "online", "focus", "dark" } do
   noctalia.state.watch(key, draw)
 end
 draw()

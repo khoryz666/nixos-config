@@ -13,6 +13,7 @@
 --   status    `save status`, see bin/save.sh
 --   progress  the running or last save, see write_progress in bin/save.sh
 --   online    false when there is no network
+--   focus     true when Focus mode (Do Not Disturb) is on
 --   dark      true at night, when the desktop is dark
 -- STATE it reads
 --   refresh   set by a panel after a change, to look again now
@@ -51,6 +52,12 @@ end
 local function readOnline()
   run.json({ "sh", "-c", 'nmcli -t networking connectivity | grep -qx full && echo true || echo false' }, function(value)
     noctalia.state.set("online", value ~= false)
+  end)
+end
+
+local function readFocus()
+  run.json({ "sh", "-c", 'noctalia msg notification-dnd-status 2>/dev/null | grep -qx on && echo true || echo false' }, function(value)
+    noctalia.state.set("focus", value == true)
   end)
 end
 
@@ -118,9 +125,10 @@ noctalia.state.watch("refresh", function()
   readStatus()
 end)
 
--- Sent by bin/save.sh when the progress file changes.
+-- Sent by bin/save.sh or bin/settings.sh when state changes.
 function onIpc()
   readProgress()
+  readFocus()
 end
 
 noctalia.setUpdateInterval(2000)
@@ -130,6 +138,7 @@ function update()
   if ticks % 5 == 0 then
     readStatus()
     readOnline()
+    readFocus()
   end
   if ticks % 900 == 5 then -- after ten seconds, then every half hour
     readBackup()

@@ -19,10 +19,12 @@ M.rows = {
   { id = "disks", group = 1, name = "USB drives", also = "eject mount stick" },
 
   { id = "displays", group = 2, name = "Displays, until you log out", value = "displays", also = "monitor screen scale projector" },
-  { id = "night", group = 2, name = "Night light", also = "blue warm eyes", still = true },
+  { id = "focus", group = 2, name = "Focus mode", value = "focus", also = "dnd do not disturb silence study read lock in", still = true },
+  { id = "night", group = 2, name = "Night light", value = "night", also = "blue warm eyes", still = true },
   { id = "sound", group = 2, name = "Sound", value = "sound", also = "volume speaker microphone audio" },
   { id = "battery", group = 2, name = "Battery", value = "battery", also = "power mode performance saver" },
 
+  { id = "mode", group = 3, name = "Day and night", value = "mode", also = "theme dark light auto appearance colour", still = true },
   { id = "look", group = 3, name = "Bar, colours and lock screen", also = "theme font desktop noctalia" },
 
   { id = "backups", group = 4, name = "Backups", also = "usb copy" },
@@ -36,7 +38,7 @@ M.rows = {
   { id = "updates", group = 5, name = "Updates", value = "updates", also = "upgrade version" },
   { id = "history", group = 5, name = "History", also = "undo go back saves rollback" },
   { id = "files", group = 5, name = "Open system files", also = "config nix nixos edit" },
-  { id = "keys", group = 5, name = "Keys", also = "shortcuts keyboard" },
+  { id = "keys", group = 5, name = "Keys", hint = "Win /", also = "shortcuts keyboard" },
   { id = "setup", group = 5, name = "Setup", also = "welcome github sign in" },
   { id = "reset", group = 5, name = "Factory reset", also = "erase wipe start over" },
   { id = "about", group = 5, name = "About", value = "about", also = "version" },

@@ -14,6 +14,9 @@ local settings = require("./lib/settings.luau")
 local ACTIONS = {
   { id = "none", title = "Add a program", also = "install new app software package", about = "Type add and its name, such as add blender", glyph = "package" },
   { id = "panel:save", title = "Save changes", also = "apply commit push rebuild", glyph = "device-floppy" },
+  { id = "setting:mode-light", title = "Light mode", also = "day paper theme bright", glyph = "sun" },
+  { id = "setting:mode-dark", title = "Dark mode", also = "night sumi theme dim", glyph = "moon" },
+  { id = "setting:mode-auto", title = "Auto day and night", also = "theme sunrise sunset schedule", glyph = "sun-moon" },
   { id = "session:lock", title = "Lock", also = "", glyph = "lock" },
   { id = "session:lock-and-suspend", title = "Sleep", also = "suspend", glyph = "moon" },
   { id = "session:reboot", title = "Restart", also = "reboot", glyph = "refresh" },
