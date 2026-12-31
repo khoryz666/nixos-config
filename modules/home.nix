@@ -29,7 +29,7 @@ let
   restore = command "restore" common;
   phone = command "phone" (common ++ (with pkgs; [ git glib gum libnotify rsync systemd udisks2 ]));
   add-program = command "add-program" common;
-  day-night = command "day-night" (with pkgs; [ coreutils gnugrep gnused resvg systemd ]);
+  day-night = command "day-night" (with pkgs; [ coreutils gnugrep gnused resvg systemd util-linux ]);
   open-note = command "open-note" (with pkgs; [ coreutils jq procps obsidian ]);
   setup = command "setup" (common ++ (with pkgs; [
     gum networkmanager gh git openssh ghostty xdg-utils fprintd opencode sqlite

@@ -8,11 +8,16 @@ mode=${1:-}
 config="${XDG_CONFIG_HOME:-$HOME/.config}"
 mkdir -p "$config/noctalia"
 mode_file="$config/noctalia/mode.toml"
+# Serialize manual switches and the hook they trigger so logo.png and OBS ini never race.
+exec 9> "${XDG_RUNTIME_DIR:-/tmp}/day-night.lock"
+flock 9
 
 write_if_changed() {
-    local file=$1 content=$2
+    local file=$1 content=$2 tmp
     if [ ! -f "$file" ] || [ "$(cat "$file")" != "$content" ]; then
-        printf '%s\n' "$content" > "$file"
+        tmp=$(mktemp "${file}.tmp.XXXXXX")
+        printf '%s\n' "$content" > "$tmp"
+        mv -f "$tmp" "$file"
     fi
 }
 
