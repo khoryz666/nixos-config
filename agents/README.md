@@ -74,7 +74,6 @@ install the Python/npm packages listed under Prerequisites.
 | `pull-request` | One branch per problem, steps to reproduce, before and after, scope and gain |
 | `release` | Version, changelog, tag and a check of the download, also private source with public downloads |
 | `research` | Find high-quality sources and file them in Zotero by question, each with its PDF and what to read, or answer a question from them |
-| `recap` | What is done, what is left and the next step, in plain words |
 | `lean-search` | Find the exact code to change in a large repo with grep-style search, reading few tokens |
 | `pdf` | Extract, merge, split, watermark, create, fill forms and OCR PDFs |
 | `pptx` | Create, read, edit and template plain monochrome PowerPoint decks |
