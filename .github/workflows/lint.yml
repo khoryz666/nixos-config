@@ -28,6 +28,8 @@ jobs:
       - name: test the backup's progress bar
         run: bash tests/backup.sh
       - uses: cachix/install-nix-action@v31
+      - name: test bringing files back from a backup
+        run: nix shell --inputs-from . nixpkgs#restic -c bash tests/bring-back.sh
       - name: test saving
         run: nix shell --inputs-from . nixpkgs#gitleaks -c bash tests/save.sh
       - name: test plugging in USB drives

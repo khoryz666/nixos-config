@@ -7,7 +7,7 @@
 #   sign-ins that need a browser open one beside it.
 # - The list always tells the truth. It is read again after every step, from the
 #   system itself, so it is right after a reinstall, a restore or a change by hand.
-#   Two steps leave no trace to read (keys, apps). Those are remembered in $state.
+#   Three steps leave no trace to read (files, keys, apps). Those are remembered in $state.
 # - Leaving halfway is fine. It opens at login until the password and GitHub are
 #   done, because without those the laptop is not safe and cannot save.
 # - A finished step can be opened again, to change it.
@@ -24,6 +24,7 @@ class=com.mitchellh.ghostty.setup # finds the Setup window that is already open
 STEPS=(
     "password|Password|needed|Logs you in and approves changes"
     "wifi|Wi-Fi|needed|Go online"
+    "files|Your files|optional|Bring them back from a backup drive"
     "github|GitHub|needed|Lets this laptop save your system"
     "keys|Five keys|needed|All you need to get around"
     "fingerprint|Fingerprint|optional|Unlock and approve with a touch"
@@ -51,6 +52,7 @@ done_password() { [ ! -e "/run/first-password/$USER" ]; }
 done_wifi() { [ "$(nmcli -t networking connectivity 2> /dev/null)" = full ]; }
 # Reads the saved sign-in. `gh auth status` would ask GitHub, and say no offline.
 done_github() { gh auth token --hostname github.com > /dev/null 2>&1; }
+done_files() { [ -e "$state/did-files" ]; }
 done_keys() { [ -e "$state/did-keys" ]; }
 done_fingerprint() { grep -q ' - #' <<< "$(fingers)"; }
 done_backup() { [ -s /var/lib/backup-usb/last ]; } # written when a backup has finished
@@ -105,6 +107,12 @@ do_password() {
 # NetworkManager's own list. It also does the networks that ask for a user name,
 # as work and university ones do.
 do_wifi() { nmtui connect; }
+
+# Before GitHub, because a backup holds that sign-in and its key too.
+do_files() {
+    backup-setup restore || return 1
+    remember files
+}
 
 do_github() {
     local key="$HOME/.ssh/id_ed25519"
@@ -187,10 +195,10 @@ run_step() {
 }
 
 list() {
-    local entry name title need about word row rows count start pick
+    local entry name title need about word row rows count start spare pick
     trap ':' INT
     while :; do
-        rows=() count=0 start=""
+        rows=() count=0 start="" spare=""
         for entry in "${STEPS[@]}"; do
             IFS='|' read -r name title need about <<< "$entry"
             if is_done "$name"; then
@@ -202,14 +210,17 @@ list() {
             row=$(printf '%-13s %-10s %s' "$title" "$word" "$about")
             rows+=("$row|$name")
             # gum finds the row to start on by its text, not by its name.
-            [ "$word" = Done ] || start=${start:-$row}
+            case "$word" in
+                "To do") start=${start:-$row} ;; # needed ones first
+                Optional) spare=${spare:-$row} ;;
+            esac
         done
         clear
         heading "Setup"
         echo "$count of ${#STEPS[@]} done. Up and Down move. Enter opens. Esc closes."
         echo
         pick=$(printf '%s\n' "${rows[@]}" "Close|close" \
-            | gum choose --height 12 --header "" --label-delimiter "|" --selected "${start:-Close}") || pick=close
+            | gum choose --height 12 --header "" --label-delimiter "|" --selected "${start:-${spare:-Close}}") || pick=close
         [ "$pick" != close ] || break
         for entry in "${STEPS[@]}"; do
             IFS='|' read -r name title need about <<< "$entry"
@@ -261,7 +272,7 @@ case "${1:-}" in
         ;;
     *)
         if declare -F "do_$1" > /dev/null; then "do_$1"; else
-            echo "setup [open | login | status | password | wifi | github | keys | fingerprint | backup | ai | apps]" >&2
+            echo "setup [open | login | status | password | wifi | files | github | keys | fingerprint | backup | ai | apps]" >&2
             exit 2
         fi
         ;;

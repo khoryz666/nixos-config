@@ -24,7 +24,7 @@ let
   system-switch = command "system-switch" (with pkgs; [ coreutils nix systemd ]);
   save = command "save" (common ++ (with pkgs; [ git openssh less gitleaks libnotify ]) ++ [ checkout system-switch ]);
   apply = command "apply" [ pkgs.git save ]; # Win+Shift+S
-  backup-setup = command "backup-setup" (with pkgs; [ coreutils util-linux restic gum libnotify ]);
+  backup-setup = command "backup-setup" (with pkgs; [ coreutils util-linux restic gum jq libnotify networkmanager ]);
   bt = command "bt" (common ++ [ pkgs.bluez ]);
   restore = command "restore" common;
   phone = command "phone" (common ++ (with pkgs; [ git glib gum libnotify rsync udisks2 ]));

@@ -3,8 +3,12 @@
 # this, a backup starts whenever the drive is plugged in.
 #   backup-setup         the laptop, on a drive named backup
 #   backup-setup phone   an Android phone, on a drive named phone
+#   backup-setup restore bring the laptop's files back, on a new or reset laptop
 #
 # INTENT
+# - Bringing back never replaces a file that is there. A new laptop has links into
+#   its own Nix store, and old ones in their place would break the desktop. What
+#   Nix and GitHub bring themselves is left out for the same reason, see `leave`.
 # - The password goes to /etc/restic, never to this repo.
 # - It is tried on the drive before it is kept. A drive from before a factory
 #   reset has its own password, and a wrong one here would stop every backup.
@@ -12,13 +16,21 @@
 set -euo pipefail
 
 # The phone is only readable by the user, so its backup and password are the user's.
+root="${BACKUP_ROOT:-}" # set only by tests/bring-back.sh
 case "${1:-}" in
-    "") name=backup; file=/etc/restic/password; unit=restic-backups-usb; owner=root ;;
-    phone) name=phone; file=/etc/restic/phone-password; unit=restic-backups-phone; owner=$USER ;;
-    *) echo "backup-setup [phone]" >&2; exit 2 ;;
+    "" | restore) name=backup; file=$root/etc/restic/password; unit=restic-backups-usb; owner=root ;;
+    phone) name=phone; file=$root/etc/restic/phone-password; unit=restic-backups-phone; owner=$USER ;;
+    *) echo "backup-setup [phone | restore]" >&2; exit 2 ;;
 esac
-drive=/dev/disk/by-label/$name
-repo=/mnt/$name/restic
+drive=$root/dev/disk/by-label/$name
+repo=$root/mnt/$name/restic
+
+if [ "${1:-}" = restore ] && [ ! -e "$drive" ]; then
+    printf 'Plug in the backup drive, then press Enter. '
+    read -r _ || exit 1
+    sleep 2 # the drive needs a moment to show its name
+    [ -e "$drive" ] || { echo "There is no drive named backup."; exit 1; }
+fi
 
 # The drive first: a password without a backup must not look like a finished setup.
 if [ ! -e "$drive" ]; then
@@ -45,10 +57,54 @@ sudo systemctl start "mnt-$name.mount"
 opens() { sudo "$(command -v restic)" -r "$repo" --password-file "$1" --no-cache --no-lock cat config > /dev/null; }
 
 store() {
-    sudo install -d -m 755 /etc/restic
+    sudo install -d -m 755 "${file%/*}"
     sudo install -m 600 -o "$owner" /dev/null "$file.new"
     printf '%s\n' "$1" | sudo tee "$file.new" > /dev/null
 }
+
+# Left out when files are brought back, all in the home folder.
+leave=(
+    nixos-config             # comes from GitHub, and may be newer there
+    .local/state/nixos-config # what this laptop has done, not the old one
+    .local/state/noctalia    # locked with a key of the old laptop
+    .local/state/nix .local/state/home-manager .nix-profile .nix-defexpr # links into the old Nix store
+)
+
+bring_back() {
+    local key=$file list picked item skip=()
+    sudo test -e "$repo/config" || { echo "This drive holds no backup."; exit 1; }
+    [ "$(systemctl is-active "$unit" || true)" != activating ] \
+        || { echo "A backup is running. Do this again when it is done."; exit 1; }
+    if [ ! -s "$file" ] || ! opens "$file" 2> /dev/null; then
+        printf 'Password of this drive: '
+        read -rs picked || exit 1
+        printf '\n'
+        store "$picked"
+        # Kept under this name until the end, so no daily backup starts in between.
+        key=$file.new
+        opens "$key" || { sudo rm -f "$key"; echo "That did not open the backups. Nothing was changed."; exit 1; }
+    fi
+    list=$(sudo "$(command -v restic)" -r "$repo" --password-file "$key" snapshots --json \
+        | jq -r 'sort_by(.time) | reverse | .[:20][] | "\(.time[:10]) \(.time[11:16])  \(.hostname)\t\(.short_id)"')
+    [ -n "$list" ] || { echo "This drive holds no backup."; exit 1; }
+    picked=$(gum choose --header "Which copy? The newest is first." --label-delimiter $'\t' <<< "$list")
+    [ -n "$picked" ] || exit 1
+    echo "Files that are on this laptop already stay as they are."
+    gum confirm "Bring the rest back?" || { [ "$key" = "$file" ] || sudo rm -f "$key"; echo "Nothing was changed."; exit 1; }
+    for item in "${leave[@]}"; do skip+=(--exclude "$HOME/$item"); done
+    sudo "$(command -v restic)" -r "$repo" --password-file "$key" restore "$picked" \
+        --target "${root:-/}" --overwrite never "${skip[@]}" \
+        || { [ "$key" = "$file" ] || sudo rm -f "$key"; echo "Some files did not come back. The reason is above."; exit 1; }
+    [ "$key" = "$file" ] || sudo mv "$key" "$file" # backups go on with the same drive
+    sudo nmcli connection reload || true
+    sudo systemctl try-restart bluetooth || true
+    sudo systemctl stop "mnt-$name.mount" || true
+    printf '\nYour files are back. Log out and in once, so every app sees them.\n'
+}
+if [ "${1:-}" = restore ]; then
+    bring_back
+    exit
+fi
 
 # Draws how far restic is, from the lines the service writes to the journal. It
 # moves every second: restic gives no percentage while it looks for changes, for
@@ -152,10 +208,10 @@ for _ in $(seq 60); do
 done
 printf '\nBackup finished. %s\n' "$unplug"
 tell "Laptop backed up" "$unplug"
-echo "Restore everything with:"
-echo "  sudo mount -m $drive /mnt/$name"
 if [ "$name" = phone ]; then
+    echo "Restore everything with:"
+    echo "  sudo mount -m $drive /mnt/$name"
     echo "  restic -r $repo restore latest --target ~/Phone"
 else
-    echo "  sudo restic -r $repo restore latest --target /"
+    echo "On a new laptop, Setup brings it back under Your files."
 fi
