@@ -10,9 +10,9 @@
 - Rust, TypeScript/JavaScript, Python, Nix, Podman/Docker, Linux (bash/Python scripts).
 
 ## Output
-- Use compact tables with short plain cells (one line per row, no code-wrapped prose).
+- Use compact tables (one line per row, plain cells). Bold key points and backtick only code or paths.
 - Keep lists flat (no nested bullets), one short line per item, blank lines between sections.
-- Follow the `write` skill in prose, short and concrete, no AI filler, no colons or semicolons.
+- Follow `write` in prose, short and concrete, no filler, no colons or semicolons.
 - Academic reports stay formal, third person, citations kept, using `write` templates.
 
 ## Safety
