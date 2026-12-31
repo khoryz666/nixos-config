@@ -170,12 +170,13 @@ local function changes(status)
       table.insert(lines, kit.text(`{file.more} more lines`, { fontSize = 13 }))
     end
     -- Items only when the list scrolls, so Tab is short for a small save.
-    local lit = #status.files > 3 and k:add(file.file, { enter = open("edit", file.file, "1") })
+    local scrollable = #status.files > 3
+    local lit = scrollable and k:add(file.file, { enter = open("edit", file.file, "1") })
     table.insert(rows, ui.column({ key = file.file, gap = 10, paddingH = 12 }, {
       kit.line(),
       ui.row({ gap = 18 }, {
         ui.row({ width = 210, gap = 8, align = "center", paddingH = 8, paddingV = 4, radius = 8, fill = lit and "surface_container_highest" or nil }, kit.list(
-          lit and ui.box({ width = 3, height = 22, radius = 2, fill = "primary" }) or nil,
+          scrollable and ui.box({ width = 3, height = 22, radius = 2, fill = lit and "primary" or nil }) or nil,
           ui.column({ gap = 2, flexGrow = 1 }, {
             ui.label({ text = file.area, fontSize = 14, fontWeight = lit and "semibold" or "medium", color = "on_surface" }),
             kit.text(file.file, { fontSize = 12, maxLines = 1, color = lit and "on_surface" or "on_surface_variant" }),

@@ -49,47 +49,58 @@ local NAMES = {
 local k
 local all = nil
 
+local MAX_RESULTS = 24
+
 -- One bind is one line: KEYS options { action; } // comment
 local function readAll()
   local out, known, inside = {}, {}, false
+  local function push(keys, about)
+    table.insert(out, { keys, about, string.lower(keys .. " " .. about) })
+  end
   -- The first screen too: Alt Tab is niri's own and is in no file.
   for _, group in ESSENTIAL do
     for _, entry in group[2] do
-      table.insert(out, entry)
+      push(entry[1], entry[2])
       known[entry[1]] = true
     end
   end
-  table.move(BROWSER, 1, #BROWSER, #out + 1, out)
+  for _, entry in BROWSER do
+    push(entry[1], entry[2])
+  end
   local text = noctalia.readFile(CONFIG) or ""
   for line in string.gmatch(text, "[^\n]+") do
-    if string.find(line, "^binds {") then
+    if string.sub(line, 1, 7) == "binds {" then
       inside = true
-    elseif inside and string.find(line, "^}") then
+    elseif inside and string.sub(line, 1, 1) == "}" then
       break
     elseif inside and not string.find(line, "^%s*//") then
-      local chord, rest = string.match(line, "^%s*([%w_+]+)%s*(.-{.*)$")
-      if chord ~= nil and not string.find(chord, "Wheel") then
-        local parts = {}
-        for part in string.gmatch(chord, "[^+]+") do
-          table.insert(parts, NAMES[part] or part)
+      local brace = string.find(line, "{", 1, true)
+      if brace ~= nil then
+        local chord = string.match(string.sub(line, 1, brace - 1), "^%s*([%w_+]+)")
+        local rest = string.sub(line, brace - 1)
+        if chord ~= nil and not string.find(chord, "Wheel", 1, true) then
+          local parts = {}
+          for part in string.gmatch(chord, "[^+]+") do
+            table.insert(parts, NAMES[part] or part)
+          end
+          local keys = table.concat(parts, " ")
+          if not known[keys] then
+            local about = string.match(line, 'hotkey%-overlay%-title="([^"]*)"')
+              or string.match(rest, "}%s*//%s*(.+)$")
+              or string.gsub(string.match(rest, "{%s*(.-);?%s*}") or "", "-", " ")
+            push(keys, string.upper(string.sub(about, 1, 1)) .. string.sub(about, 2))
+          end
         end
-        local about = string.match(rest, 'hotkey%-overlay%-title="([^"]*)"')
-          or string.match(rest, "}%s*//%s*(.+)$")
-          or string.gsub(string.match(rest, "{%s*(.-);?%s*}") or "", "-", " ")
-        if known[table.concat(parts, " ")] then
-          continue
-        end
-        table.insert(out, { table.concat(parts, " "), string.upper(string.sub(about, 1, 1)) .. string.sub(about, 2) })
       end
     end
   end
   return out
 end
 
-local function line(entry, lit)
+local function line(entry, lit, searchable)
   return ui.row({ key = entry[1], gap = 10, align = "center", minHeight = 34, paddingH = 8, radius = 8, fill = lit and "surface_container_highest" or nil }, kit.list(
-    lit and ui.box({ width = 3, height = 16, radius = 2, fill = "primary" }) or nil,
-    ui.row({ width = 164, align = "center" }, { kit.caps(entry[1]) }),
+    searchable and ui.box({ width = 3, height = 16, radius = 2, fill = lit and "primary" or nil }) or nil,
+    ui.row({ width = 164, align = "center" }, { kit.caps(entry[1], lit) }),
     ui.label({ text = entry[2], fontSize = 14, maxLines = 1, flexGrow = 1, color = "on_surface" })
   ))
 end
@@ -113,10 +124,13 @@ local function body(query)
     })
   end
   all = all or readAll()
-  local rows = {}
+  local rows, total = {}, 0
   for _, entry in all do
-    if string.find(string.lower(entry[1] .. " " .. entry[2]), query, 1, true) then
-      table.insert(rows, line(entry, k:add(entry[1], {}))) -- an item, so Down scrolls to it
+    if string.find(entry[3], query, 1, true) then
+      total += 1
+      if #rows < MAX_RESULTS then
+        table.insert(rows, line(entry, k:add(entry[1], {}), true)) -- an item, so Down scrolls to it
+      end
     end
   end
   if #rows == 0 then
@@ -124,6 +138,11 @@ local function body(query)
       ui.label({ text = `No key for {query}`, fontSize = 14, fontWeight = "medium" }),
       kit.text("Try what it does, such as move or screenshot."),
     })
+  end
+  if total > MAX_RESULTS then
+    table.insert(rows, ui.row({ paddingH = 12, paddingV = 6 }, {
+      kit.text(`Showing {MAX_RESULTS} of {total} keys. Type more to narrow.`, { fontSize = 13 }),
+    }))
   end
   return ui.scroll({ gap = 2, flexGrow = 1, revealKey = k.current }, rows)
 end
@@ -146,7 +165,7 @@ end
 k = kit.new(draw)
 
 function onOpen()
-  all = nil -- read again, the file may have changed
+  all = readAll() -- read on open so the first keystroke stays within CPU budget
   k.values.find = ""
   k.current = nil
   draw()

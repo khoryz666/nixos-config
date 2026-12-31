@@ -18,16 +18,15 @@
 
 local M = {}
 
--- Colours with one meaning each, kept fixed while the rest follows the
--- wallpaper: a wallpaper must not be able to turn "saved" into "failed".
--- Darker by day so text and status squares stay readable on a light panel.
+-- Colours with one meaning each, matched to palettes/Hongye.json so semantic
+-- status stays consistent across panels, bar, terminal and editors.
 -- Looked up at each draw, so do not keep them in a variable.
 local NIGHT = {
-  SAFE = "#8fc7a3", -- saved, connected, done
-  WAIT = "#e9b872", -- not saved yet, due, busy
+  SAFE = "#7cb593", -- saved, connected, done
+  WAIT = "#ddb065", -- not saved yet, due, busy
   STOP = "error", -- failed, erase, discard
 }
-local DAY = { SAFE = "#2e7048", WAIT = "#8a5a00", STOP = "#a82038" }
+local DAY = { SAFE = "#286b49", WAIT = "#8f5700", STOP = "#b42b3e" }
 setmetatable(M, {
   __index = function(_, name)
     return (noctalia.isDarkMode() and NIGHT or DAY)[name]
@@ -64,18 +63,21 @@ end
 
 -- A square and a word. Colour is never alone, for anyone who cannot tell the
 -- colours apart.
-function M.state(color, text, ink)
+function M.state(color, text, ink, size)
+  local box = (size or 14) <= 13 and 8 or 9
   return ui.row({ gap = 8, align = "center" }, {
-    ui.box({ width = 9, height = 9, radius = 2, fill = color }),
-    ui.label({ text = text, fontSize = 14, color = ink or "on_surface" }),
+    ui.box({ width = box, height = box, radius = 2, fill = color }),
+    ui.label({ text = text, fontSize = size or 14, color = ink or "on_surface" }),
   })
 end
 
 -- Key caps. "Win Shift S" gives three caps. Keys are words, never arrows or signs.
-function M.caps(keys)
+-- On a focused row (lit), step down to surface_container so caps stay distinct.
+function M.caps(keys, lit)
+  local fill = lit and "surface_container" or "surface_container_highest"
   local caps = {}
   for key in string.gmatch(keys, "%S+") do
-    table.insert(caps, ui.row({ paddingH = 7, paddingV = 3, radius = 5, fill = "surface_container_highest", align = "center" }, {
+    table.insert(caps, ui.row({ paddingH = 7, paddingV = 3, radius = 5, fill = fill, align = "center" }, {
       ui.label({ text = key, fontSize = 12, fontWeight = "medium", fontFamily = "monospace", color = "on_surface" }),
     }))
   end
@@ -229,6 +231,8 @@ end
 -- button{ id, text, enter, danger }
 function Kit:button(b)
   local lit = self:add(b.id, { enter = b.enter })
+  local fill = lit and (b.danger and "error" or "primary") or "surface_container"
+  local ink = lit and (b.danger and "on_error" or "on_primary") or (b.danger and M.STOP or "on_surface")
   return ui.row({
     key = "button-" .. b.id,
     align = "center",
@@ -236,14 +240,14 @@ function Kit:button(b)
     paddingH = 18,
     minHeight = 40,
     radius = 8,
-    fill = lit and "primary" or "surface_container",
+    fill = fill,
     onClick = self:click(b.id, b.enter),
   }, {
     ui.label({
       text = b.text,
       fontSize = 14,
       fontWeight = "medium",
-      color = lit and "on_primary" or b.danger and M.STOP or "on_surface",
+      color = ink,
     }),
   })
 end
