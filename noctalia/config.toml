@@ -162,7 +162,7 @@ output_path = "~/.gemini/antigravity-cli/themes/noctalia.json"
 [theme.templates.user.helix]
 input_path = "~/nixos-config/noctalia/templates/helix.toml"
 output_path = "~/.config/helix/themes/noctalia.toml"
-post_hook = "pkill -USR1 -x 'hx|helix' || true"
+post_hook = "pkill -USR1 -x 'hx|helix|\\.hx-wrapped' || true"
 
 [theme.templates.user.opencode]
 input_path = "~/nixos-config/noctalia/templates/opencode.json"
