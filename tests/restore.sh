@@ -41,4 +41,9 @@ is "same-second restores keep every copy" "3" "$(find "$work" -maxdepth 1 -name 
 rm "$file"
 bash "$restore" put "$SNAPSHOTS/3/snapshot/${file#/home/}" "$file"
 is "a deleted file comes back" second "$(cat "$file")"
+# More than 12 distinct versions must cap cleanly without SIGPIPE under pipefail.
+for n in $(seq 4 18); do
+    snapshot "$n" "v$n" "2026-01-$(printf '%02d' "$n")"
+done
+is "more than 12 versions cap at 12" 12 "$(bash "$restore" list "$file" | jq 'length')"
 echo "All passed."

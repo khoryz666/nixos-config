@@ -31,7 +31,7 @@ case "${1:-}" in
         for copy in "$snapshots"/*/snapshot/"$path"; do
             [ -f "$copy" ] || continue
             stat -c $'%Y\t%s\t%n' -- "$copy"
-        done | sort -t $'\t' -k1,1nr -k2,2n -u | head -n 12 | jq -R '
+        done | sort -t $'\t' -k1,1nr -k2,2n -u | awk 'NR <= 12' | jq -R '
             split("\t") as [$at, $size, $copy]
             | {copy: $copy, size: ($size | tonumber), at: ($at | tonumber),
                when: ($at | tonumber | strflocaltime("%Y-%m-%d %H:%M"))}' | jq -s .

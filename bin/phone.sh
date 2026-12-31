@@ -33,7 +33,7 @@ stop() { echo "$1" >&2; exit 1; }
 # Prints the folder the phone is mounted on. It holds one folder for each storage.
 find_phone() {
     local uri root
-    uri=$(gio mount -li | sed -n 's/.*activation_root=\(mtp:[^ ]*\).*/\1/p' | head -n1)
+    uri=$(gio mount -li | sed -n 's/.*activation_root=\(mtp:[^ ]*\).*/\1/p' | awk 'NR == 1')
     [ -n "$uri" ] || stop "No phone found. Plug it in, unlock it and choose File transfer on it."
     gio mount "$uri" > /dev/null 2>&1 || true # fails when it is mounted already
     root=$(find "$XDG_RUNTIME_DIR/gvfs" -mindepth 1 -maxdepth 1 -name 'mtp:host=*' -print -quit)
