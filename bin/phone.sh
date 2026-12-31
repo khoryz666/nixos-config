@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
-# phone: set up a Pixel, find an Android phone for its backup, or move files off it
-# to make room.
+# phone: set up a Pixel, use it from the laptop, find an Android phone for its
+# backup, or move files off it to make room.
 #
 # INTENT
+# - Every day it is KDE Connect over Wi-Fi: list, ring, clip, send, files, pair. That
+#   needs no USB debugging, which bank apps refuse. The phone's notices come in by
+#   themselves. There is no panel for it: Open (Win) finds these by name, as it does
+#   Bluetooth devices.
 # - What a Pixel is set up with is in a repository of its own, android-config, as
 #   this one is for the laptop. `phone setup` only gets the newest and starts it.
 # - The rest is plain file transfer (MTP) over the cable. It needs no developer
@@ -14,7 +18,8 @@
 #   compared first. One that differs or fails stays on the phone. Each move has
 #   its own folder, so two files with one name cannot replace each other.
 #
-# DEBUG: `ls $XDG_RUNTIME_DIR/gvfs` is the phone as folders.
+# DEBUG: `ls $XDG_RUNTIME_DIR/gvfs` is the phone as folders. `phone list | jq` is what
+# Open sees, and `kdeconnect-cli -l` what KDE Connect sees.
 set -euo pipefail
 
 # The backup service has the user's name but not the user's session.
@@ -189,10 +194,100 @@ setup() {
     "$config/phone.sh" apply
 }
 
+# ------------------------------------------------- over Wi-Fi, with KDE Connect
+
+kde() { timeout 15 kdeconnect-cli "$@"; }
+# about <id> <interface> <property>: "82" or "true". Nothing if it cannot be read.
+about() {
+    timeout 3 busctl --user get-property org.kde.kdeconnect "/modules/kdeconnect/devices/$1${2:+/$2}" \
+        "org.kde.kdeconnect.device${2:+.$2}" "$3" 2> /dev/null | cut -d' ' -f2- | tr -d '"' || true
+}
+
+# Paired and in reach. "id name" on each line.
+near() { kde --list-available --id-name-only 2> /dev/null || true; }
+
+list() {
+    local id name charge
+    near | while read -r id name; do
+        charge=$(about "$id" battery charge)
+        [[ "$charge" =~ ^[0-9]+$ ]] || charge=null # -1 until the phone has told
+        jq -n --arg id "$id" --arg name "$name" --argjson charge "$charge" '{id: $id, name: $name, charge: $charge}'
+    done | jq -s '{phones: .}'
+}
+
+# shortcut: with two phones in reach it takes the first. Ask which when that happens.
+the_phone() {
+    local id
+    read -r id _ <<< "$(near)"
+    [ -n "$id" ] || stop "The phone is not in reach. Put both on one Wi-Fi and open KDE Connect on it."
+    printf '%s' "$id"
+}
+
+# send [file...]: without one, pick from the newest of the usual folders.
+send() {
+    local id picked
+    id=$(the_phone)
+    if [ $# = 0 ]; then
+        picked=$(cd "$HOME" && find Downloads Documents Pictures -name '.*' -prune -o -type f -printf '%T@\t%p\n' 2> /dev/null \
+            | sort -rn | awk 'NR <= 2000' | cut -f2- \
+            | gum filter --no-limit --height 20 --placeholder "Type a part of the name. Tab marks more than one.") || true
+        [ -n "$picked" ] || stop "Nothing was chosen."
+        mapfile -t picked <<< "$picked"
+        set -- "${picked[@]/#/$HOME/}"
+    fi
+    kde --device "$id" --share "$@"
+}
+
+files() {
+    local id folder
+    id=$(the_phone)
+    kde --device "$id" --mount > /dev/null
+    folder=$(kde --device "$id" --get-mount-point)
+    mountpoint -q "$folder" || stop "The phone did not open its files. In KDE Connect on it, allow file access."
+    setsid -f luciole "$folder" > /dev/null 2>&1
+}
+
+pair() {
+    local id name list rows=()
+    list=$(near)
+    if [ -n "$list" ]; then
+        read -r id name <<< "$list"
+        id=$(about "$id" battery charge)
+        echo "$name is connected.${id:+ Battery $id%.}"
+        gum confirm --default=false "Pair another phone?" || return 0
+    fi
+    echo "Open KDE Connect on the phone. Both must be on the same Wi-Fi."
+    echo "Looking for it."
+    kde --refresh || true
+    while read -r id name; do
+        [ -n "$id" ] || continue
+        [ "$(about "$id" "" isReachable)" = true ] && [ "$(about "$id" "" isPaired)" = false ] && rows+=("$name"$'\t'"$id")
+    done < <(sleep 5; kde --list-devices --id-name-only 2> /dev/null)
+    [ "${#rows[@]}" -gt 0 ] || stop "No phone found. University and guest Wi-Fi often keep devices apart. The phone's own hotspot works."
+    id=$(printf '%s\n' "${rows[@]}" | gum choose --header "Which phone?" --label-delimiter $'\t')
+    [ -n "$id" ] || return 1
+    kde --device "$id" --pair > /dev/null 2>&1
+    echo "Accept on the phone, if it shows this key: $(about "$id" "" verificationKey)"
+    for _ in $(seq 30); do
+        if [ "$(about "$id" "" isPaired)" = true ]; then
+            echo "Paired. Press Win and type phone to use it."
+            return
+        fi
+        sleep 1
+    done
+    stop "It was not accepted. Do this again."
+}
+
 case "${1:-}" in
+    list) list ;;
+    ring) id=$(the_phone); kde --device "$id" --ring ;;
+    clip) id=$(the_phone); kde --device "$id" --send-clipboard ;;
+    send) shift; send "$@" ;;
+    files) files ;;
+    pair) pair ;;
     setup) setup ;;
     path) path ;;
     told) told ;;
     move) move ;;
-    *) echo "phone setup | move | path | told" >&2; exit 2 ;;
+    *) echo "phone list | ring | clip | send [FILE] | files | pair | setup | move | path | told" >&2; exit 2 ;;
 esac

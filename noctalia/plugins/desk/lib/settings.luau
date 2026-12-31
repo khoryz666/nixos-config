@@ -14,6 +14,7 @@ M.groups = { "Connections", "Screen and sound", "Look", "Safety", "System" }
 M.rows = {
   { id = "wifi", group = 1, name = "Wi-Fi", value = "wifi", also = "network internet wireless" },
   { id = "bluetooth", group = 1, name = "Bluetooth", value = "bluetooth", also = "headphones speaker" },
+  { id = "phone", group = 1, name = "Phone", value = "phone", also = "android pair kde connect" },
   { id = "printers", group = 1, name = "Printers", also = "print scan" },
   { id = "disks", group = 1, name = "USB drives", also = "eject mount stick" },
 

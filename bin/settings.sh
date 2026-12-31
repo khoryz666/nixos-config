@@ -18,7 +18,7 @@ in_terminal() {
 desk() { noctalia msg panel-open "hongye/desk:$1" ${2:+"$2"}; }
 
 values() {
-    local wifi wired bluetooth sound scale battery mode days fingers version file out
+    local wifi wired bluetooth phone sound scale battery mode days fingers version file out
     # The slow questions go out together, each to its own file: one after
     # another they took seconds the first time (power profiles alone 4.7 s).
     out=$(mktemp -d)
@@ -31,10 +31,11 @@ values() {
     niri msg --json outputs 2>/dev/null | jq -r '[.[] | .logical.scale // empty | . * 100 | round | "\(.)%"] | join(", ")' > "$out/scale" &
     powerprofilesctl get 2>/dev/null | sed 's/power-saver/Power saver/; s/balanced/Balanced/; s/performance/Performance/' > "$out/mode" &
     fprintd-list "$USER" 2>/dev/null | grep -c ' - #' > "$out/fingers" &
+    phone list 2>/dev/null | jq -r '.phones[0] // empty | .name + (if .charge then ", \(.charge)%" else "" end)' > "$out/phone" &
     wait
     wifi=$(cat "$out/wifi"); wired=$(cat "$out/wired"); bluetooth=$(cat "$out/bluetooth"); sound=$(cat "$out/sound")
     [ -n "$wifi" ] || wifi="$wired"
-    scale=$(cat "$out/scale"); mode=$(cat "$out/mode"); fingers=$(cat "$out/fingers")
+    phone=$(cat "$out/phone"); scale=$(cat "$out/scale"); mode=$(cat "$out/mode"); fingers=$(cat "$out/fingers")
     rm -rf "$out"
     battery=""
     for file in /sys/class/power_supply/BAT*/capacity; do
@@ -43,11 +44,11 @@ values() {
     days=$(git -C "$repo" log -1 --format=%at -- flake.lock 2>/dev/null || true)
     days=$(( ($(date +%s) - ${days:-$(date +%s)}) / 86400 )) # as in save.sh
     version=$(nixos-version 2>/dev/null | cut -d. -f1,2 || true)
-    jq -n --arg wifi "${wifi:-Not connected}" --arg bluetooth "$bluetooth" --arg sound "$sound" --arg displays "$scale" \
+    jq -n --arg wifi "${wifi:-Not connected}" --arg bluetooth "$bluetooth" --arg phone "$phone" --arg sound "$sound" --arg displays "$scale" \
         --arg battery "$mode${battery:+${mode:+, }$battery}" --arg days "$days" \
         --arg fingers "${fingers:-0}" --arg version "$version" '
         def cap: (.[0:1] | ascii_upcase) + .[1:];
-        {wifi: $wifi, bluetooth: ($bluetooth | cap), sound: $sound, displays: $displays, battery: $battery,
+        {wifi: $wifi, bluetooth: ($bluetooth | cap), phone: $phone, sound: $sound, displays: $displays, battery: $battery,
          updates: (if $days == "0" then "Today" elif $days == "1" then "Yesterday" else "\($days) days ago" end),
          fingerprint: (if $fingers == "0" then "None" elif $fingers == "1" then "1 finger" else "\($fingers) fingers" end),
          about: ("NixOS " + $version)}'
@@ -77,6 +78,8 @@ case "${1:-}" in
     diff) setsid -f ghostty -e save show "${2:?save}" > /dev/null 2>&1 ;;
     log) setsid -f ghostty -e save log > /dev/null 2>&1 ;;
     backup) in_terminal "backup-setup" ;;
+    phone) in_terminal "phone pair" ;;
+    phone-send) in_terminal "phone send" ;;
     phone-setup) in_terminal "phone setup" ;;
     phone-backup) in_terminal "backup-setup phone" ;;
     phone-move) in_terminal "phone move" ;;

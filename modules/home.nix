@@ -27,7 +27,7 @@ let
   backup-setup = command "backup-setup" (with pkgs; [ coreutils util-linux restic gum jq libnotify networkmanager ]);
   bt = command "bt" (common ++ [ pkgs.bluez ]);
   restore = command "restore" common;
-  phone = command "phone" (common ++ (with pkgs; [ git glib gum libnotify rsync udisks2 ]));
+  phone = command "phone" (common ++ (with pkgs; [ git glib gum libnotify rsync systemd udisks2 ]));
   add-program = command "add-program" common;
   day-night = command "day-night" (with pkgs; [ coreutils gnugrep gnused resvg systemd ]);
   open-note = command "open-note" (with pkgs; [ coreutils jq procps obsidian ]);

@@ -125,6 +125,11 @@ in
   };
   programs.steam.enable = true;
 
+  # The phone over Wi-Fi: its notices and battery here, files and copied text both
+  # ways. Used through ../bin/phone.sh. Opens ports 1714 to 1764, where anyone on the
+  # same Wi-Fi can ask to pair, and nothing more until you accept.
+  programs.kdeconnect.enable = true;
+
   # Rootless Podman and rootful Docker side by side: `podman` and `docker` are
   # separate engines with separate images. Docker is rootful for the widest
   # compatibility (/var/run/docker.sock, low ports, --privileged); the docker

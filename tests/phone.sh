@@ -93,4 +93,43 @@ grep -q "pull -q --ff-only" "$t/git" || fail "setup did not update the lists"
 OFFLINE=1 bash "$script" setup > /dev/null
 [ "$(cat "$t/setup")" = $'apply\napply\napply' ] || fail "setup did not start"
 [ "$(grep -c ^clone "$t/git")" = 2 ] || fail "setup fetched lists that were there" # one offline, one real
-echo "Finding a phone, moving files off it and starting its setup work."
+
+# Over Wi-Fi. The fake KDE Connect knows one paired phone in reach, unless GONE.
+fake kdeconnect-cli <<'KDE'
+#!/usr/bin/env bash
+echo "$*" >> "$T/kde"
+case "$*" in
+*--list-available*) [ -n "${GONE:-}" ] || echo "abc123 My Pixel 9" ;;
+*--list-devices*) printf 'abc123 My Pixel 9\nnew456 Other phone\n' ;;
+*--get-mount-point*) echo "$T/mounted" ;;
+*--pair) touch "$T/paired" ;;
+esac
+KDE
+fake busctl <<'BUS'
+#!/usr/bin/env bash
+case "$*" in
+*abc123/battery*) echo "i ${CHARGE:-82}" ;;
+*abc123*isPaired*) echo "b true" ;;
+*new456*isPaired*) if [ -e "$T/paired" ]; then echo "b true"; else echo "b false"; fi ;;
+*isReachable*) echo "b true" ;;
+*verificationKey*) echo 's "AB12CD34"' ;;
+*) exit 1 ;;
+esac
+BUS
+[ "$(bash "$script" list | jq -c .)" = '{"phones":[{"id":"abc123","name":"My Pixel 9","charge":82}]}' ] || fail "the list is wrong"
+[ "$(CHARGE=-1 bash "$script" list | jq -c '.phones[0].charge')" = null ] || fail "an unknown charge was shown"
+[ "$(GONE=1 bash "$script" list | jq -c .)" = '{"phones":[]}' ] || fail "a phone out of reach is listed"
+bash "$script" ring; grep -qF -- "--device abc123 --ring" "$t/kde" || fail "did not ring"
+: > "$t/kde"
+if GONE=1 bash "$script" ring 2> /dev/null; then fail "rang a phone that is not there"; fi
+! grep -q ring "$t/kde" || fail "asked for a ring without a phone"
+mkdir -p "$t/home/Downloads"; echo x > "$t/home/Downloads/it's 1.pdf"
+fake gum <<< $'#!/usr/bin/env bash\nif [ "$1" = confirm ]; then exit "${ANSWER:-0}"; fi\nhead -n1 | sed "s/.*\t//"'
+bash "$script" send
+grep -qF -- "--share $t/home/Downloads/it's 1.pdf" "$t/kde" || fail "did not send the newest file"
+bash "$script" pair > "$t/out"
+grep -q 'AB12CD34' "$t/out" || fail "the key to compare is not shown"
+grep -qF -- "--device new456 --pair" "$t/kde" || fail "did not ask the new phone"
+grep -q '^Paired' "$t/out" || fail "did not see that it paired"
+if bash "$script" files 2> /dev/null; then fail "opened files that are not mounted"; fi
+echo "Finding a phone, moving files off it, starting its setup and using it over Wi-Fi work."

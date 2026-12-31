@@ -43,6 +43,7 @@ layout {
 // Noctalia: bar, notifications, lock, idle, night light, clipboard. See ../noctalia.
 spawn-at-startup "noctalia"
 spawn-at-startup "fcitx5" "-d" "--replace" // niri does not run XDG autostart
+spawn-at-startup "kdeconnectd" // the phone, see bin/phone.sh
 // Opens Setup until the password and GitHub are done. See bin/setup.sh.
 spawn-at-startup "setup" "login"
 
@@ -327,8 +328,8 @@ binds {
     Win+Shift+P { power-off-monitors; } // Turn the screen off until you press a key
 }
 
-// Closing the lid no longer sleeps (modules/laptop.nix), so lock here. niri turns
-// the laptop screen off by itself.
+// On the charger a closed laptop stays awake (modules/laptop.nix), so lock here. niri
+// turns the laptop screen off by itself.
 switch-events {
     lid-close { spawn "noctalia" "msg" "session" "lock"; }
 }

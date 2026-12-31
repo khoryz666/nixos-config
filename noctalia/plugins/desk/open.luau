@@ -3,7 +3,7 @@
 --
 -- INTENT
 -- - One box for everything: apps (Noctalia's own), settings, actions, Bluetooth
---   devices by name, and new programs with "add NAME".
+--   devices by name, the phone, and new programs with "add NAME".
 -- - Apps come first. These results only join in once two letters are typed, and
 --   score a little lower than an app that matches as well.
 -- - No prefix to learn. The plain word is enough.
@@ -33,6 +33,26 @@ local function readDevices()
   devicesRead = noctalia.nowMs()
   run.json({ "bt", "list" }, function(value)
     devices = value ~= nil and value.devices or {}
+  end)
+end
+
+-- What the phone can do, offered only while it is in reach. See bin/phone.sh.
+local PHONE = {
+  { id = "phone:ring", title = "Ring phone", also = "find lost android", glyph = "bell" },
+  { id = "phone:send", title = "Send a file to phone", also = "share android", glyph = "send" },
+  { id = "phone:clip", title = "Send copied text to phone", also = "clipboard paste android", glyph = "clipboard" },
+  { id = "phone:files", title = "Phone files", also = "photos camera browse android", glyph = "folder" },
+}
+local phone = nil
+local phoneRead = 0
+
+local function readPhone()
+  if noctalia.nowMs() - phoneRead < 30000 then
+    return
+  end
+  phoneRead = noctalia.nowMs()
+  run.json({ "phone", "list" }, function(value)
+    phone = value ~= nil and value.phones ~= nil and value.phones[1] or nil
   end)
 end
 
@@ -76,6 +96,7 @@ end
 function onQuery(query)
   local text = string.lower(noctalia.string.trim(query))
   readDevices()
+  readPhone()
   local program = string.match(text, "^add%s+(.*)$")
   if program ~= nil or text == "add" then
     searchPrograms(query, program or "")
@@ -96,6 +117,13 @@ function onQuery(query)
     local s = score(text, action.title, action.also)
     if s ~= nil then
       table.insert(results, { id = action.id, title = action.title, subtitle = action.about or "Action", glyph = action.glyph, score = s * 0.9 })
+    end
+  end
+  for _, action in phone ~= nil and PHONE or {} do
+    local s = score(text, action.title, action.also)
+    if s ~= nil then
+      local about = phone.charge ~= nil and `{phone.name}, {phone.charge}%` or phone.name
+      table.insert(results, { id = action.id, title = action.title, subtitle = about, glyph = action.glyph, score = s * 0.9 })
     end
   end
   for _, device in devices do
@@ -133,6 +161,14 @@ function onActivate(id)
     noctalia.togglePanel("hongye/desk:" .. rest)
   elseif kind == "session" then
     run.go({ "noctalia", "msg", "session", rest })
+  elseif kind == "phone" and rest == "send" then
+    run.go({ "settings", "phone-send" }) -- picks the file in a terminal
+  elseif kind == "phone" then
+    run.json({ "phone", rest }, function(_, err)
+      if err ~= nil then
+        noctalia.notifyError("The phone did not answer", err)
+      end
+    end)
   elseif kind == "on" then
     connect("connect", rest)
   elseif kind == "off" then
