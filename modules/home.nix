@@ -65,16 +65,29 @@ in
       cp -r --no-preserve=mode ${noctalia-plugins}/{niri-displays,usb-manager} $out
       patch -d $out -p1 < ${../pkgs/usb-manager.patch}
     '';
-  } // lib.mapAttrs' (mode: src: lib.nameValuePair "wallpaper-${mode}.png" {
-    # Procedural day and night horizon wallpapers (../wallpaper/). Rendered to
-    # 3840x2400 PNG at build time so nothing is downloaded from outside.
-    # ../bin/day-night.sh picks one.
-    source = pkgs.runCommand "wallpaper-${mode}.png" { } ''
-      ${pkgs.resvg}/bin/resvg --width 3840 --height 2400 ${src} $out
+  } // lib.mapAttrs' (mode: { url, hash, args }: lib.nameValuePair "wallpaper-${mode}.jpg" {
+    # Curated real-world day and night wallpapers from Wikimedia Commons,
+    # cropped and toned to 4K 16:9 at build time (no generated graphics, no
+    # large binaries in git). ../bin/day-night.sh picks one.
+    source = pkgs.runCommand "wallpaper-${mode}.jpg" {
+      nativeBuildInputs = [ pkgs.imagemagick ];
+    } ''
+      magick -define jpeg:size=7680x4320 ${pkgs.fetchurl { inherit url hash; }} \
+        ${args} -quality 90 $out
     '';
   }) {
-    light = ../wallpaper/day.svg;
-    dark = ../wallpaper/night.svg;
+    # Day: Hasegawa Tohaku, Pine Trees (Shorin-zu byobu, c. 1595, Public Domain, Tokyo National Museum).
+    light = {
+      url = "https://upload.wikimedia.org/wikipedia/commons/2/23/Hasegawa_Tohaku_-_Pine_Trees_%28Sh%C5%8Drin-zu_by%C5%8Dbu%29_-_right_hand_screen.jpg";
+      hash = "sha256-sXiilWV/eQqt78VrspL+7cGpXkfv/gjHPVbXvSzXqjM=";
+      args = "-shave 3%x5% -resize 3840x2160^ -gravity center -extent 3840x2160 -modulate 106,68,100";
+    };
+    # Night: Beinecke Rare Book & Manuscript Library, Yale University (CC BY-SA 4.0).
+    dark = {
+      url = "https://upload.wikimedia.org/wikipedia/commons/7/79/Beinecke_Rare_Book_%26_Manuscript_Library_Interior.jpg";
+      hash = "sha256-YOm+KQvpfv3qXd3n5LINutb15wzQCaAB06Y8UKyKmVQ=";
+      args = "-resize 3840x2160^ -gravity center -extent 3840x2160 -modulate 62,72,100";
+    };
   };
 
   # Settings changed in Noctalia's window go to ~/.local/state. Linking the file

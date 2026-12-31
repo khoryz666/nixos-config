@@ -1,8 +1,8 @@
-# Colours: Noctalia writes them from the wallpaper to ~/.config/ghostty/themes/noctalia.
+# Colours: Noctalia writes them from palettes/Hongye.json to ~/.config/ghostty/themes/noctalia.
 theme = noctalia
 font-family = JetBrains Mono
-# Frosted glass, reading tier (0.94). Cells too, because Helix and opencode paint their own.
-background-opacity = 0.94
+# Frosted glass, reading tier (0.95). Cells too, because Helix and opencode paint their own.
+background-opacity = 0.95
 background-opacity-cells = true
 background-blur = true
 # Preserve semantic colors (green/blue/red/yellow >= 4.2:1) while darkening faint grey.

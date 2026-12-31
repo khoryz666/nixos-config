@@ -9,7 +9,7 @@ schema_version = 1
 
 [browser]
 view_mode = "list"
-background_opacity = 0.86 # frosted glass, aligned with bar and panels
+background_opacity = 0.88 # frosted glass, aligned with bar and panels
 show_sidebar = true
 show_preview = false
 preview_width = 420

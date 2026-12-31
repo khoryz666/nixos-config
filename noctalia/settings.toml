@@ -69,6 +69,6 @@ widget_order = [ "lockscreen-login-box@eDP-1", "lockscreen-clock", "lockscreen-d
 
         [lockscreen_widgets.widget.lockscreen-date.settings]
         background = false
-        color = "on_surface"
+        color = "on_surface_variant"
         format = "{:%A, %Y-%m-%d}"
         shadow = false

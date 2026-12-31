@@ -33,7 +33,7 @@ key_file = "~/.local/state/nixos-config/noctalia-key"
 # that was a button here has a key, and Keys (Win /) lists it.
 [bar.main]
 position = "top"
-background_opacity = 0.84
+background_opacity = 0.88
 thickness = 30
 border_width = 1.0
 margin_ends = 0
@@ -86,6 +86,7 @@ show_app_origin_indicator = false
 # 700 is cramped; its height cannot be set.
 [control_center]
 width = 1000
+show_avatar_border = false
 
 [notification]
 background_opacity = 0.74
@@ -139,7 +140,8 @@ connect_when_enabled = true
 
 # Colours come from palettes/Hongye.json (Morning Paper by day, Sumi Ink by night),
 # linked by modules/home.nix for the shell and every app below.
-# INTENT: ThinkPad ink, IBM Plex and one vermilion seal from logo/*.svg.
+# INTENT: low-fatigue paper, sumi ink and mineral slate-teal focus; crimson stays
+# for errors and the vermilion leaf lives only on logo/*.svg.
 [theme]
 source = "custom"
 custom_palette = "Hongye"
@@ -234,8 +236,8 @@ file_manager = "setsid -f luciole > /dev/null 2>&1"
 # in and the day and night wallpaper; for windows it is in niri/config.kdl. Noctalia
 # picks where the circle starts. Without a list it picks one of twelve effects too.
 [lockscreen]
-blur_intensity = 0.65
-tint_intensity = 0.25
+blur_intensity = 0.55
+tint_intensity = 0.32
 transition = ["disc"]
 transition_duration = 1500.0
 edge_smoothness = 0.9
@@ -246,10 +248,10 @@ transition_duration = 2400.0
 edge_smoothness = 0.9
 transition_on_startup = true
 
-# Procedural day and night horizon wallpapers (see wallpaper/ and modules/home.nix).
+# Curated day and night wallpapers (see modules/home.nix).
 # By day bin/day-night.sh puts the light one over this.
 [wallpaper.default]
-path = "~/.local/share/wallpaper-dark.png"
+path = "~/.local/share/wallpaper-dark.jpg"
 
 # The wallpaper and logo follow light and dark too. See bin/day-night.sh.
 [hooks]
