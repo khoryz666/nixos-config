@@ -34,14 +34,19 @@ local function choose()
   if not status.applied then
     return kit.WAIT, "Not applied"
   end
-  return kit.SAFE, "Saved"
+  return kit.SAFE, ""
 end
 
 local function draw()
   local color, text = choose()
-  barWidget.render(ui.row({ gap = 16, align = "center" }, kit.list(
+  local mark = nil
+  if color then
+    mark = text ~= "" and kit.state(color, text)
+      or ui.box({ width = 7, height = 7, radius = 2, fill = color })
+  end
+  barWidget.render(ui.row({ gap = 14, align = "center" }, kit.list(
     noctalia.state.get("online") == false and ui.label({ text = "No Wi-Fi", fontSize = 13 }) or nil,
-    color and kit.state(color, text) or nil
+    mark
   )))
 end
 

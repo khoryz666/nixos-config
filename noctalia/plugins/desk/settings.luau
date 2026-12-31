@@ -46,15 +46,16 @@ local function draw()
   for _, row in settings.rows do
     if row.group == group then
       table.insert(right, k:row({
-        id = row.id, name = row.name, value = row.value and values[row.value] or nil, height = 48, enter = openRow(row),
+        id = row.id, name = row.name, value = row.value and values[row.value] or nil, height = 44, enter = openRow(row),
       }))
     end
   end
-  k:finish(ui.row({ gap = 20, flexGrow = 1 }, {
-    ui.column({ gap = 2, width = 220 }, kit.list(
+  k:finish(ui.row({ gap = 16, flexGrow = 1 }, {
+    ui.column({ gap = 2, width = 212 }, kit.list(
       ui.row({ paddingH = 12, paddingV = 10 }, { ui.label({ text = "Settings", fontSize = 16, fontWeight = "semibold" }) }),
       table.unpack(left)
     )),
+    ui.separator({ thickness = 1, color = "outline_variant", orientation = "vertical" }),
     ui.column({ gap = 2, flexGrow = 1 }, kit.list(
       ui.row({ paddingH = 12, paddingV = 6 }, { kit.title(settings.groups[group]) }),
       table.unpack(right)

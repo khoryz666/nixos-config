@@ -94,12 +94,13 @@ local function draw()
   for _, save in history.saves do
     local lit = k:add(save.rev, { enter = ask(save) })
     table.insert(rows, ui.row({
-      key = save.rev, gap = 16, align = "center", paddingH = 12, minHeight = 50, radius = 8,
-      fill = lit and "primary" or nil, onClick = k:click(save.rev, ask(save)),
+      key = save.rev, gap = 12, align = "center", paddingH = 12, minHeight = 46, radius = 8,
+      fill = lit and "surface_container_highest" or nil, onClick = k:click(save.rev, ask(save)),
     }, kit.list(
-      ui.label({ text = save.when, fontSize = 14, width = 92, color = lit and "on_primary/0.8" or "on_surface_variant" }),
-      ui.label({ text = save.name, fontSize = 14, fontWeight = "medium", maxLines = 1, flexGrow = 1, color = lit and "on_primary" or "on_surface" }),
-      save.running and ui.label({ text = "Running now", fontSize = 13, color = lit and "on_primary" or kit.SAFE }) or nil
+      ui.box({ width = 3, height = 18, radius = 2, fill = lit and "primary" or nil }),
+      ui.label({ text = save.when, fontSize = 14, width = 92, color = lit and "on_surface" or "on_surface_variant" }),
+      ui.label({ text = save.name, fontSize = 14, fontWeight = lit and "semibold" or "medium", maxLines = 1, flexGrow = 1, color = "on_surface" }),
+      save.running and ui.label({ text = "Running now", fontSize = 13, color = kit.SAFE }) or nil
     )))
   end
   k:finish(ui.column({ gap = 14, flexGrow = 1 }, {

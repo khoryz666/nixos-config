@@ -75,11 +75,11 @@ end
 function M.caps(keys)
   local caps = {}
   for key in string.gmatch(keys, "%S+") do
-    table.insert(caps, ui.row({ paddingH = 7, paddingV = 2, radius = 5, fill = "surface_container", align = "center" }, {
-      ui.label({ text = key, fontSize = 12, fontWeight = "medium", color = "on_surface" }),
+    table.insert(caps, ui.row({ paddingH = 7, paddingV = 3, radius = 5, fill = "surface_container_highest", align = "center" }, {
+      ui.label({ text = key, fontSize = 12, fontWeight = "medium", fontFamily = "monospace", color = "on_surface" }),
     }))
   end
-  return ui.row({ gap = 4, align = "center" }, caps)
+  return ui.row({ gap = 5, align = "center" }, caps)
 end
 
 function M.well(children)
@@ -197,23 +197,23 @@ end
 -- chosen marks the open group or the picked option while the focus is elsewhere.
 function Kit:row(r)
   local lit = self:add(r.id, { enter = r.enter, delete = r.delete })
-  local ink = lit and "on_primary" or "on_surface"
-  local quiet = lit and "on_primary/0.8" or "on_surface_variant"
+  local quiet = lit and "on_surface" or "on_surface_variant"
   return ui.row({
     key = "row-" .. r.id,
-    gap = 12,
+    gap = 10,
     align = "center",
     paddingH = 12,
     minHeight = r.height or 42,
     radius = 8,
-    fill = lit and "primary" or r.chosen and "surface_container" or nil,
+    fill = lit and "surface_container_highest" or r.chosen and "surface_container" or nil,
     onClick = self:click(r.id, r.enter),
   }, M.list(
+    ui.box({ width = 3, height = lit and 18 or 14, radius = 2, fill = lit and "primary" or r.chosen and "outline" or nil }),
     ui.label({
       text = r.name,
       fontSize = 14,
-      fontWeight = "medium",
-      color = ink,
+      fontWeight = (lit or r.chosen) and "semibold" or "medium",
+      color = "on_surface",
       maxLines = 1,
       width = r.nameWidth,
       flexGrow = r.about == nil and r.nameWidth == nil and 1 or 0,

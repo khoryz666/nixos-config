@@ -87,18 +87,22 @@ local function readAll()
 end
 
 local function line(entry, lit)
-  return ui.row({ key = entry[1], gap = 12, align = "center", minHeight = 34, paddingH = 8, radius = 8, fill = lit and "primary" or nil }, {
-    ui.row({ width = 170, align = "center" }, { kit.caps(entry[1]) }),
-    ui.label({ text = entry[2], fontSize = 14, maxLines = 1, flexGrow = 1, color = lit and "on_primary" or "on_surface" }),
-  })
+  return ui.row({ key = entry[1], gap = 10, align = "center", minHeight = 34, paddingH = 8, radius = 8, fill = lit and "surface_container_highest" or nil }, kit.list(
+    lit and ui.box({ width = 3, height = 16, radius = 2, fill = "primary" }) or nil,
+    ui.row({ width = 164, align = "center" }, { kit.caps(entry[1]) }),
+    ui.label({ text = entry[2], fontSize = 14, maxLines = 1, flexGrow = 1, color = "on_surface" })
+  ))
 end
 
 local function section(group)
-  local rows = { ui.label({ text = group[1], fontSize = 15, fontWeight = "semibold" }) }
+  local rows = {
+    ui.label({ text = group[1], fontSize = 14, fontWeight = "semibold", color = "on_surface_variant" }),
+    kit.line(),
+  }
   for _, entry in group[2] do
     table.insert(rows, line(entry))
   end
-  return ui.column({ gap = 3, flexGrow = 1, width = 370 }, rows)
+  return ui.column({ gap = 4, flexGrow = 1, width = 370 }, rows)
 end
 
 local function body(query)
