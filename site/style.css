@@ -1,8 +1,8 @@
 /* style: the whole website.
  *
  * INTENT
- * - It looks like the desktop by day: pale blue grey, white, and one blue for
- *   whatever is chosen now. The screenshots bring the rest of the colour.
+ * - It looks like the desktop: Morning Paper by day, Sumi Ink by night, and
+ *   mineral slate-teal for whatever is chosen now. The screenshots bring the rest.
  * - One column, one background, thin lines. Before adding a box, a colour or a
  *   picture, try a heading.
  * - Same fonts as the desktop, kept in fonts/ so the page asks no other server.
@@ -14,7 +14,10 @@
 @font-face { font-family: Plex; font-weight: 600; src: url(fonts/plex-sans-600.woff2) format("woff2"); font-display: swap }
 @font-face { font-family: Mono; font-weight: 400; src: url(fonts/jetbrains-mono-400.woff2) format("woff2"); font-display: swap }
 
-:root { color-scheme: light; --page: #f1f6fa; --cap: #d5e2ec; --line: #c6d5e0; --ink: #14191e; --dim: #51606c; --lit: #1f69b5 }
+:root { color-scheme: light dark; --page: #f6f4ef; --cap: #ebe7de; --line: #d2cdc2; --ink: #1a1d20; --dim: #555b62; --lit: #2b5b6c; --on-lit: #ffffff; --most: #d4e2e7 }
+@media (prefers-color-scheme: dark) {
+  :root { --page: #121518; --cap: #1b2025; --line: #2e353d; --ink: #e5e3dc; --dim: #969ea7; --lit: #6fa3b5; --on-lit: #0e1215; --most: #243840 }
+}
 * { box-sizing: border-box }
 html { -webkit-text-size-adjust: 100% }
 body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.6 Plex, system-ui, sans-serif }
@@ -41,7 +44,7 @@ pre { margin: 14px 0; padding: 14px 18px; border-radius: 8px; background: var(--
 .top nav a:hover, .top nav [aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px }
 
 /* A key. Win / on the desktop draws them the same way. */
-kbd { display: inline-block; min-width: 26px; height: 24px; padding: 0 7px; border-radius: 5px; background: var(--cap); font: 500 13px/24px Plex, system-ui, sans-serif; text-align: center }
+kbd { display: inline-block; min-width: 26px; height: 24px; padding: 0 7px; border-radius: 5px; background: var(--cap); font: 500 12.5px/24px Mono, ui-monospace, monospace; text-align: center }
 
 /* Home: the three screenshots, one at a time. The desktop stays underneath, so
    nothing flashes while another one loads. */
@@ -53,11 +56,11 @@ kbd { display: inline-block; min-width: 26px; height: 24px; padding: 0 7px; bord
 .demo:has(label:nth-child(2) :checked) img:nth-child(2), .demo:has(label:nth-child(3) :checked) img:nth-child(3) { visibility: visible }
 .views { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px }
 .views label { position: relative; padding: 9px 16px; border-radius: 8px; font-weight: 500; cursor: pointer }
-.views label:has(:checked) { background: var(--lit); color: #fff }
-.views :checked ~ kbd { background: #fff; color: var(--ink) }
+.views label:has(:checked) { background: var(--lit); color: var(--on-lit) }
+.views :checked ~ kbd { background: var(--page); color: var(--ink) }
 .views input { position: absolute; opacity: 0 }
 .go { margin-top: 28px }
-.go a { display: inline-block; padding: 12px 24px; border-radius: 8px; background: var(--lit); color: #fff; font-weight: 600; text-decoration: none }
+.go a { display: inline-block; padding: 12px 24px; border-radius: 8px; background: var(--lit); color: var(--on-lit); font-weight: 600; text-decoration: none }
 
 /* What on the left, how on the right */
 .rows { margin-top: 28px }
@@ -82,7 +85,7 @@ dl.rows > * { padding: 14px 0 }
 .board div { display: flex; gap: 6px }
 .board button { min-width: 0; height: 52px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--dim); font: 500 15px Plex, system-ui, sans-serif }
 .board .has { background: var(--page); color: var(--ink); cursor: pointer }
-.board .most { background: #a5cbed } .board .at { background: var(--lit); color: #fff }
+.board .most { background: var(--most) } .board .at { background: var(--lit); color: var(--on-lit) }
 .does { min-height: 80px; margin-top: 24px; display: grid; align-content: start; gap: 8px; font-size: 20px; font-weight: 500 }
 .does > div { display: flex; align-items: center; gap: 16px }
 .does span { min-width: 130px; display: inline-flex; gap: 4px }

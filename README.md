@@ -20,7 +20,7 @@ Edit `~/nixos-config`, then press **Win+S**. Make one change per save, so each o
 | the Windows 11 VM: memory, display | `quickemu/windows-11.conf`. Applies at the next start of the VM |
 | the disposable browser VM | `quickemu/browser.nix`, then build its disk with the command at the top of that file. Its VPN is `quickemu/browser-vpn.conf`, without the key |
 | panels and bar | `noctalia/plugins/desk/`. Read the rules in its `plugin.toml` first |
-| wallpaper and desktop colours | `wallpaper/` for the day and night horizon SVGs, `noctalia/palettes/Hongye.json` for the palette, and `[theme]` in `noctalia/config.toml`. Light by day and dark by night: `mode` |
+| wallpaper and desktop colours | `modules/home.nix` for the day and night wallpapers, `noctalia/palettes/Hongye.json` for the palette, and `[theme]` in `noctalia/config.toml`. Light by day and dark by night: `mode` |
 | the day and night logo | `logo/`. Shown as your picture in the control centre and on the login screen |
 | boot, users, sound, power | `modules/system.nix` |
 | what the trial window has | `modules/vm.nix` |
