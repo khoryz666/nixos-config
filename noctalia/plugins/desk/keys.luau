@@ -10,7 +10,7 @@
 
 local kit = require("./lib/kit.luau")
 
-local CONFIG = "~/nixos-config/niri/config.kdl"
+local CONFIG = (noctalia.getenv("HOME") or "") .. "/nixos-config/niri/config.kdl"
 
 local ESSENTIAL = {
   { "Every day", {
@@ -48,12 +48,13 @@ local NAMES = {
 
 local k
 local all = nil
+local allMtime = nil
 
 local MAX_RESULTS = 24
 
 -- One bind is one line: KEYS options { action; } // comment
 local function readAll()
-  local out, known, inside = {}, {}, false
+  local out, known = {}, {}
   local function push(keys, about)
     table.insert(out, { keys, about, string.lower(keys .. " " .. about) })
   end
@@ -68,12 +69,11 @@ local function readAll()
     push(entry[1], entry[2])
   end
   local text = noctalia.readFile(CONFIG) or ""
-  for line in string.gmatch(text, "[^\n]+") do
-    if string.sub(line, 1, 7) == "binds {" then
-      inside = true
-    elseif inside and string.sub(line, 1, 1) == "}" then
-      break
-    elseif inside and not string.find(line, "^%s*//") then
+  local start = string.find(text, "\nbinds {", 1, true)
+  local stop = start and string.find(text, "\n}", start, true)
+  local block = start and string.sub(text, start + 8, stop and stop - 1 or #text) or ""
+  for line in string.gmatch(block, "[^\n]+") do
+    if not string.find(line, "^%s*//") then
       local brace = string.find(line, "{", 1, true)
       if brace ~= nil then
         local chord = string.match(string.sub(line, 1, brace - 1), "^%s*([%w_+]+)")
@@ -95,6 +95,17 @@ local function readAll()
     end
   end
   return out
+end
+
+local function loadAll()
+  local info = noctalia.fileInfo(CONFIG)
+  local mtime = info and info.mtime or nil
+  if all ~= nil and mtime ~= nil and mtime == allMtime then
+    return all
+  end
+  allMtime = mtime
+  all = readAll()
+  return all
 end
 
 local function line(entry, lit, searchable)
@@ -123,7 +134,7 @@ local function body(query)
       ui.row({ gap = 30 }, { section(ESSENTIAL[3]), section(ESSENTIAL[4]) }),
     })
   end
-  all = all or readAll()
+  all = all or loadAll()
   local rows, total = {}, 0
   for _, entry in all do
     if string.find(entry[3], query, 1, true) then
@@ -165,9 +176,10 @@ end
 k = kit.new(draw)
 
 function onOpen()
-  all = readAll() -- read on open so the first keystroke stays within CPU budget
+  loadAll() -- cached by mtime so open and the first keystroke stay within CPU budget
   k.values.find = ""
-  k.current = nil
+  k.current = "find"
+  k.rev += 1
   draw()
 end
 
