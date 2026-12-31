@@ -150,6 +150,11 @@ mode = "auto" # light from sunrise to sunset at [location], dark at night
 builtin_ids = ["gtk3", "gtk4", "helix", "luciole", "niri", "ghostty"]
 community_ids = ["fcitx5", "opencode", "zed"]
 
+# agy has no template for its terminal app, so this is ours. agy reloads the file live.
+[theme.templates.user.agy]
+input_path = "~/nixos-config/noctalia/templates/agy.json"
+output_path = "~/.gemini/antigravity-cli/themes/noctalia.json"
+
 # The login screen follows the same wallpaper and colours.
 [shell.greeter_sync]
 auto_sync = true

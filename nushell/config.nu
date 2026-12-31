@@ -29,8 +29,14 @@ $env.config.hooks.pre_prompt = ($env.config.hooks.pre_prompt? | default [] | app
 # ISO 8601 dates, also in tables (default there is "2 days ago").
 $env.config.datetime_format = { normal: "%Y-%m-%d %H:%M:%S", table: "%Y-%m-%d %H:%M:%S" }
 
-# Monochrome agy so code and links read as crisp ink instead of blue on pale blue.
-# Run `^agy` to bypass and restore color.
+# agy laid out like opencode: full screen, answers first, tool calls folded (Ctrl+O
+# opens them). Its colours are the wallpaper's, from noctalia/templates/agy.json.
+# INTENT: the look is tracked in agents/agy.json and passed for the session, because agy
+# writes its own settings.json (model, trusted folders) and that must stay out of git.
+# Subcommands such as `agy mcp list` get no flag. `^agy` bypasses all of this.
 def --wrapped agy [...rest] {
-  with-env { NO_COLOR: "1" } { ^agy ...$rest }
+  let look = if ($rest | is-empty) or ($rest | first | into string | str starts-with "-") {
+    ["--settings" ($nu.home-dir | path join "nixos-config/agents/agy.json")]
+  } else { [] }
+  ^agy ...$look ...$rest
 }

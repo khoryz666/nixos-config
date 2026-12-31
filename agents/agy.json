@@ -1,0 +1,11 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/settings.json",
+  "colorScheme": "noctalia",
+  "altScreenMode": "always",
+  "verbosity": "low",
+  "showThinking": false,
+  "showTips": false,
+  "showFeedbackSurvey": false,
+  "runningLightSpeed": "off",
+  "usageIndicators": ["context"]
+}
