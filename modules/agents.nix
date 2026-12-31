@@ -17,13 +17,27 @@ let
   resolveBin = cmd: mcpBins.${cmd} or cmd;
 
   # Translate policy.permissions into OpenCode's ordered ruleset array.
+  # INTENT: the last match wins in OpenCode, so files go ask, allow, deny. guard.py
+  # checks the same policy for agy, and hooks/selftest.py fails if a key is added
+  # to policy.json that one side does not handle.
   perm = action: effect: resource: { inherit action resource effect; };
   opencodePermissions =
     [ (perm "external_directory" policy.permissions.external_directory.default "*") ]
     ++ map (perm "external_directory" "allow") policy.permissions.external_directory.allow
-    ++ map (perm "read" "ask") policy.permissions.read.ask
-    ++ map (perm "read" "deny") policy.permissions.read.deny
-    ++ map (perm "shell" "ask") policy.permissions.shell.ask;
+    ++ lib.concatMap (action:
+      map (perm action "ask") policy.permissions.files.ask
+      ++ map (perm action "allow") policy.permissions.files.allow
+      ++ map (perm action "deny") policy.permissions.files.deny
+    ) [ "read" "edit" ]
+    ++ map (perm "shell" "ask") policy.permissions.shell.ask
+    # INTENT: AI image and video generation is unused, and its instructions cost about
+    # 1,000 tokens a turn. drawio and Playwright captures do not use these tools.
+    ++ map (action: perm action "deny" "*") [ "generate_image" "generate_video" ]
+    ++ map (perm "skill" "deny") closedSkills;
+
+  # INTENT: unused ponytail skills, closed in both harnesses because every skill's
+  # description is sent each turn. To get one back, delete it here and rebuild.
+  closedSkills = [ "ponytail-debt" "ponytail-gain" "ponytail-help" "ponytail-task-to-pr" ];
 
   opencodeMcpServers = lib.mapAttrs (_: cfg: {
     type = "local";
@@ -55,7 +69,7 @@ let
     policy-guard = {
       PreToolUse = [
         {
-          matcher = "read_file|view_file|run_command";
+          matcher = "read_file|write_file|edit_file|run_command";
           hooks = [
             {
               type = "command";
@@ -75,6 +89,7 @@ let
     cp ${src}/plugin.json $out/
     cp -r --no-preserve=mode ${src}/skills $out/
     rm -f $out/skills/plugin.json
+    rm -r ${lib.concatMapStringsSep " " (skill: "$out/skills/${skill}") closedSkills}
     cp ${src}/AGENTS.md $out/rules/AGENTS.md
   '';
 in

@@ -16,22 +16,36 @@
         "/tmp/*"
       ]
     },
-    "read": {
+    "files": {
+      "ask": [
+        "*.env",
+        "*.env.*"
+      ],
+      "allow": [
+        "*.env.example"
+      ],
       "deny": [
         "**/.ssh/**",
         "**/.config/gh/**",
         "**/nixos-config/noctalia-key"
-      ],
-      "ask": [
-        "*.env",
-        "*.env.*"
       ]
     },
     "shell": {
       "ask": [
         "git push *",
+        "git -* push *",
         "git reset --hard *",
-        "rm -rf *"
+        "git -* reset --hard *",
+        "rm -*",
+        "* rm -*",
+        "* 'rm -*",
+        "* \"rm -*",
+        "*/rm -*",
+        "*.ssh/*",
+        "*.config/gh/*",
+        "*noctalia-key*",
+        "* .env *",
+        "*/.env *"
       ]
     }
   }
