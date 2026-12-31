@@ -33,23 +33,16 @@
     let
       username = "hongye";
       github = "khoryz666/nixos-config"; # where this repository lives; yours, if you copied it
-    in
-    {
-      # Named after networking.hostName, which is how `save` finds it.
-      nixosConfigurations.thinkpad = nixpkgs.lib.nixosSystem {
+      # The desktop itself, and what the laptop or the VM adds to it.
+      system = hostName: modules: nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         specialArgs = { inherit nixos-hardware username zotero-flathub; };
-        modules = [
-          ./modules/laptop.nix
+        modules = modules ++ [
           ./modules/system.nix
-          ./modules/chinese.nix
-          ./modules/software.nix
-          ./modules/reset.nix
-          disko.nixosModules.disko
           luciole.nixosModules.default
           home-manager.nixosModules.home-manager
           {
-            networking.hostName = "thinkpad";
+            networking.hostName = hostName;
             nixpkgs.overlays = [ ytcut.overlays.default ];
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
@@ -63,6 +56,20 @@
           }
         ];
       };
+    in
+    {
+      # Named after networking.hostName, which is how `save` finds it.
+      nixosConfigurations.thinkpad = system "thinkpad" [
+        ./modules/laptop.nix
+        ./modules/chinese.nix
+        ./modules/software.nix
+        ./modules/reset.nix
+        disko.nixosModules.disko
+      ];
+      # `nix run .#vm`: the same desktop in a window. See modules/vm.nix.
+      nixosConfigurations.vm = system "vm" [ ./modules/vm.nix ];
+      packages.x86_64-linux.vm = self.nixosConfigurations.vm.config.system.build.vm;
+
       formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
 
       # `nix run github:khoryz666/nixos-config` in the NixOS installer. FLAKE names
