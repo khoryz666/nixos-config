@@ -15,6 +15,8 @@ jobs:
         run: shellcheck bin/*.sh tests/*.sh
       - name: the help teaches only keys that exist
         run: bash tests/keys.sh
+      - name: settings rows and values match bin/settings.sh
+        run: bash tests/settings.sh
       - name: test the erasing half of factory reset
         run: |
           sudo apt-get install -y -q btrfs-progs
@@ -65,6 +67,9 @@ jobs:
           python3 -m json.tool agents/agy.json > /dev/null
           python3 -m json.tool noctalia/templates/agy.json > /dev/null
           python3 -m json.tool noctalia/templates/opencode.json > /dev/null
+          python3 -m json.tool noctalia/palettes/Hongye.json > /dev/null
+          python3 -m json.tool noctalia/plugins/.luaurc > /dev/null
+          python3 -m json.tool noctalia/plugins/desk/translations/en.json > /dev/null
 
       - name: compile Python
         run: python3 -m compileall -q agents/skills agents/hooks
