@@ -21,8 +21,8 @@ output "eDP-1" {
 
 layout {
     // dark background behind windows and in the overview
-    background-color "#000000"
-    gaps 0 // so a full-width window reaches the edges
+    background-color "#101215"
+    gaps 6 // quiet channel between panes; Win+M still goes edge to edge
     center-focused-column "never"
 
     preset-column-widths {
@@ -34,9 +34,9 @@ layout {
     default-column-width { proportion 0.5; }
 
     focus-ring {
-        width 2
-        active-color "#ffffff"
-        inactive-color "#1e1e1e"
+        width 1
+        active-color "#b8432f"
+        inactive-color "#d5d1c7"
     }
 }
 
@@ -80,6 +80,7 @@ window-rule {
 // their own size: open-maximized-to-edges would stretch them too.
 window-rule {
     open-maximized true
+    geometry-corner-radius 6
     clip-to-geometry true
     draw-border-with-background false // else the focus ring shows through glass windows
 }
