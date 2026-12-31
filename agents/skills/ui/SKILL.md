@@ -45,11 +45,18 @@ the design.
 
 Half a page, before any screen. Pick the register that fits the product (see
 `references/patterns.md` in this skill's directory for concrete archetypes).
+When the visual direction is still open, sketch 2 or 3 genuinely distinct
+directions on separate canvas pages before polishing one.
 
 1. Colours by meaning. Name what each stands for, then pick the hex.
-2. Type. One family, the list of sizes.
+2. Type. One family for utility apps, or an intentional 2-family pairing
+   (display plus reading serif, sans plus monospace, or Latin plus CJK) for
+   editorial, technical and brand work, with a short list of sizes.
 3. Layout. Two ASCII wireframes of the main screen, pick one and say why.
-4. One memorable element.
+4. One memorable element rooted in the subject, alive when interactive (a
+   playable mini-product on its own key line, a live palette switcher, a day
+   strip, data drawn as leaf veins or wet-stone bands, or a choreographed logo
+   reveal).
 
 If the plan would suit any other app in the category, change it.
 
@@ -61,7 +68,12 @@ If the plan would suit any other app in the category, change it.
   (or `light-dark()`).
 - Bright brand or status fills (gold, teal, coral, amber) get a darker `-ink`
   shade for text so copy still passes 4.5 to 1.
-- Flat fills, no gradients. Shadows only on floating things (dialogs, sheets).
+- Flat fills for utility apps and chrome, never generic gradient washes. Reserve
+  shadows for floating things (dialogs, sheets) and deliberate depth (framed
+  hero viewports, tactile keycaps).
+- Editorial, brand and expressive sites may add material craft that fits the
+  metaphor, such as subtle SVG grain, incised hairline seams, layered horizon
+  silhouettes, stitched dashed rules or full-bleed colour-blocked bands.
 - Red only for reject, delete and shortage.
 - Never colour alone. Pair it with a word or shape.
 - Dark mode keeps the same meanings.
@@ -88,7 +100,11 @@ Example palettes show the method. Never copy one into another product.
   self-hosted fonts (`font-display: swap`).
 - The one number that matters is huge (a 92 px timer beside 18 px labels).
 - Tabular figures wherever numbers align or tick.
-- SVG icons in one style, all solid or all outline. No emoji.
+- SVG icons in one consistent style across a product, all solid, all outline, or
+  brand duotone (one accent fill with a crisp outline). No emoji.
+- Pair Latin faces with CJK fallbacks whenever CJK copy appears, and support a
+  scaled type step when a user role needs larger text (such as 1.125× with
+  nothing below 14 px).
 - Visible keyboard focus everywhere (`3px solid` outline with offset), and
   `@media (prefers-reduced-motion: reduce)` turns transitions off.
 
@@ -98,8 +114,15 @@ Example palettes show the method. Never copy one into another product.
   or a heading, then a 1 px hairline divider, then a subtle tonal shift. Reserve
   colour for live state or the single primary action.
 - The main action or live state fills most of the first screen.
-- The user's own data is the picture, such as a day as a coloured bar or stock
-  as real lengths.
+- The user's own data is the picture, such as a day as a coloured bar, stock as
+  real lengths, or commit history as leaf veins or wet-stone bands.
+- Websites and landing pages alternate full-width colour-blocked bands (deep
+  brand dark, paper, soft tint, one single accent CTA band) with one repeated
+  primary action.
+- Use fluid layout (`expand: "fill"`, `max-width` container, container queries
+  or wrapping grids) for web pages, with a dedicated phone artboard beside the
+  desktop page. Keep fixed frames for phone apps, desktop shells, terminals,
+  posters and print.
 - One filled primary button per view.
 - What needs the user comes first, with a count ("3 waiting for you").
 - One screen that changes state beats several screens.
@@ -113,6 +136,9 @@ Example palettes show the method. Never copy one into another product.
   never "Submit" or "OK".
 - A blocked button says what is left ("2 costs left").
 - Use the users' names for things, not the code's.
+- Mark missing real facts visibly (`[Phone and WhatsApp]`, `[date]`,
+  `[ONE LINE FROM YOU]`) and use dashed placeholder slots or `data-picture-slot`
+  for real photos, logos or future reviews. Never invent stats or lorem ipsum.
 - No sentences that explain the screen, no hint rows and no format notes such as
   "YYYY-MM-DD". Use a control that cannot be filled in wrongly, a clearer label or
   a placeholder.
@@ -139,7 +165,9 @@ Terminal apps add a keys screen, a hint line with only the keys that matter
 now, and a small-window layout around 60 by 16.
 
 Use realistic local data with sums and dates consistent across boards. No lorem
-ipsum.
+ipsum. When invented sample names sit beside real aggregate totals, say so in a
+canvas sticky note. Expose optional empty slots (such as a reviews block hidden
+until real reviews exist) through a `data-props` boolean toggle.
 
 ## Declutter
 
@@ -154,28 +182,39 @@ Look for these first.
 - Several dialogs for one decision (merge them)
 - Tables cut off at normal width, too many decimals
 
-Show Before and After side by side at the same size. Keep the workflow unless
-asked. List anything removed that someone might miss.
+Show Before and After side by side at the same size in the same row, or in one
+wide comparison board (`<dc-import>` for the live new screen beside the captured
+screenshot). For screenshot audits, pair each numbered finding with its
+screenshot and concrete fix. Keep the workflow unless asked. List anything
+removed that someone might miss.
 
 ## Logo
 
 - One idea from the name or what the product does, in one or two flat shapes. If
   it takes explaining, drop it.
 - When the company has a logo already, look at it first and stay related.
-- Offer two or three different ideas as small sketches before finishing one.
+- Offer 3 to 9 distinct named concepts on separate boards before finishing one.
+  Each concept board shows the primary lockup and tagline above a 4-panel proof
+  strip (reversed on dark, on brand accent, monochrome black on light, and 64,
+  32 and 16 px scale).
 - Draw it in black first, then add at most two colours. No gradients, thin lines,
   faces or detail that disappears.
-- Look at it at 16, 32 and 256 px, on light and on dark, beside other app icons.
+- Include a scale and app-icon board testing rounded tiles (180, 96 and 48 px on
+  brand and white) beside transparent marks at 128, 64, 32 and 16 px. Record key
+  geometric ratios in a canvas note when construction matters.
 - One SVG is the source. PNG, ICO and favicon are exported from it. When one is
   chosen, delete the others.
 
 ## Posters and print
 
-Build posters, flyers and infographics as Open Artifacts `design` artboards and
-export PNG or PDF at print resolution.
+Build posters, flyers, brochures and infographics as Open Artifacts `design`
+artboards and export PNG or PDF at print resolution.
 
 - Plan page size (A0 to A4, 1080×1080, 1080×1350, 1080×1920 or custom),
   orientation, viewing distance, one takeaway and print versus screen.
+- For multi-page brochures or print sheets, fix page geometry in `mm` and `pt`
+  with a `-3 mm` `.bleed` layer for edge-touching fills so screen preview, web
+  PDF and print PDF share one layout without reflow.
 - Use one dominant focal element, 2 to 3 columns for posters, margins of 5 to
   8% of the short edge and consistent gutters.
 - Read order is title, main message, 3 to 5 sections, conclusion and source.
@@ -187,14 +226,35 @@ export PNG or PDF at print resolution.
 
 - Build UI boards and print pieces as Open Artifacts `design` artboards
   (`.dc.html`), or `slides` for decks.
-- Phone boards 390 by 844, desktop 1280 by 800.
-- One page per area (App, Setup, Notifications, Icon and look).
-- Title each board by its state or point ("Day, tap anything to fix it").
-- An early kit board holds colours with meanings, buttons, status, fields and
-  dialogs.
-- Make the main screen interactive when touch or motion is the idea.
-- Animate only in response to an action, 0.2 to 0.3 s, respecting reduced
-  motion.
+- Phone app boards 390 by 844 (`radius: 36`, no fake status bar or keyboard),
+  desktop 1280 by 800 (or 1366 by 728), web pages 1280 wide (`expand: "fill"`)
+  paired with a 390 wide phone board.
+- Keep small sets (up to about 18 boards) on one page laid out in horizontal
+  rows by flow or device (80 px between boards, 120 px+ between rows), each row
+  headed by a `title1` canvas note and optional gray sticky notes beside a row
+  for design rules or data disclaimers. Split large sets into named `pages` by
+  area or role (App, Past, Setup, Dialogs, Kit and messages), or one page per
+  visual direction.
+- Title each board by its state, point or interaction ("Day, tap anything to fix
+  it", "Setup, try it with Tab and Enter", "Home, drive it with the keys on its
+  line", "Before, Project Requests").
+- Wire navigation, tabs, list rows and CTAs to sibling artboards with real
+  `<a href="Board.dc.html">` links so Play mode works as a clickable prototype.
+- Set `is_interactive: true` and build live `DCLogic` state on key screens
+  (expanding active rows, keyboard-driven setup steps, playable mini-products,
+  hover-highlighted data graphics, or live palette switching). Use real
+  `<button>`, `<a href>` and `<input>` elements so keyboard navigation works
+  inside the wireframe.
+- Include an early kit board (`Kit` or `Look`) holding named colours with
+  meanings, button hierarchy and states, status badges, fields with inline error
+  state, view switchers, a real list row and the type scale.
+- Open `<script type="text/x-dc">` with a short `// INTENT:` comment stating the
+  interaction or data rule, and put artboard-wide switches in `data-props` rather
+  than building fake controls into the UI.
+- Animate UI controls only in response to an action (0.2 to 0.3 s). Brand heroes
+  may include one choreographed SVG reveal or interactive canvas moment, provided
+  `@media (prefers-reduced-motion: reduce)` leaves the resting state complete
+  and halts script loops and timers.
 
 ## Check
 
@@ -202,6 +262,8 @@ export PNG or PDF at print resolution.
 - Text contrast is at least 4.5 to 1.
 - Nothing clipped or overlapping, long names included.
 - The same data tells the same story on every board.
+- Every sibling link resolves, interactive controls respond to mouse and
+  keyboard, and reduced motion leaves every animated hero in its finished state.
 - Every rule above holds on every board.
 - Run Open Artifacts `check` and inspect `snapshot` (or exported images) for
   every artboard or slide.
