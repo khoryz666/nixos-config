@@ -66,6 +66,7 @@ in
   # because logins wait for that too, but not for a connection.
   systemd.services.greetd.serviceConfig.Type = lib.mkForce "simple";
   systemd.services.NetworkManager.serviceConfig.Type = "exec";
+  security.rtkit.enable = true; # realtime audio scheduling for PipeWire
   services.pipewire = { enable = true; pulse.enable = true; };
   services.gvfs.enable = true; # trash and network places in Luciole; udisks2 for the USB plugin
 
