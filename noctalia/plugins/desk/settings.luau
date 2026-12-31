@@ -80,7 +80,12 @@ local function draw()
 end
 k = kit.new(draw)
 
-function onOpen()
+function onOpen(context)
+  local idx = tonumber(context)
+  if idx and settings.groups[idx] then
+    group = idx
+    k:focus("group" .. group)
+  end
   draw()
   loadValues()
 end
