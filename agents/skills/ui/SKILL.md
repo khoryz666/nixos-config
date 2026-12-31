@@ -24,7 +24,8 @@ the design.
 
 ## Plan
 
-Half a page, before any screen.
+Half a page, before any screen. Pick the register that fits the product (see
+`references/patterns.md` in this skill's directory for concrete archetypes).
 
 1. Colours by meaning. Name what each stands for, then pick the hex.
 2. Type. One family, the list of sizes.
@@ -37,7 +38,10 @@ If the plan would suit any other app in the category, change it.
 
 - One colour per core concept or action level, used for that everywhere.
 - One ink, one muted ink, one ground, one surface, all tinted slightly toward
-  the brand hue.
+  the brand hue. Pair every coloured surface with an explicit `--on-*` ink token
+  (or `light-dark()`).
+- Bright brand or status fills (gold, teal, coral, amber) get a darker `-ink`
+  shade for text so copy still passes 4.5 to 1.
 - Flat fills, no gradients. Shadows only on floating things (dialogs, sheets).
 - Red only for reject, delete and shortage.
 - Never colour alone. Pair it with a word or shape.
@@ -60,13 +64,20 @@ Example palettes show the method. Never copy one into another product.
 | Radius | tiles 22, bars and inputs 12, chips 6 px | cards 10, buttons 8, dialogs 14 px |
 | Targets | 44 px, main actions 48 px+ | buttons 36 to 40 px |
 
-- Hierarchy from weight and size, in few steps.
+- Hierarchy from weight and size, in few steps. Use fluid `clamp()` display
+  headings (`text-wrap: balance`) and `rem` body sizes on the web, with
+  self-hosted fonts (`font-display: swap`).
 - The one number that matters is huge (a 92 px timer beside 18 px labels).
 - Tabular figures wherever numbers align or tick.
 - SVG icons in one style, all solid or all outline. No emoji.
+- Visible keyboard focus everywhere (`3px solid` outline with offset), and
+  `@media (prefers-reduced-motion: reduce)` turns transitions off.
 
 ## Layout
 
+- Restraint ladder. Before adding a box, card, badge or colour, try whitespace
+  or a heading, then a 1 px hairline divider, then a subtle tonal shift. Reserve
+  colour for live state or the single primary action.
 - The main action or live state fills most of the first screen.
 - The user's own data is the picture, such as a day as a coloured bar or stock
   as real lengths.
@@ -157,6 +168,8 @@ asked. List anything removed that someone might miss.
 - Nothing clipped or overlapping, long names included.
 - The same data tells the same story on every board.
 - Every rule above holds on every board.
+- For real web UIs, verify live with Playwright MCP at desktop (`1280x800`) and
+  phone (`390x844`), in light and dark mode, checking overflow and keyboard focus.
 - One more thing could be removed. Remove it.
 
 Hand over with one or two sentences on the main idea, plus any decision the
