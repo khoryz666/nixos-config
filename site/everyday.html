@@ -73,14 +73,19 @@
 </section>
 <section>
 <h3>Restore a backup after a fresh install</h3>
-<pre>sudo mount -m /dev/disk/by-label/backup /mnt/backup
-sudo restic -r /mnt/backup/restic restore latest \
-  --target /</pre>
+<p>Choose <strong>Setup</strong>, then <strong>Your files</strong>. Plug in the backup drive, type its password and pick a copy. Files that are on the laptop already stay as they are. The system itself comes from GitHub.</p>
+</section>
+<section>
+<h3>Use the phone from the laptop</h3>
+<div>
+<p>Install KDE Connect on the phone, put both on the same Wi-Fi and choose <strong>Phone</strong> to pair them. The phone's notices then show here.</p>
+<p>Press <kbd>Win</kbd> and type <code>phone</code> to ring it, send it a file or copied text, or open its files.</p>
+</div>
 </section>
 <section>
 <h3>Set up a Google Pixel</h3>
 <div>
-<p>Choose <strong>Set up phone</strong>. It changes the settings, removes and installs apps, then goes through what is left to do by hand. It gets the newest lists from GitHub first. It needs USB debugging on the phone.</p>
+<p>Choose <strong>Set up phone</strong>. It changes the settings, removes and installs apps, says which are missing, then goes through what is left to do by hand. It gets the newest lists from GitHub first. It needs USB debugging on the phone.</p>
 <p>The lists are in <code>~/Documents/android-config</code>. <a href="https://github.com/khoryz666/android-config">Its page</a> says how to prepare the phone and change them.</p>
 </div>
 </section>

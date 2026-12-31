@@ -8,7 +8,7 @@ A keyboard driven Linux laptop with nothing to memorise, kept in one Git reposit
 
 ## Change something
 
-Edit `~/nixos-config`, then press **Win+S**. Make one change per save, so each one is easy to undo. To try a change without keeping it, choose **Try until restart**.
+Edit `~/nixos-config`, then press **Win+S**. Make one change per save, so each one is easy to undo. To try a change without keeping it, choose **Try until restart**. To try it in a window first, run `nix run ~/nixos-config#vm`. That is a small copy of this desktop, new at each start, which borrows the programs of this laptop and fetches others only when you open them. The password is `changeme`.
 
 | To change | Edit |
 |---|---|
@@ -23,10 +23,11 @@ Edit `~/nixos-config`, then press **Win+S**. Make one change per save, so each o
 | wallpaper and desktop colours | `wallpaper` in `modules/home.nix`, which links to the Windows 11 ones, and `[theme]` in `noctalia/config.toml`. The colours come from the picture. Light by day and dark by night: `mode` |
 | the day and night logo | `logo/`. Shown as your picture in the control centre and on the login screen |
 | boot, users, sound, power | `modules/system.nix` |
+| what the trial window has | `modules/vm.nix` |
 | Chinese input and fonts | `modules/chinese.nix` |
 | ThinkPad model, snapshots, disk layout | `modules/laptop.nix`, `modules/disk.nix` |
 | commands behind the panels | `bin/` |
-| the phone: its apps and settings | [android-config](https://github.com/khoryz666/android-config), which Settings > Set up phone fetches and runs |
+| the phone: its apps and settings | [android-config](https://github.com/khoryz666/android-config), which Settings > Set up phone fetches and runs. What Open does with it is in `bin/phone.sh` |
 | AI tools | `agents/` (shared skills, rules, MCP and policy) and `opencode/` (OpenCode settings). See `agents/README.md` |
 | the website | `site/`. It goes online with each push |
 
@@ -75,6 +76,7 @@ save status | jq        # Save, the bar and History
 settings values | jq    # Settings
 setup status            # Setup
 bt list | jq            # Bluetooth devices in Open
+phone list | jq         # the phone in Open
 save log                # why the last save stopped
 ```
 
