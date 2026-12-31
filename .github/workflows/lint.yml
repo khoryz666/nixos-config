@@ -36,6 +36,14 @@ jobs:
         run: bash tests/usb.sh
       - name: test day-night theme switching
         run: bash tests/day-night.sh
+      - name: check desk Luau plugins
+        run: |
+          nix shell --inputs-from . nixpkgs#luau -c bash -c '
+            cd noctalia/plugins
+            mapfile -t files < <(find desk -name "*.luau" | sort)
+            for f in "${files[@]}"; do luau-compile --null "$f"; done
+            luau-analyze "${files[@]}"
+          '
       - name: check the flake
         run: nix flake check --no-build
 

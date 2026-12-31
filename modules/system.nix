@@ -131,7 +131,7 @@ in
   # sent, and take the keys or the panels away. bin/save.sh reads the "broken:" line.
   system.checks = [
     (pkgs.runCommand "desktop-config" {
-      nativeBuildInputs = [ config.programs.niri.package config.programs.noctalia.package pkgs.luau ];
+      nativeBuildInputs = [ config.programs.niri.package config.programs.noctalia.package config.programs.luciole.package pkgs.luau ];
     } ''
       broken() { echo "broken: $1"; exit 1; }
       export HOME=$TMPDIR
@@ -141,12 +141,20 @@ in
       noctalia config validate ${../noctalia/config.toml} > out 2>&1 || { cat out
         msg=$(sed -nE 's/^ERROR [^:]*:([0-9]+):[0-9]+: /\1: /p' out | head -n1)
         broken "noctalia/config.toml:''${msg:-0: $(grep -m1 -E '\S' out || echo 'invalid config')}"; }
+      luciole config validate ${../luciole/config.toml} > out 2>&1 || { cat out
+        msg=$(sed -nE 's/^luciole: [^:]*:([0-9]+):[0-9]+: /\1: /p' out | head -n1)
+        broken "luciole/config.toml:''${msg:-0: $(grep -m1 -E '\S' out || echo 'invalid config')}"; }
       cd ${../noctalia/plugins}
-      for file in $(find * -name '*.luau'); do
+      files=$(find * -name '*.luau')
+      for file in $files; do
         luau-compile --null "$file" > $TMPDIR/out 2>&1 || { cat $TMPDIR/out
           msg=$(sed -nE 's/^(\.\/)?([^(]*)\(([0-9]+),[0-9]+\): /\2:\3: /p' $TMPDIR/out | head -n1)
           broken "noctalia/plugins/''${msg:-$file:0: $(grep -m1 -E '\S' $TMPDIR/out || echo 'compile error')}"; }
       done
+      # Catches undefined globals and scope errors that luau-compile allows.
+      luau-analyze $files > $TMPDIR/out 2>&1 || { cat $TMPDIR/out
+        msg=$(sed -nE 's/^(\.\/)?([^(]*)\(([0-9]+),[0-9]+\): /\2:\3: /p' $TMPDIR/out | head -n1)
+        broken "noctalia/plugins/''${msg:-desk/plugin.toml:0: $(grep -m1 -E '\S' $TMPDIR/out || echo 'analysis error')}"; }
       touch $out
     '')
   ];
