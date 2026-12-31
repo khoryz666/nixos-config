@@ -1,0 +1,150 @@
+# Helix theme derived from the wallpaper by Noctalia.
+# Uses wallpaper-derived terminal_normal_* hues for syntax, diffs and diagnostics
+# so both light and dark modes keep >= 4.5:1 contrast.
+
+# Syntax highlighting
+"attribute" = { fg = "blue", modifiers = ["bold"] }
+
+"type" = "blue"
+"type.enum.variant" = "cyan"
+
+"constructor" = "cyan"
+
+"constant" = "magenta"
+"constant.character" = "green"
+"constant.character.escape" = "magenta"
+
+"string" = "green"
+"string.regexp" = "magenta"
+"string.special" = "green"
+"string.special.symbol" = "cyan"
+"string.special.path" = { fg = "cyan", underline = { color = "cyan", style = "line" } }
+
+"path" = { fg = "cyan", underline = { color = "cyan", style = "line" } }
+
+"comment" = { fg = "onSurfaceVariant", modifiers = ["italic"] }
+
+"variable" = "onSurface"
+"variable.builtin" = "cyan"
+"variable.parameter" = { fg = "onSurfaceVariant", modifiers = ["italic"] }
+"variable.other.member" = "blue"
+
+"label" = "cyan"
+
+"punctuation" = "onSurfaceVariant"
+
+"keyword" = { fg = "blue", modifiers = ["bold"] }
+"keyword.control.conditional" = { fg = "magenta", modifiers = ["italic", "bold"] }
+
+"operator" = { fg = "onSurface", modifiers = ["bold"] }
+
+"function" = "cyan"
+"function.macro" = "magenta"
+
+"tag" = "blue"
+
+"namespace" = { fg = "cyan", modifiers = ["italic"] }
+
+"special" = "magenta"
+
+"markup.heading" = { fg = "blue", modifiers = ["bold"] }
+"markup.list" = "onSurface"
+"markup.bold" = { fg = "onSurface", modifiers = ["bold"] }
+"markup.italic" = { fg = "onSurface", modifiers = ["italic"] }
+"markup.link.url" = { fg = "cyan", modifiers = ["italic", "underlined"] }
+"markup.link.label" = "blue"
+"markup.raw" = "green"
+"markup.quote" = "onSurfaceVariant"
+
+"diff.plus" = "plus"
+"diff.minus" = "error"
+"diff.delta" = "delta"
+
+# User Interface
+"ui.cursor" = { fg = "onSecondary", bg = "secondary" }
+"ui.cursor.match" = { fg = "onTertiary", bg = "tertiary", modifiers = ["bold"] }
+"ui.cursor.primary" = { fg = "onPrimary", bg = "primary" }
+
+"ui.linenr" = { fg = "onSurfaceVariant" }
+"ui.linenr.selected" = { fg = "blue", modifiers = ["bold"] }
+
+"ui.statusline" = { fg = "onSurface", bg = "surfaceContainerLow" }
+"ui.statusline.inactive" = { fg = "onSurfaceVariant", bg = "surfaceContainerLowest" }
+"ui.statusline.normal" = { fg = "onPrimary", bg = "primary", modifiers = ["bold"] }
+"ui.statusline.insert" = { fg = "onTertiary", bg = "tertiary", modifiers = ["bold"] }
+"ui.statusline.select" = { fg = "onSecondary", bg = "secondary", modifiers = ["bold"] }
+
+"ui.bufferline" = { fg = "onSurfaceVariant", bg = "surfaceContainerLowest" }
+"ui.bufferline.active" = { fg = "onSurface", bg = "surfaceContainer", underline = { color = "primary", style = "line" } }
+"ui.bufferline.background" = { bg = "surfaceContainerLowest" }
+
+"ui.popup" = { fg = "onSurface", bg = "surfaceContainerLow" }
+
+"ui.window" = { fg = "outlineVariant" }
+"ui.help" = { fg = "onSurface", bg = "surfaceContainerLow" }
+
+"ui.text" = { fg = "onBackground" }
+"ui.text.focus" = { fg = "onSurface", bg = "surfaceContainer", modifiers = ["bold"] }
+
+"ui.virtual" = "outline"
+"ui.virtual.ruler" = { bg = "surfaceContainerLow" }
+"ui.virtual.indent-guide" = "outlineVariant"
+"ui.virtual.inlay-hint" = { fg = "onSurfaceVariant", bg = "surfaceContainer", modifiers = ["dim"] }
+"ui.virtual.jump-label" = { fg = "blue", modifiers = ["bold"] }
+
+"ui.menu" = { fg = "onSurface", bg = "surfaceContainer" }
+"ui.menu.selected" = { fg = "onPrimary", bg = "primary", modifiers = ["bold"] }
+
+"ui.selection" = { bg = "primaryContainer", fg = "onPrimaryContainer" }
+
+"ui.highlight" = { bg = "surfaceContainerHighest", modifiers = ["bold"] }
+
+"ui.cursorline" = { bg = "surfaceContainerLowest" }
+"ui.cursorline.primary" = { bg = "surfaceContainerLow" }
+"ui.cursorline.secondary" = { bg = "surfaceContainerLow" }
+
+error = "error"
+warning = "warning"
+info = "info"
+hint = "hint"
+
+"diagnostic.hint" = { underline = { color = "hint", style = "curl" } }
+"diagnostic.info" = { underline = { color = "info", style = "curl" } }
+"diagnostic.warning" = { underline = { color = "warning", style = "curl" } }
+"diagnostic.error" = { underline = { color = "error", style = "curl" } }
+"diagnostic.unnecessary" = { modifiers = ["dim"] }
+
+[palette]
+error = "{{colors.terminal_normal_red.default.hex}}"
+warning = "{{colors.terminal_normal_yellow.default.hex}}"
+info = "{{colors.terminal_normal_cyan.default.hex}}"
+hint = "{{colors.terminal_normal_cyan.default.hex}}"
+plus = "{{colors.terminal_normal_green.default.hex}}"
+delta = "{{colors.terminal_normal_blue.default.hex}}"
+
+blue = "{{colors.terminal_normal_blue.default.hex}}"
+cyan = "{{colors.terminal_normal_cyan.default.hex}}"
+green = "{{colors.terminal_normal_green.default.hex}}"
+magenta = "{{colors.terminal_normal_magenta.default.hex}}"
+
+primary = "{{colors.primary.default.hex}}"
+onPrimary = "{{colors.on_primary.default.hex}}"
+primaryContainer = "{{colors.primary_container.default.hex}}"
+onPrimaryContainer = "{{colors.on_primary_container.default.hex}}"
+
+secondary = "{{colors.secondary.default.hex}}"
+onSecondary = "{{colors.on_secondary.default.hex}}"
+
+tertiary = "{{colors.tertiary.default.hex}}"
+onTertiary = "{{colors.on_tertiary.default.hex}}"
+
+onBackground = "{{colors.on_background.default.hex}}"
+onSurface = "{{colors.on_surface.default.hex}}"
+onSurfaceVariant = "{{colors.on_surface_variant.default.hex}}"
+outline = "{{colors.outline.default.hex}}"
+outlineVariant = "{{colors.outline_variant.default.hex}}"
+
+surfaceContainerLowest = "{{colors.surface_container_lowest.default.hex}}"
+surfaceContainerLow = "{{colors.surface_container_low.default.hex}}"
+surfaceContainer = "{{colors.surface_container.default.hex}}"
+surfaceContainerHighest = "{{colors.surface_container_highest.default.hex}}"

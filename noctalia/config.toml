@@ -147,13 +147,23 @@ terminal_colors = "standard" # red, green and yellow stay what they are, for dif
 mode = "auto" # light from sunrise to sunset at [location], dark at night
 
 [theme.templates]
-builtin_ids = ["gtk3", "gtk4", "helix", "luciole", "niri", "ghostty"]
-community_ids = ["fcitx5", "opencode", "zed"]
+builtin_ids = ["gtk3", "gtk4", "luciole", "niri", "ghostty"]
+community_ids = ["fcitx5", "zed"]
 
-# agy has no template for its terminal app, so this is ours. agy reloads the file live.
+# agy, Helix and OpenCode use our own templates so diffs, diagnostics and syntax
+# keep standard red/green/yellow and AA contrast in both light and dark modes.
 [theme.templates.user.agy]
 input_path = "~/nixos-config/noctalia/templates/agy.json"
 output_path = "~/.gemini/antigravity-cli/themes/noctalia.json"
+
+[theme.templates.user.helix]
+input_path = "~/nixos-config/noctalia/templates/helix.toml"
+output_path = "~/.config/helix/themes/noctalia.toml"
+post_hook = "pkill -USR1 -x 'hx|helix' || true"
+
+[theme.templates.user.opencode]
+input_path = "~/nixos-config/noctalia/templates/opencode.json"
+output_path = "~/.config/opencode/themes/matugen.json"
 
 # The login screen follows the same wallpaper and colours.
 [shell.greeter_sync]

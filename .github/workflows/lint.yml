@@ -56,6 +56,7 @@ jobs:
           python3 -m json.tool opencode/cli.json > /dev/null
           python3 -m json.tool agents/agy.json > /dev/null
           python3 -m json.tool noctalia/templates/agy.json > /dev/null
+          python3 -m json.tool noctalia/templates/opencode.json > /dev/null
 
       - name: compile Python
         run: python3 -m compileall -q agents/skills agents/hooks
