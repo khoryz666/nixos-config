@@ -18,7 +18,7 @@ local k
 local function loadValues()
   run.json({ "settings", "values" }, function(read)
     values = read or {}
-    draw()
+    k.draw()
   end)
 end
 
