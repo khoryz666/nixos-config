@@ -1,0 +1,38 @@
+{
+  "mcp": {
+    "playwright": {
+      "command": [
+        "playwright-mcp",
+        "--headless",
+        "--output-dir",
+        "/tmp/pw-shots"
+      ]
+    }
+  },
+  "permissions": {
+    "external_directory": {
+      "default": "ask",
+      "allow": [
+        "/tmp/*"
+      ]
+    },
+    "read": {
+      "deny": [
+        "**/.ssh/**",
+        "**/.config/gh/**",
+        "**/nixos-config/noctalia-key"
+      ],
+      "ask": [
+        "*.env",
+        "*.env.*"
+      ]
+    },
+    "shell": {
+      "ask": [
+        "git push *",
+        "git reset --hard *",
+        "rm -rf *"
+      ]
+    }
+  }
+}

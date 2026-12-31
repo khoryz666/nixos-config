@@ -1,3 +1,5 @@
 result
 result-*
 *.tmp
+__pycache__/
+*.py[cod]

@@ -27,7 +27,7 @@ Edit `~/nixos-config`, then press **Win+S**. Make one change per save, so each o
 | ThinkPad model, snapshots, disk layout | `modules/laptop.nix`, `modules/disk.nix` |
 | commands behind the panels | `bin/` |
 | the phone: its apps and settings | [android-config](https://github.com/khoryz666/android-config), which Settings > Set up phone fetches and runs |
-| AI tools | `opencode/`, which has its own README |
+| AI tools | `agents/` (shared skills, rules, MCP and policy) and `opencode/` (OpenCode settings). See `agents/README.md` |
 | the website | `site/`. It goes online with each push |
 
 ![Applying a change](docs/change-flow.drawio.svg)

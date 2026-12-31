@@ -35,32 +35,37 @@ jobs:
       - name: check the flake
         run: nix flake check --no-build
 
-  opencode:
+  agents:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: opencode
     steps:
       - uses: actions/checkout@v4
 
+      - name: install Python dependencies for skill selftests
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q python3-defusedxml
+
       - name: validate JSON
         run: |
-          python3 -m json.tool opencode.json > /dev/null
-          python3 -m json.tool cli.json > /dev/null
+          python3 -m json.tool agents/policy.json > /dev/null
+          python3 -m json.tool opencode/opencode.json > /dev/null
+          python3 -m json.tool opencode/cli.json > /dev/null
 
       - name: compile Python
-        run: python3 -m compileall -q skills
+        run: python3 -m compileall -q agents/skills agents/hooks
 
       # playwright-video is left out: it needs browsers and ffmpeg.
-      - name: skill selftests
+      - name: skill and hook selftests
         run: |
-          for t in skills/{android-screenshot,android-video,commit,drawio,lean-search,odt,pdf,pptx,security-review,write,xlsx,zotero}/scripts/selftest.py; do
+          (cd agents/hooks && python3 selftest.py)
+          for t in agents/skills/{android-screenshot,android-video,commit,drawio,lean-search,odt,pdf,pptx,security-review,write,xlsx,zotero}/scripts/selftest.py; do
             (cd "${t%/*}" && python3 selftest.py) || exit 1
           done
 
       - name: check layout
         run: |
-          test -f learned/preferences.md
-          for skill in skills/*/; do
+          test -f agents/AGENTS.md
+          test -f agents/policy.json
+          for skill in agents/skills/*/; do
             test -f "$skill/SKILL.md" || { echo "missing SKILL.md: $skill"; exit 1; }
           done

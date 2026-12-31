@@ -281,7 +281,7 @@ area() {
         luciole/*) echo Files ;;
         git/*) echo Git ;;
         zed/*) echo Zed ;;
-        opencode/*) echo "AI tools" ;;
+        agents/* | opencode/*) echo "AI tools" ;;
         quickemu/*) echo "Virtual machines" ;;
         site/*) echo Website ;;
         bin/*) echo Scripts ;;
