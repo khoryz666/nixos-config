@@ -11,7 +11,7 @@ Shared AI agent configuration for OpenCode and Antigravity (`agy`), kept in the
 | `agents/skills/` | Shared Agent Skills (`SKILL.md` + helper scripts and references). |
 | `agents/policy.json` | Single source of truth for shared MCP servers (`playwright`) and file/shell guardrails. |
 | `agents/hooks/guard.py` | `agy` `PreToolUse` hook enforcing `agents/policy.json`. |
-| `agents/agy.json` | How `agy` looks. The `agy` wrapper in `nushell/config.nu` passes it for each session. Colours come from `noctalia/templates/agy.json`. |
+| `agents/agy.json` | How `agy` looks. The `agy` wrapper in `nushell/config.nu` passes it for each session and sets the `noctalia` colour scheme in agy's own settings. Colours come from `noctalia/templates/agy.json`. |
 | `opencode/opencode.json` | OpenCode-only settings (formatter, compaction, watcher, `opencode-websearch`). |
 | `opencode/cli.json` | OpenCode terminal settings (theme, sessions, tabs, diffs, alerts). |
 | `opencode/env.sh` | Shell environment off NixOS (`EDITOR=hx`). |

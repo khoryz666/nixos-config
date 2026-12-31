@@ -35,8 +35,20 @@ $env.config.datetime_format = { normal: "%Y-%m-%d %H:%M:%S", table: "%Y-%m-%d %H
 # writes its own settings.json (model, trusted folders) and that must stay out of git.
 # Subcommands such as `agy mcp list` get no flag. `^agy` bypasses all of this.
 def --wrapped agy [...rest] {
-  let look = if ($rest | is-empty) or ($rest | first | into string | str starts-with "-") {
+  let session = ($rest | is-empty) or ($rest | first | into string | str starts-with "-")
+  let look = if $session {
     ["--settings" ($nu.home-dir | path join "nixos-config/agents/agy.json")]
   } else { [] }
+  if $session {
+    # --settings rejects custom colour schemes, so the tracked one goes in agy's file.
+    let file = $nu.home-dir | path join ".gemini/antigravity-cli/settings.json"
+    let current = try {
+      if ($file | path exists) { open --raw $file | from json } else { {} }
+    } catch { null }
+    if ($current != null) and ($current.colorScheme? != "noctalia") {
+      mkdir ($file | path dirname)
+      $current | upsert colorScheme "noctalia" | to json | save -f $file
+    }
+  }
   ^agy ...$look ...$rest
 }
