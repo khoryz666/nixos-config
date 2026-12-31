@@ -1,25 +1,20 @@
 # Preferences
 
-Curated and public-safe. The agent may propose edits; review them before
-committing.
-
 ## Working style
-- Be direct and concise. Skip praise, filler and restating the request.
-- Prefer the smallest working change. No speculative abstractions or options.
-- Ask before adding a dependency or rewriting unrelated code.
-- Run the project's formatter, linter and narrowest test before calling work done.
+- Direct and concise. Skip praise, filler and restating the request.
+- Smallest working change. No speculative abstractions or options.
+- Ask before adding dependencies or rewriting unrelated code.
+- Run the formatter, linter and narrowest test before finishing.
 
 ## Stack
-- Rust, TypeScript/JavaScript, Python, Nix, Podman/Docker.
-- Linux; bash and Python for repository scripts.
+- Rust, TypeScript/JavaScript, Python, Nix, Podman/Docker, Linux (bash/Python scripts).
 
-## Writing
-- Every visible sentence follows the `write` skill: short, concrete, no AI
-  filler, no colons or semicolons in prose.
-- Reports stay formal academic, citations preserved, no first person,
-  sentences from the report templates.
+## Output
+- Use compact tables for multi-item findings, comparisons or file lists.
+- Keep lists flat (no nested bullets), one short line per item, blank lines between sections.
+- Follow the `write` skill in prose, short and concrete, no AI filler, no colons or semicolons.
+- Academic reports stay formal, third person, citations kept, using `write` templates.
 
 ## Safety
-- Never commit secrets, `.env`, service passwords, memory, session logs or client
-  data.
+- Never commit secrets, `.env`, passwords, memory, session logs or client data.
 - Ask before destructive git or filesystem commands.
