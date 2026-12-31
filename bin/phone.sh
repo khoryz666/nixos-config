@@ -253,6 +253,7 @@ pair() {
     if [ -n "$list" ]; then
         read -r id name <<< "$list"
         id=$(about "$id" battery charge)
+        [[ "$id" =~ ^[0-9]+$ ]] || id=""
         echo "$name is connected.${id:+ Battery $id%.}"
         gum confirm --default=false "Pair another phone?" || return 0
     fi

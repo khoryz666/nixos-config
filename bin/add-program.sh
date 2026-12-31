@@ -37,9 +37,10 @@ case "${1:-}" in
         ;;
     search)
         [ -s "$index" ] || { echo '{"ready": false, "found": []}'; exit 0; }
+        q=${2:-}
         # Exact name, then names that start with it, then the rest. Shorter
         # names first, because the plain program beats its plugins.
-        awk -F '\t' -v q="${2,,}" '
+        awk -F '\t' -v q="${q,,}" '
             BEGIN { if (q == "") exit }
             { name = tolower($1) }
             name == q { print 0 "\t" length(name) "\t" $0; next }
