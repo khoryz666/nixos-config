@@ -50,6 +50,7 @@ in
     "niri/config.kdl"
     "ghostty/config"
     "noctalia/config.toml"
+    "noctalia/palettes/Hongye.json"
     "luciole/config.toml"
     "zed/settings.json"
     "zed/keymap.json"

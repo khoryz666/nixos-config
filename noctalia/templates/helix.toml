@@ -68,10 +68,10 @@
 "ui.linenr" = { fg = "onSurfaceVariant" }
 "ui.linenr.selected" = { fg = "blue", modifiers = ["bold"] }
 
-"ui.statusline" = { fg = "onSurface", bg = "surfaceContainerLow" }
+"ui.statusline" = { fg = "onSurface", bg = "surfaceContainerLowest" }
 "ui.statusline.inactive" = { fg = "onSurfaceVariant", bg = "surfaceContainerLowest" }
-"ui.statusline.normal" = { fg = "onPrimary", bg = "primary", modifiers = ["bold"] }
-"ui.statusline.insert" = { fg = "onTertiary", bg = "tertiary", modifiers = ["bold"] }
+"ui.statusline.normal" = { fg = "onSurface", bg = "surfaceContainerLow", modifiers = ["bold"] }
+"ui.statusline.insert" = { fg = "onPrimary", bg = "primary", modifiers = ["bold"] }
 "ui.statusline.select" = { fg = "onSecondary", bg = "secondary", modifiers = ["bold"] }
 
 "ui.bufferline" = { fg = "onSurfaceVariant", bg = "surfaceContainerLowest" }

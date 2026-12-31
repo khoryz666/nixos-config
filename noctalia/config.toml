@@ -136,14 +136,14 @@ shortcut = "o"
 [bluetooth]
 connect_when_enabled = true
 
-# Colours come from the wallpaper, the light one by day and the dark one by night,
-# for the shell and for every app below.
-# INTENT: quiet luxury. One strong colour, the wallpaper's blue, on pale blue or true black.
+# Colours come from palettes/Hongye.json (Morning Paper by day, Sumi Ink by night),
+# linked by modules/home.nix for the shell and every app below.
+# INTENT: ThinkPad ink, IBM Plex and one vermilion seal from logo/*.svg.
 [theme]
-source = "wallpaper"
-wallpaper_scheme = "faithful" # "soft" is the same blue, muted
-pure_black_dark = true
-terminal_colors = "standard" # red, green and yellow stay what they are, for diffs
+source = "custom"
+custom_palette = "Hongye"
+pure_black_dark = false
+terminal_colors = "palette" # semantic red, green and yellow are tuned in Hongye.json
 mode = "auto" # light from sunrise to sunset at [location], dark at night
 
 [theme.templates]
