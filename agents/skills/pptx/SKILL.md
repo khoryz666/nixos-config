@@ -1,6 +1,6 @@
 ---
 name: pptx
-description: "Use whenever a .pptx or .potx file is involved as input or output: creating decks or presentations, reading or extracting slide text, editing or updating decks, combining or splitting slides, templates, layouts, speaker notes or comments. Trigger on \"deck\", \"slides\", \"presentation\" or a .pptx/.potx filename."
+description: "Use when editing, reading or templating an existing .pptx or .potx file, or when the user explicitly asks for a raw scripted .pptx file. New designed presentations and slide decks use Open Artifacts slides with the ui skill and export to .pptx from there."
 ---
 
 # pptx
@@ -9,7 +9,8 @@ Words follow the `write` skill. Paths are relative to this skill's directory.
 
 | Task | Approach |
 |---|---|
-| Create | `pptxgenjs` script, built as a structured deck |
+| Create a designed deck | Open Artifacts `slides` with the `ui` skill, then export `.pptx` |
+| Create a raw or plain `.pptx` file | `pptxgenjs` script, built as a structured deck |
 | Edit or fill a template | unpack, edit `ppt/slides/slideN.xml`, zip |
 | Read | `python scripts/slide_text.py deck.pptx` |
 
@@ -129,7 +130,9 @@ python scripts/office/validate.py out.pptx --original deck.pptx
 
 ## Design
 
-Plain black and white unless the user or template says otherwise.
+New decks that need visual design belong in Open Artifacts `slides` with the
+`ui` skill. Direct `pptxgenjs` decks stay plain black and white unless the user
+or template says otherwise.
 
 - White background, black text, greys for secondary text, rules and gridlines.
 - One accent colour at most, used only where it aids reading, such as the key

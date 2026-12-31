@@ -63,11 +63,11 @@ install the Python/npm packages listed under Prerequisites.
 
 | Skill | Does |
 |---|---|
-| `write` | Voice and look for everything the user reads. Plain black and white, diagrams over prose, varied sentence length, report voice and sentence templates in `references/` |
+| `write` | Voice for everything the user reads, and plain black-and-white look for plain formats (`odt`, `pdf`, `drawio`, docs, reports) |
 | `commit` | Small one-line Conventional Commits gated on checks, review feedback applied one item at a time |
 | `security-review` | Read-only review of secrets, data flow, files, auth, dependencies and LLM risks |
-| `drawio` | Box-and-arrow diagrams, mockups, posters and infographics, `.drawio.svg` for markdown |
-| `ui` | Wireframes, design boards and cross-project UI grammar (`references/patterns.md`), decluttering screens, Playwright MCP checks |
+| `drawio` | Plain technical diagrams (architecture, ERDs, flowcharts, sequence, class, state), `.drawio.svg` for markdown |
+| `ui` | Visual design via Open Artifacts (app UIs, prototypes, posters, flyers, infographics, visual decks, design systems), cross-project grammar (`references/patterns.md`), decluttering screens, Playwright checks |
 | `zotero` | Audit a Zotero library against a report's citations, write JavaScript for edits |
 | `playwright-screenshot` | Drive a web app with Playwright MCP or Python `pwkit.py`, take screenshots, prove a fix before and after |
 | `playwright-video` | Captioned demo videos with one clip per role, joined with ffmpeg |
@@ -78,8 +78,8 @@ install the Python/npm packages listed under Prerequisites.
 | `release` | Version, changelog, tag and a check of the download, also private source with public downloads |
 | `research` | Find high-quality sources and file them in Zotero by question, each with its PDF and what to read, or answer a question from them |
 | `lean-search` | Find the exact code to change in a large repo with grep-style search, reading few tokens |
-| `pdf` | Extract, merge, split, watermark, create, fill forms and OCR PDFs |
-| `pptx` | Create, read, edit and template plain monochrome PowerPoint decks |
+| `pdf` | Extract, merge, split, watermark, create plain PDFs, fill forms and OCR PDFs |
+| `pptx` | Edit, read and template existing `.pptx`/`.potx` files, or script raw `.pptx` files (new designed decks use Open Artifacts `slides`) |
 | `xlsx` | Create, read, edit and recalculate spreadsheets |
 
 ## Add a skill

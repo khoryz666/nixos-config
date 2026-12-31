@@ -1,11 +1,10 @@
-"""Write a .drawio file from Python with absolute coordinates (posters, infographics).
+"""Write a .drawio file from Python with absolute coordinates (technical diagrams).
 
-    d = Diagram("poster", 2245, 3179, font="Inter")
-    title = d.text(80, 60, 2085, 160, "<b>Title</b>", size=96)
-    a = d.box(80, 300, 600, 300, "Method", fill="#F5F5F5")
-    b = d.box(760, 300, 600, 300, "Result")
-    d.arrow(a, b, label="feeds")
-    d.save("poster.drawio")
+    d = Diagram("architecture", 1600, 900, font="Helvetica")
+    a = d.box(80, 120, 260, 120, "API", fill="#F5F5F5")
+    b = d.box(440, 120, 260, 120, "Worker")
+    d.arrow(a, b, label="jobs")
+    d.save("architecture.drawio")
 
 Every method returns the cell id; labels are HTML.
 """

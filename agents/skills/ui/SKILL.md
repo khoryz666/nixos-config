@@ -1,16 +1,35 @@
 ---
 name: ui
 description: >-
-  Design solid, clean UI wireframes and boards for phone, desktop or terminal
-  apps, new or redesigned, and declutter existing screens. Use for UI, UX,
-  wireframes, mockups, screens, design boards, logos, app icons or "make this
-  cleaner".
+  Design UI screens, prototypes, design systems, posters, flyers, infographics,
+  visual slide decks and logos with Open Artifacts, or declutter existing
+  screens. Use for UI, UX, wireframes, mockups, screens, design boards, posters,
+  flyers, infographics, visual decks, logos, app icons or "make this cleaner".
 ---
 
 # ui
 
 Labels and copy follow the `write` skill. The current request wins over
 anything below.
+
+## Delivery
+
+Deliver visual design work as interactive Open Artifacts so the user can view,
+edit, comment and export (PNG, JPEG, PDF, PPTX, HTML) regardless of model.
+
+| Deliverable | Open Artifacts type |
+|---|---|
+| App UIs, mockups, clickable prototypes, landing pages, design boards | `design` |
+| Posters, flyers, social graphics, infographics | `design` |
+| Reusable brand tokens, typography, component kits | `design-system` |
+| Designed presentations, pitch decks, talk slides | `slides` |
+| Interactive HTML widgets, calculators, explainers | `page` |
+| Animated product demos, promos, short explainers | `motion` |
+
+Apply this skill's colour, type, layout, copy and state rules inside the chosen
+Open Artifacts type, and reuse an existing `design-system` artifact when one
+fits. Keep `odt`, `drawio` technical diagrams and `pdf` documents plain and
+outside Open Artifacts.
 
 ## Brief
 
@@ -150,8 +169,24 @@ asked. List anything removed that someone might miss.
 - One SVG is the source. PNG, ICO and favicon are exported from it. When one is
   chosen, delete the others.
 
+## Posters and print
+
+Build posters, flyers and infographics as Open Artifacts `design` artboards and
+export PNG or PDF at print resolution.
+
+- Plan page size (A0 to A4, 1080×1080, 1080×1350, 1080×1920 or custom),
+  orientation, viewing distance, one takeaway and print versus screen.
+- Use one dominant focal element, 2 to 3 columns for posters, margins of 5 to
+  8% of the short edge and consistent gutters.
+- Read order is title, main message, 3 to 5 sections, conclusion and source.
+  Cut text before shrinking type.
+- Pass 4.5 to 1 contrast, keep body readable at the target distance and label
+  every chart with title, units and source.
+
 ## Canvas
 
+- Build UI boards and print pieces as Open Artifacts `design` artboards
+  (`.dc.html`), or `slides` for decks.
 - Phone boards 390 by 844, desktop 1280 by 800.
 - One page per area (App, Setup, Notifications, Icon and look).
 - Title each board by its state or point ("Day, tap anything to fix it").
@@ -168,6 +203,8 @@ asked. List anything removed that someone might miss.
 - Nothing clipped or overlapping, long names included.
 - The same data tells the same story on every board.
 - Every rule above holds on every board.
+- Run Open Artifacts `check` and inspect `snapshot` (or exported images) for
+  every artboard or slide.
 - For real web UIs, verify live with Playwright MCP at desktop (`1280x800`) and
   phone (`390x844`), in light and dark mode, checking overflow and keyboard focus.
 - One more thing could be removed. Remove it.

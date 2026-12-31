@@ -8,9 +8,12 @@ description: >-
 
 # write
 
-Covers everything the user reads: chat, READMEs, docs, reports, slides and
-notes. A loaded format skill (`odt`, `pptx`, `xlsx`, `pdf`, `drawio`) owns
-file mechanics. This skill owns the words and the look.
+Covers everything the user reads, including chat, READMEs, docs, reports,
+slides and notes. A loaded format skill (`odt`, `pptx`, `xlsx`, `pdf`, `drawio`)
+owns file mechanics. This skill owns the words everywhere and the plain
+black-and-white look for plain formats (`odt`, `pdf`, `drawio`, docs and
+reports). Visual design deliverables (UI, posters, designed decks) take their
+look from the `ui` skill and Open Artifacts.
 
 ## Output
 

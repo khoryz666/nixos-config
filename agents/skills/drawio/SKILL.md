@@ -1,9 +1,10 @@
 ---
 name: drawio
 description: >-
-  Create or edit draw.io diagrams, mockups, posters and infographics; export to
-  .drawio, PNG, SVG or PDF. Use for draw.io/.drawio, flowcharts, architecture,
-  ER/sequence/class, wireframes, posters, infographics or visual summaries.
+  Create or edit plain draw.io technical diagrams (system architecture, ERDs,
+  flowcharts, sequence, class, state, network) and export to .drawio, PNG, SVG
+  or PDF. Use for draw.io/.drawio and technical diagrams that show concepts
+  clearly. Not for posters, infographics, UI mockups or styled graphics.
 ---
 
 # drawio
@@ -14,11 +15,13 @@ skill. `<skill>` is this skill's directory.
 | Author as | For | Desktop needed |
 |---|---|---|
 | Mermaid | flowchart, sequence, class, state, ER, gantt, mindmap, timeline, C4 | yes, to convert |
-| XML | posters, infographics, mockups, precise layouts | no |
+| XML | system architecture, network and custom technical layouts | no |
 
 ## Style
 
-The diagram carries the meaning. Text only labels it.
+The diagram carries the meaning. Text only labels it. Plain technical diagrams
+only, never styled UI mockups, posters or infographics (those use Open Artifacts
+with the `ui` skill).
 
 - Boxes and arrows first. A step, component or entity is a box with a short
   noun label. A relation, flow or call is an arrow, labelled with a verb only
@@ -71,7 +74,7 @@ JSON array. Not for Mermaid.
 ## XML
 
 ```xml
-<mxGraphModel page="1" pageWidth="3179" pageHeight="4494" background="#ffffff">
+<mxGraphModel page="1" pageWidth="1600" pageHeight="900" background="#ffffff">
   <root><mxCell id="0"/><mxCell id="1" parent="0"/></root>
 </mxGraphModel>
 ```
@@ -82,25 +85,6 @@ JSON array. Not for Mermaid.
 - Shapes: never guess `mxgraph.*`. `python3 <skill>/scripts/find_shapes.py
   "aws4 lambda"` prints `title wxh style` (needs network).
 - Complex XML: `https://raw.githubusercontent.com/jgraph/drawio-mcp/main/shared/xml-essentials.md`.
-
-## Posters and infographics
-
-- Plan size, orientation, viewing distance, one takeaway, print or screen.
-- Page px at 96 DPI are A0 3179×4494, A1 2245×3179, A2 1587×2245, A3 1123×1587,
-  A4 794×1123. Swap for landscape. Social is 1080×1080, 1350 or 1920.
-- Poster 3 columns (2 for A2 and A3), margins 5 to 8% of the short edge,
-  gutters 24 to 40 px. Infographic 12 columns.
-- Read order is title, main message, 3 to 5 sections, conclusion and source.
-  One idea per block. Cut text before shrinking type.
-- Body at least 24 to 28 px on A1 and A0, titles 2 to 3 times that. Title
-  readable at 3 m. WCAG AA contrast.
-- Every chart has title, units and source.
-- Conference poster holds title, authors, intro, methods, results, conclusion,
-  QR and footer.
-- Build with absolute coordinates, `whiteSpace=wrap;html=1;`, explicit align,
-  grouped sections. Export `-e -b 0`. Print PDF with 3 mm bleed, or PNG `-s 2`.
-- QA: lint clean, no overflow, overlap or clipping, consistent margins and
-  type, numbers and sources correct, physical size right.
 
 ## Troubleshooting
 

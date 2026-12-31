@@ -41,7 +41,8 @@ is this skill's directory.
 ## Creating
 
 Take the user's template or their last document as `--reference-doc`, so the
-styles are theirs. Without one, keep the plain look of the `write` skill.
+styles are theirs. Without one, keep the plain look of the `write` skill. ODT
+documents stay plain and outside Open Artifacts.
 
 ## Check
 
