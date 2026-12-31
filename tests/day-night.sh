@@ -18,20 +18,20 @@ export PATH="$work/bin:$PATH"
 # Manual dark sets mode.toml, logo.toml (dark wallpaper + logo) and OBS dark.
 bash bin/day-night.sh dark
 grep -qx 'mode = "dark"' "$XDG_CONFIG_HOME/noctalia/mode.toml"
-grep -qx 'path = "~/.local/share/wallpaper-dark.jpg"' "$XDG_CONFIG_HOME/noctalia/logo.toml"
+grep -qx 'path = "~/.local/share/wallpaper-dark.png"' "$XDG_CONFIG_HOME/noctalia/logo.toml"
 grep -qx 'avatar_path = "~/nixos-config/logo/dark.svg"' "$XDG_CONFIG_HOME/noctalia/logo.toml"
 grep -qx 'Theme=com.obsproject.Yami.Original' "$XDG_CONFIG_HOME/obs-studio/user.ini"
 
 # Hook call updates logo/wallpaper/OBS without touching mode.toml.
 DAY_NIGHT_HOOK=1 bash bin/day-night.sh light
 grep -qx 'mode = "dark"' "$XDG_CONFIG_HOME/noctalia/mode.toml"
-grep -qx 'path = "~/.local/share/wallpaper-light.jpg"' "$XDG_CONFIG_HOME/noctalia/logo.toml"
+grep -qx 'path = "~/.local/share/wallpaper-light.png"' "$XDG_CONFIG_HOME/noctalia/logo.toml"
 grep -qx 'Theme=com.obsproject.Yami.Light' "$XDG_CONFIG_HOME/obs-studio/user.ini"
 
 # Auto removes mode.toml and syncs to Noctalia's resolved mode (stubbed as light).
 bash bin/day-night.sh auto
 [ ! -e "$XDG_CONFIG_HOME/noctalia/mode.toml" ]
-grep -qx 'path = "~/.local/share/wallpaper-light.jpg"' "$XDG_CONFIG_HOME/noctalia/logo.toml"
+grep -qx 'path = "~/.local/share/wallpaper-light.png"' "$XDG_CONFIG_HOME/noctalia/logo.toml"
 grep -qx 'Theme=com.obsproject.Yami.Light' "$XDG_CONFIG_HOME/obs-studio/user.ini"
 
 echo "day-night keeps mode, wallpaper, logo and OBS in sync."

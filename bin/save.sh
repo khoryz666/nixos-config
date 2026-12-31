@@ -277,7 +277,7 @@ area() {
         ghostty/*) echo Terminal ;;
         nushell/*) echo Shell ;;
         niri/*) echo "Keys and windows" ;;
-        noctalia/*) echo Desktop ;;
+        noctalia/* | wallpaper/* | logo/*) echo Desktop ;;
         luciole/*) echo Files ;;
         git/*) echo Git ;;
         zed/*) echo Zed ;;

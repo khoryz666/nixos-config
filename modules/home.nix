@@ -64,17 +64,16 @@ in
       cp -r --no-preserve=mode ${noctalia-plugins}/{niri-displays,usb-manager} $out
       patch -d $out -p1 < ${../pkgs/usb-manager.patch}
     '';
-  } // lib.mapAttrs' (mode: { file, hash }: lib.nameValuePair "wallpaper-${mode}.jpg" {
-    # Windows 11's own wallpapers, 3840x2400. They are Microsoft's, so this public
-    # repo only links to them. The hashes are of the files on Microsoft's installer.
+  } // lib.mapAttrs' (mode: src: lib.nameValuePair "wallpaper-${mode}.png" {
+    # Procedural day and night horizon wallpapers (../wallpaper/). Rendered to
+    # 3840x2400 PNG at build time so nothing is downloaded from outside.
     # ../bin/day-night.sh picks one.
-    source = pkgs.fetchurl {
-      url = "https://raw.githubusercontent.com/bartekl1/windows-ui-assets/21970f48b8f66b4d44742cb30388c1454512d681/Wallpapers/Windows%2011/Desktop/Windows/${file}";
-      inherit hash;
-    };
+    source = pkgs.runCommand "wallpaper-${mode}.png" { } ''
+      ${pkgs.resvg}/bin/resvg --width 3840 --height 2400 ${src} $out
+    '';
   }) {
-    light = { file = "img0.jpg"; hash = "sha256-o3SRpeR54ZHP5Ue0hEJgN0Vc6KrP96sV+RklMwwkhk8="; };
-    dark = { file = "img19.jpg"; hash = "sha256-1UJiAyV0sVzPVB5A+hNHX/s52GgsGTg+kX8+1ei7ynE="; };
+    light = ../wallpaper/day.svg;
+    dark = ../wallpaper/night.svg;
   };
 
   # Settings changed in Noctalia's window go to ~/.local/state. Linking the file

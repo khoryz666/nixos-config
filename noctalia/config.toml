@@ -248,10 +248,10 @@ transition_duration = 2400.0
 edge_smoothness = 0.9
 transition_on_startup = true
 
-# Windows 11's wallpaper (see modules/home.nix). By day bin/day-night.sh puts the
-# light one over this.
+# Procedural day and night horizon wallpapers (see wallpaper/ and modules/home.nix).
+# By day bin/day-night.sh puts the light one over this.
 [wallpaper.default]
-path = "~/.local/share/wallpaper-dark.jpg"
+path = "~/.local/share/wallpaper-dark.png"
 
 # The wallpaper and logo follow light and dark too. See bin/day-night.sh.
 [hooks]

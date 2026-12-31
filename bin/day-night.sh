@@ -47,7 +47,7 @@ write_if_changed "$config/noctalia/logo.toml" "# Written by day-night.
 [shell]
 avatar_path = \"~/nixos-config/logo/$mode.svg\"
 [wallpaper.default]
-path = \"~/.local/share/wallpaper-$mode.jpg\""
+path = \"~/.local/share/wallpaper-$mode.png\""
 
 # The login screen cannot read the home folder. AccountsService keeps a copy for
 # it, under a name without .svg, so it must be a PNG to be recognised.

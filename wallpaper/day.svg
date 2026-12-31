@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1200" width="1920" height="1200" role="img" aria-label="Morning paper horizon wallpaper">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.18" y2="1">
+      <stop offset="0%" stop-color="#f3f1eb"/>
+      <stop offset="56%" stop-color="#eae6dd"/>
+      <stop offset="100%" stop-color="#dfdacf"/>
+    </linearGradient>
+    <radialGradient id="light" cx="76%" cy="32%" r="58%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fold" x1="0" y1="0" x2="1" y2="0.85">
+      <stop offset="0%" stop-color="#d4cfc3" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#d4cfc3" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#eae6dd" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1920" height="1200" fill="url(#sky)"/>
+  <rect x="0" y="0" width="1920" height="1200" fill="url(#light)"/>
+  <path d="M 930 0 L 1920 0 L 1920 1200 L 1230 1200 Z" fill="url(#fold)"/>
+  <path d="M 0 804 Q 960 738 1920 822 L 1920 1200 L 0 1200 Z" fill="#d8d3c8" opacity="0.45"/>
+  <line x1="0" y1="804" x2="1920" y2="822" stroke="#b8b1a4" stroke-width="1.5" opacity="0.45"/>
+  <g transform="translate(1796, 1090) scale(0.125)" opacity="0.24">
+    <path d="M96.6 -154.6C-89 -153 -176.5 -12.9 -96.6 154.6C-117.4 48.3 -56.2 5.5 0 0C56.2 -5.5 117.4 -48.3 96.6 -154.6Z" fill="#B8432F"/>
+    <path d="M96.6 -154.6C119.8 -106 128.9 -59.8 125.6 -18.5M112.3 37.4C108.7 46.1 104.5 54.3 99.6 62.2C64.5 118.4 -3.8 153.8 -96.6 154.6" fill="none" stroke="#5A3226" stroke-width="18" stroke-linecap="round"/>
+  </g>
+</svg>
