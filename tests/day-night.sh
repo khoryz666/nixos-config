@@ -35,7 +35,7 @@ grep -qx 'path = "~/.local/share/wallpaper-light.jpg"' "$XDG_CONFIG_HOME/noctali
 grep -qx 'Theme=com.obsproject.Yami.Light' "$XDG_CONFIG_HOME/obs-studio/user.ini"
 
 # Settings mode cycles auto -> light -> dark -> auto and reports live values.
-ln -sf "$PWD/bin/day-night.sh" "$work/bin/day-night"
+printf '#!/usr/bin/env bash\nexec bash %q "$@"\n' "$PWD/bin/day-night.sh" > "$work/bin/day-night"
 cat > "$work/bin/noctalia" <<'EOF'
 #!/usr/bin/env bash
 case "${2:-} ${3:-}" in
@@ -45,7 +45,7 @@ case "${2:-} ${3:-}" in
     *) exit 0 ;;
 esac
 EOF
-chmod +x "$work/bin/noctalia"
+chmod +x "$work/bin/day-night" "$work/bin/noctalia"
 
 [ "$(bash bin/settings.sh values | jq -r '.mode')" = "Auto, light" ]
 [ "$(bash bin/settings.sh values | jq -r '.night')" = "On" ]
