@@ -23,7 +23,15 @@ local run = require("./lib/run.luau")
 local progressPath = (noctalia.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/nixos-config/save.json"
 
 local ticks = 0
-local lastProgress = nil
+-- Seed from any save.json already on disk at startup so pre-login saves do not
+-- notify, while the very first save after boot always notifies.
+local lastProgress = noctalia.readFile(progressPath) or ""
+if lastProgress ~= "" then
+  local existing = noctalia.json.decode(lastProgress)
+  if existing ~= nil then
+    noctalia.state.set("progress", existing)
+  end
+end
 local toldUpdate = false
 local toldBackup = {}
 
@@ -89,16 +97,12 @@ local function readProgress()
   if raw == nil or raw == lastProgress then
     return
   end
-  local first = lastProgress == nil
   lastProgress = raw
   local progress = noctalia.json.decode(raw)
   if progress == nil then
     return
   end
   noctalia.state.set("progress", progress)
-  if first then
-    return -- a save from before Noctalia started is not news
-  end
   if progress.state == "done" then
     noctalia.notify(progress.name, progress.pending and "Saved on this laptop. It goes to GitHub when you are online." or "Saved and running.")
     readStatus()
