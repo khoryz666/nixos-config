@@ -13,7 +13,8 @@
     "external_directory": {
       "default": "ask",
       "allow": [
-        "/tmp/*"
+        "/tmp/*",
+        "~/OpenArtifacts/*"
       ]
     },
     "files": {

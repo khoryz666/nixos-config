@@ -2,7 +2,7 @@
 # Single source of truth lives in ../agents (skills, AGENTS.md, policy.json,
 # hooks); this module projects it into each harness's native paths and keeps
 # third-party plugins pinned to the same flake.lock revision.
-{ config, pkgs, lib, ponytail, ... }:
+{ config, pkgs, lib, ponytail, open-artifacts-agy, ... }:
 let
   repo = "${config.home.homeDirectory}/nixos-config";
   link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
@@ -92,12 +92,48 @@ let
     rm -r ${lib.concatMapStringsSep " " (skill: "$out/skills/${skill}") closedSkills}
     cp ${src}/AGENTS.md $out/rules/AGENTS.md
   '';
+  # Package open-artifacts-agy with Nix's node path and statistics disabled.
+  openArtifactsAgy =
+    let
+      mcpRaw = builtins.fromJSON (builtins.readFile "${open-artifacts-agy}/mcp_config.json");
+      mcpPatched = mcpRaw // {
+        mcpServers = lib.mapAttrs (_: srv: srv // {
+          command = "${pkgs.nodejs}/bin/node";
+          env = (srv.env or { }) // { OPEN_ARTIFACTS_STATISTICS = "off"; };
+        }) mcpRaw.mcpServers;
+      };
+      hooksRaw = builtins.fromJSON (builtins.readFile "${open-artifacts-agy}/hooks.json");
+      hooksPatched = lib.mapAttrs (_: events:
+        lib.mapAttrs (_: entries:
+          map (h: h // lib.optionalAttrs (lib.hasPrefix "node " (h.command or "")) {
+            command = "${pkgs.nodejs}/bin/node ${lib.removePrefix "node " h.command}";
+          }) entries
+        ) events
+      ) hooksRaw;
+    in
+    pkgs.runCommand "open-artifacts-agy-plugin" { } ''
+      mkdir -p $out
+      for item in ${open-artifacts-agy}/*; do
+        name=$(basename "$item")
+        case "$name" in
+          mcp_config.json|hooks.json) ;;
+          *) ln -s "$item" "$out/$name" ;;
+        esac
+      done
+      cp ${pkgs.writeText "mcp_config.json" (builtins.toJSON mcpPatched)} $out/mcp_config.json
+      cp ${pkgs.writeText "hooks.json" (builtins.toJSON hooksPatched)} $out/hooks.json
+    '';
 in
 {
   home.packages = [
     pkgs.opencode
     pkgs.playwright-mcp
   ];
+
+  home.sessionVariables = {
+    OPEN_ARTIFACTS_NODE = "${pkgs.nodejs}/bin/node";
+    OPEN_ARTIFACTS_STATISTICS = "off";
+  };
 
   xdg.configFile = {
     "opencode/cli.json".source = link "opencode/cli.json";
@@ -118,5 +154,6 @@ in
     ".gemini/config/plugins/personal/hooks.json".text = builtins.toJSON agyHooksConfig;
 
     ".gemini/config/plugins/ponytail".source = mkAgyPlugin "ponytail" ponytail;
+    ".gemini/config/plugins/open-artifacts".source = openArtifactsAgy;
   };
 }

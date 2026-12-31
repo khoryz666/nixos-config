@@ -30,8 +30,11 @@ one source into both harnesses:
   `~/.gemini/config/plugins/personal/rules/AGENTS.md`.
 - **Plugins:** `ponytail` is pinned once in `flake.nix` and loaded from that
   same revision in both OpenCode (`${ponytail}/.opencode/plugins`) and `agy`
-  (`~/.gemini/config/plugins/ponytail`). OpenCode adds `opencode-websearch`
-  because `agy` searches natively.
+  (`~/.gemini/config/plugins/ponytail`). Open Artifacts is installed for visual
+  design in both harnesses (`open-artifacts-agy` flake input for `agy`,
+  `opencode-open-artifacts` in `opencode/opencode.json`, with `~/OpenArtifacts/*`
+  allowed in `agents/policy.json` and anonymous statistics disabled). OpenCode
+  adds `opencode-websearch` because `agy` searches natively.
 - **MCP and guardrails:** `agents/policy.json` generates OpenCode's
   `mcp.servers` and `permissions` in `~/.config/opencode/opencode.json`, plus
   `mcp_config.json` and `hooks.json` inside `~/.gemini/config/plugins/personal/`.

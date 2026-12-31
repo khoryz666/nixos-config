@@ -113,6 +113,22 @@
         "type": "github"
       }
     },
+    "open-artifacts-agy": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798666311,
+        "narHash": "sha256-FUrCM01VbAmhLH9MXrho/IL7jw/Py/n7cMHKQHEZNfM=",
+        "owner": "openartifactsai",
+        "repo": "open-artifacts-agy",
+        "rev": "a202160536d70714fe7ab976f09ff7f17b4d57c2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "openartifactsai",
+        "repo": "open-artifacts-agy",
+        "type": "github"
+      }
+    },
     "ponytail": {
       "flake": false,
       "locked": {
@@ -137,6 +153,7 @@
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs",
         "noctalia-plugins": "noctalia-plugins",
+        "open-artifacts-agy": "open-artifacts-agy",
         "ponytail": "ponytail",
         "ytcut": "ytcut",
         "zotero-flathub": "zotero-flathub"

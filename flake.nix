@@ -23,13 +23,14 @@
     zotero-flathub = { url = "github:flathub/org.zotero.Zotero"; flake = false; };
     noctalia-plugins = { url = "github:noctalia-dev/community-plugins"; flake = false; };
     ponytail = { url = "github:DietrichGebert/ponytail"; flake = false; };
+    open-artifacts-agy = { url = "github:openartifactsai/open-artifacts-agy"; flake = false; };
     ytcut = {
       url = "github:khoryz666/ytcut"; # our own terminal music player
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, disko, nixos-hardware, luciole, ytcut, zotero-flathub, noctalia-plugins, ponytail, ... }:
+  outputs = { self, nixpkgs, home-manager, disko, nixos-hardware, luciole, ytcut, zotero-flathub, noctalia-plugins, ponytail, open-artifacts-agy, ... }:
     let
       username = "hongye";
       github = "khoryz666/nixos-config"; # where this repository lives; yours, if you copied it
@@ -49,7 +50,7 @@
             home-manager.backupFileExtension = "hm-bak";
             home-manager.users.${username} = ./modules/home.nix;
             home-manager.extraSpecialArgs = {
-              inherit github noctalia-plugins ponytail;
+              inherit github noctalia-plugins ponytail open-artifacts-agy;
               # The commit this system is built from, for the first ~/nixos-config checkout.
               sourceRev = self.rev or self.dirtyRev or "";
             };
