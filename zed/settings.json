@@ -6,7 +6,7 @@
   "helix_mode": true,
   "vim_mode": false,
   "icon_theme": "Zed (Default)",
-  // Colours: Noctalia writes them from the wallpaper to ~/.config/zed/themes/noctalia.json.
+  // Colours: Noctalia writes them from palettes/Hongye.json to ~/.config/zed/themes/noctalia.json.
   "theme": { "mode": "system", "light": "Noctalia Light Transparent", "dark": "Noctalia Dark Transparent" }, // glass, blurred by niri
   "buffer_font_family": "JetBrains Mono",
   "ui_font_family": "IBM Plex Sans",

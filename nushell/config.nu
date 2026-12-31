@@ -24,6 +24,11 @@ $env.PROMPT_MULTILINE_INDICATOR = "   "
 # Tables without frames. The columns line up on their own.
 $env.config.table.mode = "none"
 
+# Keep syntax errors and search matches readable in both light and dark modes
+# (Nushell's defaults put dark ink on red background in light mode).
+$env.config.color_config.shape_garbage = "red_bold"
+$env.config.color_config.search_result = { attr: "r" }
+
 # The running command goes into the window title.
 $env.config.shell_integration.osc2 = true
 

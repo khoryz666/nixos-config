@@ -1,6 +1,7 @@
 {
   "$schema": "https://opencode.ai/theme.json",
   "defs": {
+    "accent": "{{colors.primary.default.hex}}",
     "primary": "{{colors.terminal_normal_blue.default.hex}}",
     "secondary": "{{colors.terminal_normal_cyan.default.hex}}",
     "green": "{{colors.terminal_normal_green.default.hex}}",
@@ -18,7 +19,7 @@
   "theme": {
     "primary": { "dark": "primary", "light": "primary" },
     "secondary": { "dark": "secondary", "light": "secondary" },
-    "accent": { "dark": "primary", "light": "primary" },
+    "accent": { "dark": "accent", "light": "accent" },
     "error": { "dark": "red", "light": "red" },
     "warning": { "dark": "yellow", "light": "yellow" },
     "success": { "dark": "green", "light": "green" },

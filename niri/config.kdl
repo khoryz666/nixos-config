@@ -21,7 +21,7 @@ output "eDP-1" {
 
 layout {
     // dark background behind windows and in the overview
-    background-color "#101215"
+    background-color "#121518"
     gaps 6 // quiet channel between panes; Win+M still goes edge to edge
     center-focused-column "never"
 
@@ -35,8 +35,8 @@ layout {
 
     focus-ring {
         width 1
-        active-color "#b8432f"
-        inactive-color "#d5d1c7"
+        active-color "#2b5b6c"
+        inactive-color "#d2cdc2"
     }
 }
 
@@ -335,5 +335,5 @@ switch-events {
     lid-close { spawn "noctalia" "msg" "session" "lock"; }
 }
 
-// Focus ring, border and tab colours from the wallpaper, written by Noctalia.
+// Focus ring, border and tab colours from Hongye.json, written by Noctalia.
 include optional=true "noctalia.kdl"

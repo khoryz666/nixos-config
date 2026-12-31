@@ -241,8 +241,8 @@ in
   # `tldr tar`: short examples for a command. Fetches its pages on first use.
   programs.tealdeer = { enable = true; enableAutoUpdates = false; settings.updates.auto_update = true; };
 
-  # Colours come from the wallpaper: Noctalia writes noctalia.css next to these
-  # files. It also sets the GTK theme and color-scheme, light by day and dark by
+  # Colours come from palettes/Hongye.json: Noctalia writes noctalia.css next to
+  # these files and sets the GTK theme and color-scheme, light by day and dark by
   # night. Do not set those here, or every save would undo it.
   gtk = {
     enable = true;

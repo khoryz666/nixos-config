@@ -5,7 +5,7 @@
 #   guide on the web still apply. Only Ctrl+S, C, V and A work as elsewhere.
 # - Line numbers count from 1, because errors and Save name a line.
 
-theme = "noctalia" # written by Noctalia from the wallpaper
+theme = "noctalia" # written by Noctalia from palettes/Hongye.json
 
 [editor]
 line-number = "absolute"
