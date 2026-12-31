@@ -28,3 +28,9 @@ $env.config.hooks.pre_prompt = ($env.config.hooks.pre_prompt? | default [] | app
 
 # ISO 8601 dates, also in tables (default there is "2 days ago").
 $env.config.datetime_format = { normal: "%Y-%m-%d %H:%M:%S", table: "%Y-%m-%d %H:%M:%S" }
+
+# Monochrome agy so code and links read as crisp ink instead of blue on pale blue.
+# Run `^agy` to bypass and restore color.
+def --wrapped agy [...rest] {
+  with-env { NO_COLOR: "1" } { ^agy ...$rest }
+}
