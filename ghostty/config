@@ -5,8 +5,8 @@ font-family = JetBrains Mono
 background-opacity = 0.92
 background-opacity-cells = true
 background-blur = true
-# Keep low-contrast blue and muted text legible over the wallpaper bloom.
-minimum-contrast = 4.5
+# Preserve semantic colors (green/blue/red/yellow >= 4.2:1) while darkening faint grey.
+minimum-contrast = 3
 font-size = 12
 # Breathing room for dense terminal output so link underlines clear the next line.
 adjust-cell-height = 15%
