@@ -144,7 +144,11 @@ local function failed(progress)
         and ui.row({ paddingH = 12 }, { kit.text("Your changes are still here. Nothing on GitHub or on this laptop was touched.") })
       or nil,
     k:buttons(
-      place and { id = "open", text = `Open line {progress.line}`, enter = fix(progress, tostring(progress.line)) } or nil,
+      place and {
+        id = "open",
+        text = (progress.line or 0) > 0 and `Open line {progress.line}` or "Open file",
+        enter = fix(progress, tostring(math.max(1, progress.line or 1))),
+      } or nil,
       { id = "again", text = "Back to my changes", enter = again },
       progress.state ~= "secret" and { id = "log", text = "Full log", enter = open("log") } or nil
     )
@@ -154,7 +158,8 @@ end
 local function changes(status)
   local count = status.count
   local save = function()
-    start({ "save", "run", "--name", k.values.name ~= "" and k.values.name or status.title })
+    local label = noctalia.string.trim(k.values.name or "")
+    start({ "save", "run", "--name", label ~= "" and label or status.title })
   end
   local name = k:input({ id = "name", label = "Name", value = status.title, enter = save }) -- first, so Tab goes on to the files
   local rows = {}

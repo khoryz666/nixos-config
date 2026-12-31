@@ -314,6 +314,14 @@ suggest() {
           else "Change " + ($areas | map(ascii_downcase) | join(", ")) end'
 }
 
+# Days since the last flake.lock change (0 if history is missing).
+lock_age() {
+    local now at
+    now=$(date +%s)
+    at=$(git log -1 --format=%at -- flake.lock 2>/dev/null || true)
+    echo $(( (now - ${at:-$now}) / 86400 ))
+}
+
 cmd_status() {
     if [ -e .git/adopt ] || ! git rev-parse -q --verify HEAD > /dev/null; then
         echo '{"linked": false, "files": [], "ahead": 0, "applied": true}'
@@ -333,11 +341,11 @@ cmd_status() {
     fi
     ahead=$(git rev-list --count origin/main..HEAD 2>/dev/null || echo 0)
     # Since the last update, not the age of nixpkgs: that can be a week old on the day it arrives.
-    days=$(( ($(date +%s) - $(git log -1 --format=%at -- flake.lock)) / 86400 ))
+    days=$(lock_age)
     if [ -s "$state/applied" ] && [ "$(cat "$state/applied")" != "$(git rev-parse HEAD)" ]; then applied=false; fi
     [[ "$(git stash list -n 1 --format=%gs)" != *": Discarded "* ]] || aside=true
     # An older system picked in the boot menu, or a try. A restart ends either.
-    [ "$(readlink -f /run/current-system)" = "$(readlink -f /nix/var/nix/profiles/system)" ] || other=true
+    [ ! -e /nix/var/nix/profiles/system ] || [ "$(readlink -f /run/current-system)" = "$(readlink -f /nix/var/nix/profiles/system)" ] || other=true
     jq -n --argjson files "$files" --argjson count "${#list[@]}" --argjson ahead "$ahead" \
         --argjson days "$days" --argjson applied "$applied" --argjson other "$other" --argjson aside "$aside" \
         --arg title "$title" \
@@ -348,10 +356,11 @@ cmd_run() {
     local title=""
     while [ $# -gt 0 ]; do
         case "$1" in
-            --name) title=$2; shift 2 ;;
+            --name) title=${2:?missing name}; shift 2 ;;
             *) echo "unknown option: $1" >&2; exit 2 ;;
         esac
     done
+    [[ "$title" =~ [^[:space:]] ]] || title=""
     begin "${title:-Save}"
     # No edits is fine: this then retries a save that was not sent or not
     # switched to.
@@ -395,7 +404,7 @@ cmd_update() {
 # tries once a day at most. If none comes, the desk service says an update is due.
 cmd_auto() {
     [ ! -e .git/adopt ] || exit 0
-    [ $(( ($(date +%s) - $(git log -1 --format=%at -- flake.lock)) / 86400 )) -ge 7 ] || exit 0
+    [ "$(lock_age)" -ge 7 ] || exit 0
     [ "$(date -r "$state/auto" +%F 2>/dev/null || true)" != "$(date +%F)" ] || exit 0
     [ -z "$(git status --porcelain)" ] || exit 0
     flock -n "$run/lock" true || exit 0 # a save is running

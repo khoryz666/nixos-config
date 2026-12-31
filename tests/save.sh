@@ -176,4 +176,8 @@ is "a save not approved" "Saved, not running" "$(progress .title)"
 SWITCH_CODE=4 fails on b run --name b
 is "a service that did not start" "Saved, with a problem" "$(progress .title)"
 is "it counts as applied" "$(git -C "$top/b" rev-parse HEAD)" "$(cat "$top/state-b/nixos-config/applied")"
+fresh
+echo blank > "$top/b/f"
+on b run --name "   "
+is "a blank save name falls back to Save" Save "$(git -C "$top/hub" log -1 --format=%s main)"
 echo "All passed."
