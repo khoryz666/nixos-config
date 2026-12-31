@@ -71,7 +71,7 @@
       nixosConfigurations.vm = system "vm" [ ./modules/vm.nix ];
       packages.x86_64-linux.vm = self.nixosConfigurations.vm.config.system.build.vm;
 
-      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
+      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
 
       # `nix run github:khoryz666/nixos-config` in the NixOS installer. FLAKE names
       # this very commit, so what is installed is what was downloaded.
