@@ -20,9 +20,10 @@ attacker input ──▶ entry point ──▶ trust boundary ──▶ sink
 Trace that path in the actual code, not comments. Verify with a test or command
 where possible. No finding without a path.
 
-Start with `python3 <skill>/scripts/find_secrets.py` (tracked files) and
-`find_secrets.py history` (all added lines, all branches). Output is redacted.
-A hit in history needs rotation, not just deletion.
+Start with `python3 <skill>/scripts/find_secrets.py` (tracked files, where
+`<skill>` is this skill's directory) and `find_secrets.py history` (all added
+lines, all branches). Output is redacted. A hit in history needs rotation, not
+just deletion.
 
 ## Checklist
 

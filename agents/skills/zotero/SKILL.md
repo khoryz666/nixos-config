@@ -13,8 +13,9 @@ The tool for keeping and citing sources. What to look for and what to trust is i
 the `research` skill.
 
 Read the library, let the user change it. Zotero keeps `~/Zotero/zotero.sqlite`
-open, so writing to it corrupts caches. Scripts in `<skill>/scripts` read a copy
-with WAL. Refer to items by 8-character key.
+open, so writing to it corrupts caches. Scripts in `<skill>/scripts` (where
+`<skill>` is this skill's directory) read a copy with WAL. Refer to items by
+8-character key.
 
 | Task | Command |
 |---|---|

@@ -1,12 +1,24 @@
 ---
 name: playwright-screenshot
 description: >-
-  Drive a web app with Playwright (Python) on Linux: sign in, click through,
-  screenshot, prove a fix before/after. Use for "take screenshots", "check it in
-  the browser", "playwright".
+  Drive a web app with Playwright (MCP or Python) on Linux: sign in, click
+  through, inspect console/DOM, screenshot, prove a fix before/after. Use for
+  "take screenshots", "check it in the browser", "playwright".
 ---
 
 # playwright-screenshot
+
+`<skill>` is this skill's directory. Pick the tool by job.
+
+| Approach | Use for |
+|---|---|
+| Playwright MCP (`playwright` server) | Live exploration, accessibility snapshots, console and network checks, quick UI screenshots |
+| `pwkit.py` (`<skill>/scripts/pw`) | Repeatable before/after fix proofs, env-var sign-ins, element crops and `playwright-video` |
+
+MCP saves automatic shots to `/tmp/pw-shots`, matching `PW_OUT`. View every
+screenshot before reporting.
+
+## Scripted (`pwkit.py`)
 
 `<skill>/scripts/pw` runs Python with Playwright. `pwkit` uses the bundled
 browser, else system Chrome or Chromium.
@@ -22,7 +34,7 @@ with page() as pg:
     shot(pg.get_by_role("dialog"), "after") # page or one element
 ```
 
-Shots go to `$PW_OUT` (default `/tmp/pw-shots`). View them before reporting.
+Shots go to `$PW_OUT` (default `/tmp/pw-shots`).
 
 ## Rules
 

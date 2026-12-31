@@ -5,8 +5,9 @@ description: Use for anything with PDF files, such as reading or extracting text
 
 # pdf
 
-To fill a form, read `FORMS.md` and follow it in order. New PDFs follow the
-`write` skill for words and look, plain black on white.
+To fill a form, read `FORMS.md` in this skill's directory and follow it in
+order. New PDFs follow the `write` skill for words and look, plain black on
+white.
 
 | Task | Tool |
 |---|---|

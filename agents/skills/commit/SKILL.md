@@ -35,7 +35,8 @@ Report three lists: applied (with hashes), deferred (with where), rejected
 
 ## Splitting a change
 
-`git add -p` may be unavailable. Stage hunks by number.
+`git add -p` may be unavailable. Stage hunks by number (`<skill>` is this
+skill's directory).
 
 ```bash
 python3 <skill>/scripts/hunks.py [PATH...]                 # numbered hunks

@@ -9,9 +9,10 @@ description: >-
 
 # playwright-video
 
-Builds on `playwright-screenshot`. Run everything with its `scripts/pw` and
-explore pages with its `probe` first. Needs `ffmpeg`. Captions and cards follow
-the `write` skill.
+Builds on `playwright-screenshot`. Run everything with its `scripts/pw`, and
+explore pages first with Playwright MCP (`browser_snapshot`) or `probe`. Needs
+`ffmpeg`. Captions and cards follow the `write` skill. `<skill>` is this
+skill's directory.
 
 ```bash
 KIT=<skill>/scripts                                 # this skill's directory
