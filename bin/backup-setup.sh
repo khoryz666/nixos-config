@@ -24,6 +24,12 @@ case "${1:-}" in
 esac
 drive=$root/dev/disk/by-label/$name
 repo=$root/mnt/$name/restic
+follow=""
+cleanup() {
+    [ -z "$follow" ] || kill "$follow" 2> /dev/null || true
+    [ ! -e "$file.new" ] || sudo rm -f "$file.new" 2> /dev/null || true
+}
+trap cleanup EXIT
 
 if [ "${1:-}" = restore ] && [ ! -e "$drive" ]; then
     printf 'Plug in the backup drive, then press Enter. '
@@ -187,7 +193,6 @@ echo "Backing up. $note"
 sudo -v # if it has to ask again, then before the bar and not under it
 exec {news}< <(exec journalctl -f -n all --since "$since" -o cat -u "$unit" 2> /dev/null)
 follow=$!
-trap 'kill "$follow" 2> /dev/null || true' EXIT
 bar <&"$news" &
 drawing=$!
 code=0

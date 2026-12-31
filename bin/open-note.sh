@@ -17,8 +17,8 @@ case "$file" in "$vault"/blog/*) vault=$vault/blog ;; esac
 if pgrep -u "$UID" -f '/obsidian/app\.asar' >/dev/null; then
     obsidian "$vault"
     for _ in {1..50}; do
-        id=$(niri msg --json windows | jq -r --arg vault "${vault##*/}" \
-            'first(.[] | select(.title // "" | test("(^| - )" + $vault + " - Obsidian")) | .id)')
+        id=$(niri msg --json windows 2>/dev/null | jq -r --arg vault "${vault##*/}" \
+            'first(.[] | select(.title // "" | test("(^| - )" + $vault + " - Obsidian")) | .id) // empty' || true)
         [ -z "$id" ] || break
         sleep 0.1
     done

@@ -39,25 +39,27 @@ values() {
     # The slow questions go out together, each to its own file: one after
     # another they took seconds the first time (power profiles alone 4.7 s).
     out=$(mktemp -d)
-    nmcli -t -f ACTIVE,SSID dev wifi list --rescan no 2>/dev/null | sed -n 's/^yes://p' | head -n1 > "$out/wifi" &
-    nmcli -t -f TYPE,STATE,CONNECTION dev 2>/dev/null | awk -F: '$1 == "ethernet" && $2 == "connected" { print $3 != "" ? $3 : "Ethernet"; exit }' > "$out/wired" &
+    trap 'rm -rf "$out"' EXIT
+    timeout 6 nmcli -t -f ACTIVE,SSID dev wifi list --rescan no 2>/dev/null | sed -n 's/^yes://p' | awk 'NR == 1' > "$out/wifi" &
+    timeout 6 nmcli -t -f TYPE,STATE,CONNECTION dev 2>/dev/null | awk -F: '$1 == "ethernet" && $2 == "connected" { print $3 != "" ? $3 : "Ethernet"; exit }' > "$out/wired" &
     # "on" or "off". Without an adapter Noctalia prints an error here instead.
-    noctalia msg bluetooth-status 2>/dev/null | grep -xE 'on|off' > "$out/bluetooth" &
-    wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null \
+    timeout 6 noctalia msg bluetooth-status 2>/dev/null | grep -xE 'on|off' > "$out/bluetooth" &
+    timeout 6 wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null \
         | awk '{ print /MUTED/ ? "Muted" : sprintf("%d%%", $2 * 100 + 0.5) }' > "$out/sound" &
-    niri msg --json outputs 2>/dev/null | jq -r '[.[] | .logical.scale // empty | . * 100 | round | "\(.)%"] | join(", ")' > "$out/scale" &
-    powerprofilesctl get 2>/dev/null | sed 's/power-saver/Power saver/; s/balanced/Balanced/; s/performance/Performance/' > "$out/mode" &
-    fprintd-list "$USER" 2>/dev/null | grep -c ' - #' > "$out/fingers" &
-    phone list 2>/dev/null | jq -r '.phones[0] // empty | .name + (if .charge then ", \(.charge)%" else "" end)' > "$out/phone" &
-    noctalia msg notification-dnd-status 2>/dev/null | tr -d "'[:space:]" > "$out/focus" &
-    noctalia msg config-get nightlight.enabled 2>/dev/null | tr -d "'[:space:]" > "$out/night" &
-    noctalia msg theme-mode-get 2>/dev/null | tr -d "'[:space:]" > "$out/theme_now" &
+    timeout 6 niri msg --json outputs 2>/dev/null | jq -r '[.[] | .logical.scale // empty | . * 100 | round | "\(.)%"] | join(", ")' > "$out/scale" &
+    timeout 6 powerprofilesctl get 2>/dev/null | sed 's/power-saver/Power saver/; s/balanced/Balanced/; s/performance/Performance/' > "$out/mode" &
+    timeout 6 fprintd-list "$USER" 2>/dev/null | grep -c ' - #' > "$out/fingers" &
+    timeout 6 phone list 2>/dev/null | jq -r '.phones[0] // empty | .name + (if .charge then ", \(.charge)%" else "" end)' > "$out/phone" &
+    timeout 6 noctalia msg notification-dnd-status 2>/dev/null | tr -d "'[:space:]" > "$out/focus" &
+    timeout 6 noctalia msg config-get nightlight.enabled 2>/dev/null | tr -d "'[:space:]" > "$out/night" &
+    timeout 6 noctalia msg theme-mode-get 2>/dev/null | tr -d "'[:space:]" > "$out/theme_now" &
     wait
     wifi=$(cat "$out/wifi"); wired=$(cat "$out/wired"); bluetooth=$(cat "$out/bluetooth"); sound=$(cat "$out/sound")
     [ -n "$wifi" ] || wifi="$wired"
     phone=$(cat "$out/phone"); scale=$(cat "$out/scale"); power_mode=$(cat "$out/mode"); fingers=$(cat "$out/fingers")
     focus=$(cat "$out/focus"); night=$(cat "$out/night"); theme_now=$(cat "$out/theme_now")
     rm -rf "$out"
+    trap - EXIT
     case "$focus" in
         on) focus="On" ;;
         off) focus="Off" ;;
@@ -133,6 +135,6 @@ case "${1:-}" in
     keys) desk keys ;;
     setup) setup open ;;
     reset) factory-reset < /dev/null ;;
-    about) in_terminal "nixos-version; uname -r; cat /sys/class/dmi/id/product_version" ;;
+    about) in_terminal "nixos-version; uname -r; cat /sys/class/dmi/id/product_version 2>/dev/null || true" ;;
     *) echo "settings: no such setting: $1" >&2; exit 2 ;;
 esac
