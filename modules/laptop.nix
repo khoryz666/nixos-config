@@ -1,7 +1,7 @@
 # The laptop itself: a ThinkPad with UEFI and one SSD, AMD or Intel. For a model's
 # own quirks, swap lenovo-thinkpad below for its nixos-hardware profile, such as
 # lenovo-thinkpad-e14-amd or lenovo-thinkpad-t14.
-{ nixos-hardware, pkgs, username, ... }:
+{ config, nixos-hardware, pkgs, username, ... }:
 {
   imports = [
     nixos-hardware.nixosModules.lenovo-thinkpad # laptop power, TrackPoint
@@ -18,10 +18,40 @@
   # change amd to intel.
   hardware.cpu.amd.updateMicrocode = true;
 
-  # Closing the lid keeps everything running, screen off and locked (lid-close in
-  # niri/config.kdl). On battery it still sleeps after half an hour idle, see
-  # noctalia/config.toml.
-  services.logind.settings.Login.HandleLidSwitch = "ignore";
+  # Closing the lid on the charger, or with a second screen, keeps everything
+  # running, screen off and locked (lid-close in niri/config.kdl). On battery it sleeps.
+  # INTENT: a closed laptop off the charger is on its way into a bag, and must never
+  # stay awake there. The idle sleep in noctalia/config.toml is not enough for that:
+  # it looks at the battery once, half an hour after the last key.
+  services.logind.settings.Login = {
+    HandleLidSwitch = "suspend";
+    HandleLidSwitchExternalPower = "ignore";
+    HandleLidSwitchDocked = "ignore";
+  };
+  # logind acts when the lid moves, not when the charger is pulled from a laptop
+  # that is closed already. So that is looked at here, with logind's own answers.
+  # DEBUG: close the lid on the charger, unplug, wait ten seconds, open it, then
+  # `journalctl -u unplugged-while-closed`.
+  services.udev.extraRules = ''
+    ACTION=="change", SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="0", RUN+="${config.systemd.package}/bin/systemctl --no-block start unplugged-while-closed.service"
+  '';
+  systemd.services.unplugged-while-closed = {
+    description = "Sleep if the charger was pulled while the lid is closed";
+    path = [ config.systemd.package ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      is() {
+        [ "$(busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager "$1")" = "b true" ]
+      }
+      # logind's Docked is about docks only, so screens are looked up here.
+      screen() { grep -lx connected /sys/class/drm/card*-*/status 2> /dev/null | grep -qvE 'eDP|LVDS|DSI'; }
+      sleep 5 # a loose plug is not a trip
+      if is LidClosed && ! is Docked && ! screen && ! is OnExternalPower; then
+        echo "Closed and off the charger, so it sleeps."
+        systemctl suspend
+      fi
+    '';
+  };
 
   # Timeshift-style snapshots: hourly/daily/weekly/monthly timelines for the
   # system and home, with old ones cleaned up. The .snapshots subvolumes come
