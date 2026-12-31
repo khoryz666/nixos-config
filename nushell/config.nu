@@ -1,15 +1,25 @@
 # No welcome banner in new terminals.
 $env.config.show_banner = false
 
-# Folder, then what you type. The time and the right side are left out: the bar
-# has the clock.
+# Folder, branch inside git repos, then a caret that turns red after an error.
+# The time and the right side are left out: the bar has the clock.
 $env.PROMPT_COMMAND = {||
   let dir = ($env.PWD | str replace $env.HOME "~")
-  $"(ansi blue)($dir)(ansi reset)"
+  let branch = (do { ^git rev-parse --abbrev-ref HEAD } | complete)
+  let git = if $branch.exit_code == 0 {
+    $" (ansi blue)($branch.stdout | str trim)(ansi reset)"
+  } else { "" }
+  $"(ansi dark_gray)($dir)(ansi reset)($git)"
 }
 $env.PROMPT_COMMAND_RIGHT = ""
-$env.PROMPT_INDICATOR = "  "
-$env.PROMPT_MULTILINE_INDICATOR = "  "
+$env.PROMPT_INDICATOR = {||
+  if ($env.LAST_EXIT_CODE? | default 0) != 0 {
+    $" (ansi light_red)›(ansi reset) "
+  } else {
+    " › "
+  }
+}
+$env.PROMPT_MULTILINE_INDICATOR = "   "
 
 # Tables without frames. The columns line up on their own.
 $env.config.table.mode = "none"

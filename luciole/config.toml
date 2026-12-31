@@ -9,7 +9,7 @@ schema_version = 1
 
 [browser]
 view_mode = "list"
-background_opacity = 0.5 # frosted glass, blurred by niri
+background_opacity = 0.86 # frosted glass, aligned with bar and panels
 show_sidebar = true
 show_preview = false
 preview_width = 420
