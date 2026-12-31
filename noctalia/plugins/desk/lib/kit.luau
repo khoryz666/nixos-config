@@ -20,19 +20,19 @@ local M = {}
 
 -- Colours with one meaning each, kept fixed while the rest follows the
 -- wallpaper: a wallpaper must not be able to turn "saved" into "failed".
--- SAFE and WAIT are darker by day, to be readable on a light panel. They are
--- looked up at each draw, so do not keep them in a variable.
+-- Darker by day so text and status squares stay readable on a light panel.
+-- Looked up at each draw, so do not keep them in a variable.
 local NIGHT = {
   SAFE = "#8fc7a3", -- saved, connected, done
   WAIT = "#e9b872", -- not saved yet, due, busy
+  STOP = "error", -- failed, erase, discard
 }
-local DAY = { SAFE = "#2e7048", WAIT = "#8a5a00" }
+local DAY = { SAFE = "#2e7048", WAIT = "#8a5a00", STOP = "#a82038" }
 setmetatable(M, {
   __index = function(_, name)
     return (noctalia.isDarkMode() and NIGHT or DAY)[name]
   end,
 })
-M.STOP = "error" -- failed, erase, discard
 
 -- A nil in the middle of a list would cut off what follows it.
 function M.list(...)
