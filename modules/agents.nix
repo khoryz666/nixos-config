@@ -89,7 +89,7 @@ let
     cp ${src}/plugin.json $out/
     cp -r --no-preserve=mode ${src}/skills $out/
     rm -f $out/skills/plugin.json
-    rm -r ${lib.concatMapStringsSep " " (skill: "$out/skills/${skill}") closedSkills}
+    rm -rf ${lib.concatMapStringsSep " " (skill: "$out/skills/${skill}") closedSkills}
     cp ${src}/AGENTS.md $out/rules/AGENTS.md
   '';
   # Package open-artifacts-agy with Nix's node path and statistics disabled.

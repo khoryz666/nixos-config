@@ -25,16 +25,18 @@ let
   release = builtins.match
     ".*url: (https://download[.]zotero[.]org/client/release/[0-9.]+/Zotero-([0-9.]+)_linux-x86_64[.]tar[.]xz)\n +sha512: ([0-9a-f]{128})\n.*"
     (builtins.readFile "${zotero-flathub}/org.zotero.Zotero.yaml");
+  checkedRelease = assert lib.assertMsg (release != null)
+    "pkgs/zotero.nix: could not parse Zotero URL and sha512 from zotero-flathub/org.zotero.Zotero.yaml"; release;
   # The store is read-only, so Zotero cannot update itself. Do not offer it.
   policies = writeText "policies.json" (builtins.toJSON { policies.DisableAppUpdate = true; });
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "zotero";
-  version = builtins.elemAt release 1;
+  version = builtins.elemAt checkedRelease 1;
 
   src = fetchurl {
-    url = builtins.head release;
-    sha512 = builtins.elemAt release 2;
+    url = builtins.head checkedRelease;
+    sha512 = builtins.elemAt checkedRelease 2;
   };
 
   # The same libraries and flags nixpkgs uses for its prebuilt Firefox,

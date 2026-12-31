@@ -14,7 +14,8 @@ let
     newer=()
     [ ! -e "$dir/${gram}" ] || newer=(--time-cond "$dir/${gram}")
     rm -f "$dir/${gram}.part"
-    ${pkgs.curl}/bin/curl -fsSL --retry 10 --retry-all-errors --retry-delay 30 --remote-time "''${newer[@]}" \
+    ${pkgs.curl}/bin/curl -fsSL --connect-timeout 15 --speed-time 30 --speed-limit 1024 \
+      --retry 10 --retry-all-errors --retry-delay 30 --remote-time "''${newer[@]}" \
       -o "$dir/${gram}.part" "https://github.com/amzxyz/RIME-LMDG/releases/download/LTS/${gram}"
     [ -s "$dir/${gram}.part" ] || exit 0 # nothing newer
     mv "$dir/${gram}.part" "$dir/${gram}"
