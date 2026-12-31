@@ -34,6 +34,8 @@ jobs:
         run: nix shell --inputs-from . nixpkgs#gitleaks -c bash tests/save.sh
       - name: test plugging in USB drives
         run: bash tests/usb.sh
+      - name: test day-night theme switching
+        run: bash tests/day-night.sh
       - name: check the flake
         run: nix flake check --no-build
 

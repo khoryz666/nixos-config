@@ -245,8 +245,8 @@ path = "~/.local/share/wallpaper-dark.jpg"
 
 # The wallpaper and logo follow light and dark too. See bin/day-night.sh.
 [hooks]
-started = ["day-night $(noctalia msg theme-mode-get)"]
-theme_mode_changed = ["day-night $NOCTALIA_THEME_MODE"]
+started = ["DAY_NIGHT_HOOK=1 day-night $(noctalia msg theme-mode-get)"]
+theme_mode_changed = ["DAY_NIGHT_HOOK=1 day-night $NOCTALIA_THEME_MODE"]
 # Chinese input can lose track of the focused window, and Ctrl+Space then does
 # nothing until fcitx5 restarts. Seen once, after a lock, so start it afresh.
 # shortcut: a workaround, remove it once niri or fcitx5 fixes the cause.
