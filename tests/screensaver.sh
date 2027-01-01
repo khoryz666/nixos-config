@@ -39,13 +39,15 @@ export FAKE_LOG="$log"
 FAKE_LOCKED=true bash bin/screensaver.sh start
 [ ! -s "$log" ]
 
-# Starts fullscreen Ghostty with expected flags when unlocked.
+# Starts fullscreen Ghostty with expected flags and shader when unlocked.
 FAKE_LOCKED=false bash bin/screensaver.sh start
 sleep 0.1
 grep -q -- '--class=hongye.screensaver' "$log"
 grep -q -- '--fullscreen=true' "$log"
 grep -q -- '--confirm-close-surface=false' "$log"
 grep -q -- '--notify-on-command-finish=never' "$log"
+grep -q -- '--custom-shader=.*screensaver\.glsl' "$log"
+grep -q -- '--custom-shader-animation=true' "$log"
 
 # Does not start a second window when one already exists in niri.
 lines_before=$(wc -l < "$log")
@@ -78,5 +80,30 @@ FAKE_LOCKED=true FAKE_WINDOWS='[{"id":42,"app_id":"hongye.screensaver"}]' bash b
 [ "$(sed -n '2p' "$log")" = "noctalia:msg dpms-on" ]
 [ "$(sed -n '3p' "$log")" = "close:msg action close-window --id 42" ]
 [ ! -e "$XDG_RUNTIME_DIR/screensaver.blanked" ]
+
+# Run exits cleanly on a single byte of input (key press or mouse report).
+fifo="$work/in.fifo"
+mkfifo "$fifo"
+exec 3<> "$fifo"
+bash bin/screensaver.sh run < "$fifo" > "$work/run.out" &
+run_pid=$!
+sleep 0.45
+kill -0 "$run_pid"
+printf 'x' >&3
+wait "$run_pid"
+exec 3>&-
+
+# Run handles USR1 by clearing to pure black and staying alive until TERM.
+exec 3<> "$fifo"
+bash bin/screensaver.sh run < "$fifo" > "$work/blank.out" &
+run_pid=$!
+sleep 0.45
+kill -USR1 "$run_pid"
+sleep 0.15
+kill -0 "$run_pid"
+grep -q '48;2;0;0;0m' "$work/blank.out"
+kill "$run_pid"
+wait "$run_pid" 2>/dev/null || true
+exec 3>&-
 
 echo "screensaver checks passed."

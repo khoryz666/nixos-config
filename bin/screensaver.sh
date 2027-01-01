@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# screensaver [start|stop|resume|blank|wake|run]: fullscreen cbonsai in Ghostty,
-# using the active Hongye day or night palette. Started by Noctalia after 3 min
-# idle, turned into a pure-black cover + DPMS off at 5 min, and locked on wake
-# without flashing the desktop.
+# screensaver [start|stop|resume|blank|wake|run]: fullscreen sumi-e horizon
+# shader in Ghostty, using the active Hongye day or night palette. Started by
+# Noctalia after 3 min idle, turned into a pure-black cover + DPMS off at 5 min,
+# and locked on wake without flashing the desktop.
 set -euo pipefail
 
 runtime="${XDG_RUNTIME_DIR:-/tmp}"
@@ -27,7 +27,7 @@ running_pid() {
     kill -0 "$pid" 2>/dev/null || return 1
     cmdline=$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null || true)
     case "$cmdline" in
-        *screensaver* | *cbonsai*) printf '%s\n' "$pid" ;;
+        *screensaver*) printf '%s\n' "$pid" ;;
         *) return 1 ;;
     esac
 }
@@ -38,7 +38,21 @@ window_ids() {
         | jq -r --arg id "$app_id" '.[] | select(.app_id == $id) | .id' 2>/dev/null || true
 }
 
+shader_path() {
+    local candidate="${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/screensaver.glsl"
+    if [ -r "$candidate" ]; then
+        printf '%s\n' "$candidate"
+        return
+    fi
+    candidate="$(cd "$(dirname "$0")/.." && pwd)/ghostty/screensaver.glsl"
+    if [ -r "$candidate" ]; then
+        printf '%s\n' "$candidate"
+    fi
+}
+
 start() {
+    local shader
+    local -a shader_args=()
     exec 9> "$lockfile"
     flock -n 9 || exit 0
     # Never start over the lock screen.
@@ -48,6 +62,10 @@ start() {
     rm -f "$blankfile"
     if running_pid >/dev/null || [ -n "$(window_ids)" ]; then
         exit 0
+    fi
+    shader=$(shader_path)
+    if [ -n "$shader" ]; then
+        shader_args=(--custom-shader="$shader" --custom-shader-animation=true)
     fi
     setsid -f ghostty \
         --class="$app_id" \
@@ -61,6 +79,7 @@ start() {
         --window-padding-y=0 \
         --background-opacity=1 \
         --quit-after-last-window-closed=true \
+        "${shader_args[@]}" \
         -e "$0" run < /dev/null > /dev/null 2>&1 9>&-
 }
 
@@ -71,8 +90,8 @@ run() {
 
     # Hide cursor, pause briefly so manual launch from Open does not exit on
     # initial pointer motion, flush buffered input, then enable any-event mouse
-    # tracking so moving the mouse exits cbonsai -S just like a key press.
-    printf '\033[?25l'
+    # tracking so moving the mouse or pressing any key exits cleanly.
+    printf '\033[?25l\033[2J\033[H'
     sleep 0.3 &
     run_child=$!
     wait "$run_child" || true
@@ -80,19 +99,19 @@ run() {
 
     if [ "$run_blanked" -eq 0 ]; then
         while read -r -t 0.01 -n 1 _; do :; done
+        stty -echo -icanon min 1 time 0 2>/dev/null || true
         printf '\033[?1003h'
-        cbonsai -S -t 0.05 -w 5 <&0 &
+        dd bs=1 count=1 status=none <&0 >/dev/null 2>&1 &
         run_child=$!
         wait "$run_child" || true
-        # If USR1 interrupted wait, reap cbonsai so its endwin() finishes before painting black.
         wait "$run_child" 2>/dev/null || true
         run_child=""
     fi
 
     if [ "$run_blanked" -eq 1 ]; then
-        # Disable mouse reporting and hold a pure-black cover at 0% CPU until
-        # wake/session_locked stops us, so waking never flashes the desktop.
-        printf '\033[?1003l\033[?1049l\033[?25l\033]11;#000000\007\033[48;2;0;0;0m\033[2J\033[H'
+        # Disable mouse reporting and clear the terminal to #000000 so the
+        # shader outputs pure black while holding the cover until wake locks.
+        printf '\033[?1003l\033[?25l\033]11;#000000\007\033[48;2;0;0;0m\033[2J\033[H'
         while :; do
             sleep 60 &
             run_child=$!
