@@ -57,14 +57,14 @@ sleep 0.1
 : > "$log"
 FAKE_WINDOWS='[{"id":42,"app_id":"hongye.screensaver"}]' bash bin/screensaver.sh resume
 grep -q -- 'close:msg action close-window --id 42' "$log"
-! grep -q -- 'session lock' "$log"
+if grep -q -- 'session lock' "$log"; then echo "unexpected lock on resume" >&2; exit 1; fi
 
 # Blank marks blanked, powers monitors off, and keeps the cover window open.
 : > "$log"
 FAKE_WINDOWS='[{"id":42,"app_id":"hongye.screensaver"}]' bash bin/screensaver.sh blank
 [ -e "$XDG_RUNTIME_DIR/screensaver.blanked" ]
 [ "$(sed -n '1p' "$log")" = "noctalia:msg dpms-off" ]
-! grep -q -- 'close-window' "$log"
+if grep -q -- 'close-window' "$log"; then echo "unexpected close-window on blank" >&2; exit 1; fi
 
 # Resume after blank leaves the black cover intact for wake.
 : > "$log"

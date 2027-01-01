@@ -38,6 +38,8 @@ jobs:
         run: bash tests/usb.sh
       - name: test day-night theme switching
         run: bash tests/day-night.sh
+      - name: test screensaver idle flow
+        run: bash tests/screensaver.sh
       - name: check desk Luau plugins
         run: |
           nix shell --inputs-from . nixpkgs#luau -c bash -c '
