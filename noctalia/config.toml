@@ -172,21 +172,32 @@ output_path = "~/.config/opencode/themes/matugen.json"
 [shell.greeter_sync]
 auto_sync = true
 
-# Fade quietly into lock after 5 minutes idle, screen off after 10, and sleep
-# after 30 on battery only, so a long build on power goes on.
+# Screensaver after 3 minutes idle, straight to a black screen after 5 (locking
+# only when you wake it), and sleep after 30 on battery only, so a long build on
+# power goes on.
 [idle]
+behavior_order = ["screensaver", "blank", "sleep"]
 pre_action_fade_seconds = 4.0
 
-# Without an action Noctalia skips the behavior, and only its log says so.
-[idle.behavior.lock]
+[idle.behavior.screensaver]
 enabled = true
-action = "lock"
-timeout = 300.0
+timeout = 180.0
+command = "screensaver start"
+resume_command = "screensaver resume"
+
+# Built-in lock and screen-off are replaced by `blank` below, so idle goes
+# straight from screensaver to a black screen and only locks on wake.
+[idle.behavior.lock]
+enabled = false
 
 [idle.behavior.screen-off]
+enabled = false
+
+[idle.behavior.blank]
 enabled = true
-action = "screen_off"
-timeout = 600.0
+timeout = 300.0
+command = "screensaver blank"
+resume_command = "screensaver wake"
 
 # Sleep after half an hour, on battery only, so a long build on power goes on.
 [idle.behavior.sleep]
@@ -257,6 +268,7 @@ path = "~/.local/share/wallpaper-dark.jpg"
 [hooks]
 started = ["DAY_NIGHT_HOOK=1 day-night $(noctalia msg theme-mode-get)"]
 theme_mode_changed = ["DAY_NIGHT_HOOK=1 day-night $NOCTALIA_THEME_MODE"]
+session_locked = ["screensaver stop"]
 # Chinese input can lose track of the focused window, and Ctrl+Space then does
 # nothing until fcitx5 restarts. Seen once, after a lock, so start it afresh.
 # shortcut: a workaround, remove it once niri or fcitx5 fixes the cause.

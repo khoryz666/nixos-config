@@ -17,6 +17,7 @@ local ACTIONS = {
   { id = "setting:mode-light", title = "Light mode", also = "day paper theme bright", glyph = "sun" },
   { id = "setting:mode-dark", title = "Dark mode", also = "night sumi theme dim", glyph = "moon" },
   { id = "setting:mode-auto", title = "Auto day and night", also = "theme sunrise sunset schedule", glyph = "sun-moon" },
+  { id = "run:screensaver", title = "Screensaver", also = "bonsai idle", glyph = "leaf" },
   { id = "session:lock", title = "Lock", also = "", glyph = "lock" },
   { id = "session:lock-and-suspend", title = "Sleep", also = "suspend", glyph = "moon" },
   { id = "session:reboot", title = "Restart", also = "reboot", glyph = "refresh" },
@@ -164,6 +165,8 @@ function onActivate(id)
     noctalia.togglePanel("hongye/desk:" .. rest)
   elseif kind == "session" then
     run.go({ "noctalia", "msg", "session", rest })
+  elseif kind == "run" then
+    run.go({ rest })
   elseif kind == "phone" and rest == "send" then
     run.go({ "settings", "phone-send" }) -- picks the file in a terminal
   elseif kind == "phone" then

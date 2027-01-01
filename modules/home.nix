@@ -30,6 +30,7 @@ let
   phone = command "phone" (common ++ (with pkgs; [ git glib gum libnotify rsync systemd udisks2 ]));
   add-program = command "add-program" common;
   day-night = command "day-night" (with pkgs; [ coreutils gnugrep gnused resvg systemd util-linux ]);
+  screensaver = command "screensaver" (with pkgs; [ coreutils jq util-linux cbonsai ]);
   open-note = command "open-note" (with pkgs; [ coreutils jq procps obsidian ]);
   setup = command "setup" (common ++ (with pkgs; [
     gum networkmanager gh git openssh ghostty xdg-utils fprintd opencode sqlite
@@ -172,7 +173,7 @@ in
     Install.WantedBy = [ "timers.target" ];
   };
 
-  home.packages = [ pkgs.adw-gtk3 day-night save apply bt restore phone add-program setup settings factory-reset backup-setup ];
+  home.packages = [ pkgs.adw-gtk3 day-night screensaver save apply bt restore phone add-program setup settings factory-reset backup-setup ];
 
   xdg.desktopEntries.settings = {
     name = "Settings";

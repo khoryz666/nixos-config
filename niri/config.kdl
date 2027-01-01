@@ -100,6 +100,13 @@ window-rule {
     geometry-corner-radius 10
 }
 
+// Screensaver: fills the whole screen, over the bar, with square corners.
+window-rule {
+    match app-id=r#"^hongye\.screensaver$"#
+    open-fullscreen true
+    geometry-corner-radius 0
+}
+
 // Windows open and close like the lock screen: a circle with a soft edge, here from the
 // middle. Slow enough to see, short enough for all day: keep both under half a second.
 animations {
