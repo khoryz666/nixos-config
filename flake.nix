@@ -62,6 +62,7 @@
       # Named after networking.hostName, which is how `save` finds it.
       nixosConfigurations.thinkpad = system "thinkpad" [
         ./modules/laptop.nix
+        ./modules/bedtime.nix
         ./modules/chinese.nix
         ./modules/software.nix
         ./modules/reset.nix
