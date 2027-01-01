@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# screensaver [start|stop|resume|blank|wake|run]: fullscreen sumi-e horizon
+# screensaver [start|stop|resume|blank|wake|run]: fullscreen flowing-silk
 # shader in Ghostty, using the active Hongye day or night palette. Started by
 # Noctalia after 3 min idle, turned into a pure-black cover + DPMS off at 5 min,
 # and locked on wake without flashing the desktop.
