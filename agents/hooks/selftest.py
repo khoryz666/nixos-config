@@ -81,6 +81,8 @@ assert {k: set(v) for k, v in policy["permissions"].items()} == HANDLED, "policy
 nix = (HERE / "../../modules/agents.nix").read_text(encoding="utf-8")
 for key, effects in HANDLED.items():
     for effect in effects:
-        assert f"policy.permissions.{key}.{effect}" in nix, f"agents.nix ignores {key}.{effect}"
+        assert f"policy.permissions.{key}.{effect}" in nix or (
+            f"policy.permissions.{key}.${{effect}}" in nix and f'"{effect}"' in nix
+        ), f"agents.nix ignores {key}.{effect}"
 
 print("agents/hooks selftest ok")
