@@ -22,9 +22,9 @@ Edit `~/nixos-config`, then press **Win+S**. Make one change per save, so each o
 | panels and bar | `noctalia/plugins/desk/`. Read the rules in its `plugin.toml` first |
 | wallpaper and desktop colours | `modules/home.nix` for the day and night wallpapers, `noctalia/palettes/Hongye.json` for the palette, and `[theme]` in `noctalia/config.toml`. Light by day and dark by night: `mode` |
 | the day and night logo | `logo/`. Shown as your picture in the control centre and on the login screen |
-| boot, users, sound, power | `modules/system.nix` |
+| boot, users, sound, power, the desktop and code fonts | `modules/system.nix` |
 | what the trial window has | `modules/vm.nix` |
-| Chinese input and fonts | `modules/chinese.nix` |
+| Chinese input and Chinese fonts | `modules/chinese.nix` |
 | ThinkPad model, snapshots, disk layout | `modules/laptop.nix`, `modules/disk.nix` |
 | commands behind the panels | `bin/` |
 | the phone: its apps and settings | [android-config](https://github.com/khoryz666/android-config), which Settings > Set up phone fetches and runs. What Open does with it is in `bin/phone.sh` |

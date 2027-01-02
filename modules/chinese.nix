@@ -1,7 +1,7 @@
 # Chinese input and fonts. Input is Rime with the Wanxiang (万象拼音) schema and
 # its grammar model, which ranks whole sentences instead of single words.
 # Fonts match the Linux Mint setup: Noto CJK fallback plus AR PL and WenQuanYi.
-{ pkgs, username, ... }:
+{ pkgs, lib, username, ... }:
 let
   # Wanxiang's sentence model (~400 MB). Upstream re-uploads it under the same
   # "LTS" URL, so a hash-pinned fetch breaks fresh installs. Instead each login
@@ -84,10 +84,7 @@ in
   };
 
   fonts.packages = with pkgs; [
-    # One family for the desktop and one for code. Plex is drawn to be read at
-    # small sizes, and its plain shapes sit well beside Noto's Chinese.
-    (ibm-plex.override { families = [ "sans" ]; })
-    jetbrains-mono
+    # IBM Plex Sans and JetBrains Mono are in system.nix.
     noto-fonts-cjk-sans
     noto-fonts-cjk-serif
     wqy_zenhei
@@ -106,15 +103,9 @@ in
 
   # Same formats as Mint: English UI, Malaysian numbers, money, paper, units.
   i18n.defaultLocale = "en_US.UTF-8";
-  i18n.extraLocaleSettings = {
-    LC_NUMERIC = "ms_MY.UTF-8";
-    LC_MONETARY = "ms_MY.UTF-8";
-    LC_PAPER = "ms_MY.UTF-8";
-    LC_NAME = "ms_MY.UTF-8";
-    LC_ADDRESS = "ms_MY.UTF-8";
-    LC_TELEPHONE = "ms_MY.UTF-8";
-    LC_MEASUREMENT = "ms_MY.UTF-8";
-    LC_IDENTIFICATION = "ms_MY.UTF-8";
+  i18n.extraLocaleSettings = lib.genAttrs [
+    "LC_NUMERIC" "LC_MONETARY" "LC_PAPER" "LC_NAME" "LC_ADDRESS" "LC_TELEPHONE" "LC_MEASUREMENT" "LC_IDENTIFICATION"
+  ] (_: "ms_MY.UTF-8") // {
     LC_TIME = "en_DK.UTF-8"; # ISO 8601 dates (2026-12-15) and 24-hour time in apps
   };
 }

@@ -42,6 +42,7 @@ let
 in
 {
   imports = [ ./agents.nix ];
+  _module.args = { inherit repo link; }; # for ./agents.nix
 
   xdg.configFile = lib.genAttrs [
     "git/config"

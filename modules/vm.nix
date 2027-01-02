@@ -31,9 +31,6 @@
       ''))
   ];
 
-  # What the panels and the terminal are drawn with, from chinese.nix.
-  fonts.packages = [ (pkgs.ibm-plex.override { families = [ "sans" ]; }) pkgs.jetbrains-mono ];
-
   # No hardware here, and nothing to keep tidy.
   hardware.enableRedistributableFirmware = lib.mkForce false;
   services.fwupd.enable = lib.mkForce false;

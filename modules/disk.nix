@@ -30,31 +30,17 @@
             content = {
               type = "btrfs";
               extraArgs = [ "-f" ];
-              subvolumes = {
-                "/root" = {
-                  mountpoint = "/";
-                  mountOptions = [ "compress=zstd" "noatime" ];
-                };
-                "/root/.snapshots" = {
-                  mountpoint = "/.snapshots";
-                  mountOptions = [ "compress=zstd" "noatime" ];
-                };
-                "/home" = {
-                  mountpoint = "/home";
-                  mountOptions = [ "compress=zstd" "noatime" ];
-                };
-                "/home/.snapshots" = {
-                  mountpoint = "/home/.snapshots";
-                  mountOptions = [ "compress=zstd" "noatime" ];
-                };
-                "/nix" = {
-                  mountpoint = "/nix";
-                  mountOptions = [ "compress=zstd" "noatime" ];
-                };
-                "/log" = {
-                  mountpoint = "/var/log";
-                  mountOptions = [ "compress=zstd" "noatime" ];
-                };
+              # Each subvolume and where it is mounted, all with the same options.
+              subvolumes = builtins.mapAttrs (_: mountpoint: {
+                inherit mountpoint;
+                mountOptions = [ "compress=zstd" "noatime" ];
+              }) {
+                "/root" = "/";
+                "/root/.snapshots" = "/.snapshots";
+                "/home" = "/home";
+                "/home/.snapshots" = "/home/.snapshots";
+                "/nix" = "/nix";
+                "/log" = "/var/log";
               };
             };
           };

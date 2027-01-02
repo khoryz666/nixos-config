@@ -63,15 +63,10 @@ jobs:
 
       - name: validate JSON
         run: |
-          python3 -m json.tool agents/policy.json > /dev/null
-          python3 -m json.tool opencode/opencode.json > /dev/null
-          python3 -m json.tool opencode/cli.json > /dev/null
-          python3 -m json.tool agents/agy.json > /dev/null
-          python3 -m json.tool noctalia/templates/agy.json > /dev/null
-          python3 -m json.tool noctalia/templates/opencode.json > /dev/null
-          python3 -m json.tool noctalia/palettes/Hongye.json > /dev/null
-          python3 -m json.tool noctalia/plugins/.luaurc > /dev/null
-          python3 -m json.tool noctalia/plugins/desk/translations/en.json > /dev/null
+          for f in agents/policy.json agents/agy.json opencode/{opencode,cli}.json noctalia/templates/{agy,opencode}.json \
+              noctalia/palettes/Hongye.json noctalia/plugins/.luaurc noctalia/plugins/desk/translations/en.json; do
+            python3 -m json.tool "$f" > /dev/null || { echo "invalid JSON: $f"; exit 1; }
+          done
 
       - name: compile Python
         run: python3 -m compileall -q agents/skills agents/hooks

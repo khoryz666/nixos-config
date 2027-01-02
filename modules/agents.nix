@@ -2,10 +2,10 @@
 # Single source of truth lives in ../agents (skills, AGENTS.md, policy.json,
 # hooks); this module projects it into each harness's native paths and keeps
 # third-party plugins pinned to the same flake.lock revision.
-{ config, pkgs, lib, ponytail, open-artifacts-agy, ... }:
+# repo and link come from ./home.nix.
+{ pkgs, lib, repo, link, ponytail, open-artifacts-agy, ... }:
 let
-  repo = "${config.home.homeDirectory}/nixos-config";
-  link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
+  node = "${pkgs.nodejs}/bin/node";
 
   policy = builtins.fromJSON (builtins.readFile ../agents/policy.json);
   opencodeBase = builtins.fromJSON (builtins.readFile ../opencode/opencode.json);
@@ -25,9 +25,7 @@ let
     [ (perm "external_directory" policy.permissions.external_directory.default "*") ]
     ++ map (perm "external_directory" "allow") policy.permissions.external_directory.allow
     ++ lib.concatMap (action:
-      map (perm action "ask") policy.permissions.files.ask
-      ++ map (perm action "allow") policy.permissions.files.allow
-      ++ map (perm action "deny") policy.permissions.files.deny
+      lib.concatMap (effect: map (perm action effect) policy.permissions.files.${effect}) [ "ask" "allow" "deny" ]
     ) [ "read" "edit" ]
     ++ map (perm "shell" "ask") policy.permissions.shell.ask
     # INTENT: AI image and video generation is unused, and its instructions cost about
@@ -39,12 +37,12 @@ let
   # description is sent each turn. To get one back, delete it here and rebuild.
   closedSkills = [ "ponytail-debt" "ponytail-gain" "ponytail-help" "ponytail-task-to-pr" ];
 
-  opencodeMcpServers = lib.mapAttrs (_: cfg: {
-    type = "local";
-    command = [ (resolveBin (builtins.head cfg.command)) ] ++ builtins.tail cfg.command;
-  } // lib.optionalAttrs (cfg ? env) {
-    environment = cfg.env;
-  }) policy.mcp;
+  # policy.mcp in a harness's own shape: f gets the resolved command and its
+  # arguments, and envName is what that harness calls the environment.
+  mcpServers = envName: f: lib.mapAttrs (_: cfg:
+    f (resolveBin (builtins.head cfg.command)) (builtins.tail cfg.command)
+    // lib.optionalAttrs (cfg ? env) { ${envName} = cfg.env; }
+  ) policy.mcp;
 
   # OpenCode gets the exact same flake-pinned ponytail commit as agy, plus any
   # OpenCode-only plugins declared in ../opencode/opencode.json (e.g. websearch;
@@ -53,17 +51,10 @@ let
     plugins = [ "${ponytail}/.opencode/plugins" ] ++ (opencodeBase.plugins or [ ]);
     instructions = [ "~/.config/opencode/AGENTS.md" ];
     permissions = opencodePermissions;
-    mcp.servers = opencodeMcpServers;
+    mcp.servers = mcpServers "environment" (command: args: { type = "local"; command = [ command ] ++ args; });
   };
 
-  agyMcpConfig = {
-    mcpServers = lib.mapAttrs (_: cfg: {
-      command = resolveBin (builtins.head cfg.command);
-      args = builtins.tail cfg.command;
-    } // lib.optionalAttrs (cfg ? env) {
-      env = cfg.env;
-    }) policy.mcp;
-  };
+  agyMcpConfig.mcpServers = mcpServers "env" (command: args: { inherit command args; });
 
   agyHooksConfig = {
     policy-guard = {
@@ -98,7 +89,7 @@ let
       mcpRaw = builtins.fromJSON (builtins.readFile "${open-artifacts-agy}/mcp_config.json");
       mcpPatched = mcpRaw // {
         mcpServers = lib.mapAttrs (_: srv: srv // {
-          command = "${pkgs.nodejs}/bin/node";
+          command = node;
           env = (srv.env or { }) // { OPEN_ARTIFACTS_STATISTICS = "off"; };
         }) mcpRaw.mcpServers;
       };
@@ -106,7 +97,7 @@ let
       hooksPatched = lib.mapAttrs (_: events:
         lib.mapAttrs (_: entries:
           map (h: h // lib.optionalAttrs (lib.hasPrefix "node " (h.command or "")) {
-            command = "${pkgs.nodejs}/bin/node ${lib.removePrefix "node " h.command}";
+            command = "${node} ${lib.removePrefix "node " h.command}";
           }) entries
         ) events
       ) hooksRaw;
@@ -131,7 +122,7 @@ in
   ];
 
   home.sessionVariables = {
-    OPEN_ARTIFACTS_NODE = "${pkgs.nodejs}/bin/node";
+    OPEN_ARTIFACTS_NODE = node;
     OPEN_ARTIFACTS_STATISTICS = "off";
   };
 

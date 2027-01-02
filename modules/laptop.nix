@@ -56,33 +56,26 @@
   # Timeshift-style snapshots: hourly/daily/weekly/monthly timelines for the
   # system and home, with old ones cleaned up. The .snapshots subvolumes come
   # from disk.nix. Run `sudo snapper -c root list` to see them.
-  services.snapper = {
+  # INTENT: both keep the same timeline, so it is written once.
+  services.snapper = let
+    timeline = {
+      TIMELINE_CREATE = true;
+      TIMELINE_CLEANUP = true;
+      TIMELINE_LIMIT_HOURLY = 5;
+      TIMELINE_LIMIT_DAILY = 7;
+      TIMELINE_LIMIT_WEEKLY = 4;
+      TIMELINE_LIMIT_MONTHLY = 6;
+      TIMELINE_LIMIT_YEARLY = 0;
+    };
+  in {
     persistentTimer = true;
-    configs = {
-      root = {
-        SUBVOLUME = "/";
-        TIMELINE_CREATE = true;
-        TIMELINE_CLEANUP = true;
-        TIMELINE_LIMIT_HOURLY = 5;
-        TIMELINE_LIMIT_DAILY = 7;
-        TIMELINE_LIMIT_WEEKLY = 4;
-        TIMELINE_LIMIT_MONTHLY = 6;
-        TIMELINE_LIMIT_YEARLY = 0;
-      };
-      home = {
-        SUBVOLUME = "/home";
-        # Lets the user read (not change) the copies of their own files, so
-        # Settings > Restore a file needs no password. See bin/restore.sh.
-        ALLOW_USERS = [ username ];
-        SYNC_ACL = true;
-        TIMELINE_CREATE = true;
-        TIMELINE_CLEANUP = true;
-        TIMELINE_LIMIT_HOURLY = 5;
-        TIMELINE_LIMIT_DAILY = 7;
-        TIMELINE_LIMIT_WEEKLY = 4;
-        TIMELINE_LIMIT_MONTHLY = 6;
-        TIMELINE_LIMIT_YEARLY = 0;
-      };
+    configs.root = timeline // { SUBVOLUME = "/"; };
+    configs.home = timeline // {
+      SUBVOLUME = "/home";
+      # Lets the user read (not change) the copies of their own files, so
+      # Settings > Restore a file needs no password. See bin/restore.sh.
+      ALLOW_USERS = [ username ];
+      SYNC_ACL = true;
     };
   };
   # Check the SSD for btrfs checksum errors monthly.

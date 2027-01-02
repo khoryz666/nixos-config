@@ -4,7 +4,7 @@
 #
 # One-night emergency bypass (auto-expires at 06:00 next morning):
 #   sudo touch "/run/bedtime-bypass-$(date -d '6 hours ago' +%F)"
-{ config, pkgs, username, ... }:
+{ config, pkgs, lib, username, ... }:
 let
   notifyScript = pkgs.writeShellScript "bedtime-notify" ''
     msg="$1"
@@ -32,57 +32,31 @@ let
     ${config.systemd.package}/bin/loginctl lock-sessions || true
     ${config.systemd.package}/bin/systemctl suspend
   '';
+  # A oneshot service and the timer that starts it at the given calendar times.
+  # INTENT: the three steps of the evening differ only in name, text and time.
+  timed = name: description: exec: onCalendar: {
+    systemd.services.${name} = {
+      inherit description;
+      serviceConfig = { Type = "oneshot"; ExecStart = exec; };
+    };
+    systemd.timers.${name} = {
+      wantedBy = [ "timers.target" ];
+      timerConfig = { OnCalendar = onCalendar; Unit = "${name}.service"; };
+    };
+  };
 in
 {
-  systemd.services.bedtime-warn-15 = {
-    description = "Bedtime 15-minute warning";
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${notifyScript} '10.45pm. Lock tomorrow 1 exact task in Telegram. Laptop suspends at 11.00pm (work stays in RAM).'";
-    };
-  };
-
-  systemd.timers.bedtime-warn-15 = {
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnCalendar = "*-*-* 22:45:00";
-      Unit = "bedtime-warn-15.service";
-    };
-  };
-
-  systemd.services.bedtime-warn-5 = {
-    description = "Bedtime 5-minute warning";
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${notifyScript} '10.55pm. Laptop suspends in 5 minutes. Unsaved work stays safe in RAM.'";
-    };
-  };
-
-  systemd.timers.bedtime-warn-5 = {
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnCalendar = "*-*-* 22:55:00";
-      Unit = "bedtime-warn-5.service";
-    };
-  };
-
-  systemd.services.bedtime-suspend = {
-    description = "Suspend laptop at bedtime without closing any apps";
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${suspendScript}";
-    };
-  };
-
-  # Fires at 23:00 and re-checks every 15 min until 05:45 in case the laptop wakes late.
-  systemd.timers.bedtime-suspend = {
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnCalendar = [
-        "*-*-* 23:00,15,30,45:00"
-        "*-*-* 00..05:00,15,30,45:00"
-      ];
-      Unit = "bedtime-suspend.service";
-    };
-  };
+  config = lib.mkMerge [
+    (timed "bedtime-warn-15" "Bedtime 15-minute warning"
+      "${notifyScript} '10.45pm. Lock tomorrow 1 exact task in Telegram. Laptop suspends at 11.00pm (work stays in RAM).'"
+      "*-*-* 22:45:00")
+    (timed "bedtime-warn-5" "Bedtime 5-minute warning"
+      "${notifyScript} '10.55pm. Laptop suspends in 5 minutes. Unsaved work stays safe in RAM.'"
+      "*-*-* 22:55:00")
+    # Fires at 23:00 and re-checks every 15 min until 05:45 in case the laptop wakes late.
+    (timed "bedtime-suspend" "Suspend laptop at bedtime without closing any apps" "${suspendScript}" [
+      "*-*-* 23:00,15,30,45:00"
+      "*-*-* 00..05:00,15,30,45:00"
+    ])
+  ];
 }

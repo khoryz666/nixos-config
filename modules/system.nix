@@ -135,27 +135,30 @@ in
       nativeBuildInputs = [ config.programs.niri.package config.programs.noctalia.package config.programs.luciole.package pkgs.luau ];
     } ''
       broken() { echo "broken: $1"; exit 1; }
+      # explain <prefix> <sed> <fallback place> <fallback text>: show the tool's output
+      # and stop at its first error, which <sed> turns into "LINE: MESSAGE".
+      # INTENT: one way to read every tool's error, so each reports as bin/save.sh expects.
+      explain() {
+        cat $TMPDIR/out
+        msg=$(sed -nE "$2" $TMPDIR/out | head -n1)
+        broken "$1''${msg:-$3: $(grep -m1 -E '\S' $TMPDIR/out || echo "$4")}"
+      }
       export HOME=$TMPDIR
       # niri marks the bad line with a dot on the line after it.
-      niri validate -c ${../niri/config.kdl} > out 2>&1 || { cat out
-        broken "niri/config.kdl:$(awk '$2 == "│" { n = $1 } $1 == "·" { exit } END { print n + 0 }' out): niri does not understand this line."; }
-      noctalia config validate ${../noctalia/config.toml} > out 2>&1 || { cat out
-        msg=$(sed -nE 's/^ERROR [^:]*:([0-9]+):[0-9]+: /\1: /p' out | head -n1)
-        broken "noctalia/config.toml:''${msg:-0: $(grep -m1 -E '\S' out || echo 'invalid config')}"; }
-      luciole config validate ${../luciole/config.toml} > out 2>&1 || { cat out
-        msg=$(sed -nE 's/^luciole: [^:]*:([0-9]+):[0-9]+: /\1: /p' out | head -n1)
-        broken "luciole/config.toml:''${msg:-0: $(grep -m1 -E '\S' out || echo 'invalid config')}"; }
+      niri validate -c ${../niri/config.kdl} > $TMPDIR/out 2>&1 || { cat $TMPDIR/out
+        broken "niri/config.kdl:$(awk '$2 == "│" { n = $1 } $1 == "·" { exit } END { print n + 0 }' $TMPDIR/out): niri does not understand this line."; }
+      noctalia config validate ${../noctalia/config.toml} > $TMPDIR/out 2>&1 ||
+        explain noctalia/config.toml: 's/^ERROR [^:]*:([0-9]+):[0-9]+: /\1: /p' 0 'invalid config'
+      luciole config validate ${../luciole/config.toml} > $TMPDIR/out 2>&1 ||
+        explain luciole/config.toml: 's/^luciole: [^:]*:([0-9]+):[0-9]+: /\1: /p' 0 'invalid config'
       cd ${../noctalia/plugins}
+      luau='s/^(\.\/)?([^(]*)\(([0-9]+),[0-9]+\): /\2:\3: /p' # file(line,col): to file:line:
       files=$(find * -name '*.luau')
       for file in $files; do
-        luau-compile --null "$file" > $TMPDIR/out 2>&1 || { cat $TMPDIR/out
-          msg=$(sed -nE 's/^(\.\/)?([^(]*)\(([0-9]+),[0-9]+\): /\2:\3: /p' $TMPDIR/out | head -n1)
-          broken "noctalia/plugins/''${msg:-$file:0: $(grep -m1 -E '\S' $TMPDIR/out || echo 'compile error')}"; }
+        luau-compile --null "$file" > $TMPDIR/out 2>&1 || explain noctalia/plugins/ "$luau" "$file:0" 'compile error'
       done
       # Catches undefined globals and scope errors that luau-compile allows.
-      luau-analyze $files > $TMPDIR/out 2>&1 || { cat $TMPDIR/out
-        msg=$(sed -nE 's/^(\.\/)?([^(]*)\(([0-9]+),[0-9]+\): /\2:\3: /p' $TMPDIR/out | head -n1)
-        broken "noctalia/plugins/''${msg:-desk/plugin.toml:0: $(grep -m1 -E '\S' $TMPDIR/out || echo 'analysis error')}"; }
+      luau-analyze $files > $TMPDIR/out 2>&1 || explain noctalia/plugins/ "$luau" desk/plugin.toml:0 'analysis error'
       touch $out
     '')
   ];
@@ -190,6 +193,11 @@ in
   nix.optimise.automatic = true;
 
   environment.variables.EDITOR = "hx";
+
+  # One family for the desktop and one for code, which the panels and the terminal
+  # are drawn with, so the VM has them too. Plex is drawn to be read at small sizes,
+  # and its plain shapes sit well beside Noto's Chinese (chinese.nix).
+  fonts.packages = [ (pkgs.ibm-plex.override { families = [ "sans" ]; }) pkgs.jetbrains-mono ];
 
   environment.systemPackages = with pkgs; [
     git

@@ -5,6 +5,47 @@ let
   stamp = name: pkgs.writeShellScript "${name}-stamp" "${pkgs.coreutils}/bin/date '+%Y-%m-%d %H:%M' > /var/lib/${name}/last";
   phone = "/etc/profiles/per-user/${username}/bin/phone"; # bin/phone.sh, from home.nix
   pptxgenjs = pkgs.callPackage ../pkgs/pptxgenjs.nix { };
+
+  # Restic job <name>, to a USB drive with one ext4 partition labelled <label>:
+  # its mount, the job, and a service that starts when the drive is plugged in.
+  # INTENT: the laptop and the phone backups differ only in what they copy and as
+  # whom; that is `backup` (restic options) and `service` (systemd options).
+  usbBackup = { name, label, passwordName ? "password", backup, service ? { } }: {
+    # The backup service mounts it. Not x-systemd.automount: Noctalia keeps asking
+    # for the free space of a drive it has seen, so systemd was always waiting for
+    # the drive, and then plugging it in does not start the backup.
+    fileSystems."/mnt/${label}" = {
+      device = "/dev/disk/by-label/${label}";
+      fsType = "ext4";
+      options = [ "noauto" "x-systemd.device-timeout=10" ];
+    };
+    services.restic.backups.${name} = {
+      initialize = true;
+      repository = "/mnt/${label}/restic";
+      progressFps = 0.5; # for the bar in bin/backup-setup.sh
+      passwordFile = "/etc/restic/${passwordName}"; # set by Settings, never in this repo
+      pruneOpts = [ "--keep-daily 7" "--keep-weekly 4" "--keep-monthly 6" ];
+    } // backup;
+    # Start a backup as soon as the drive is plugged in. A daily timer that fires
+    # while the drive is absent counts as a run, so it would never catch up.
+    # Both conditions also make the service skip quietly until the password is set.
+    systemd.services."restic-backups-${name}" = {
+      wantedBy = [ "dev-disk-by\\x2dlabel-${label}.device" ];
+      unitConfig.RequiresMountsFor = "/mnt/${label}";
+      unitConfig.OnSuccess = "eject@${label}.service";
+      unitConfig.OnFailure = "eject@${label}.service";
+      unitConfig.ConditionPathExists = [
+        "/dev/disk/by-label/${label}"
+        "/etc/restic/${passwordName}"
+      ];
+      # When the last one finished, for Settings > Backups. The drive is usually
+      # unplugged, so it cannot be asked.
+      serviceConfig = {
+        StateDirectory = "backup-${name}";
+        ExecStartPost = "${stamp "backup-${name}"}";
+      };
+    } // service;
+  };
 in
 {
   environment.systemPackages = with pkgs; [
@@ -144,106 +185,59 @@ in
   # Same as Mint's zram-tools: zstd, half of RAM, priority 100.
   zramSwap = { enable = true; algorithm = "zstd"; memoryPercent = 50; priority = 100; };
 
-  # Backups on a USB drive kept somewhere other than the laptop bag. Restore
-  # works from the drive alone, unlike the snapshots on the same disk. The drive needs one ext4 partition labelled "backup"; Settings sets the
-  # restic password in /etc/restic, never in this repo.
-  # The backup service mounts it. Not x-systemd.automount: Noctalia keeps asking
-  # for the free space of a drive it has seen, so systemd was always waiting for
-  # the drive, and then plugging it in does not start the backup.
-  fileSystems."/mnt/backup" = {
-    device = "/dev/disk/by-label/backup";
-    fsType = "ext4";
-    options = [ "noauto" "x-systemd.device-timeout=10" ];
-  };
-  services.restic.backups.usb = {
-    initialize = true;
-    repository = "/mnt/backup/restic";
-    progressFps = 0.5; # for the bar in bin/backup-setup.sh
-    passwordFile = "/etc/restic/password";
-    paths = [
-      "/home/${username}"
-      "/etc/NetworkManager/system-connections"
-      "/etc/ssh"
-      "/var/lib/bluetooth"
-    ];
-    exclude = [
-      "/home/${username}/.cache"
-      "/home/${username}/.local/share/Trash"
-      "/home/${username}/.local/share/Steam"
-      "/home/${username}/.local/share/containers"
-      "/home/${username}/Downloads"
-      "/home/${username}/VMs/*/*.iso" # installers, which can be downloaded again
-    ];
-    pruneOpts = [ "--keep-daily 7" "--keep-weekly 4" "--keep-monthly 6" ];
-    timerConfig = { OnCalendar = "daily"; Persistent = true; RandomizedDelaySec = "1h"; };
-  };
-  # Start a backup as soon as the drive is plugged in. A daily timer that fires
-  # while the drive is absent counts as a run, so it would never catch up.
-  # Both conditions also make the service skip quietly until the password is set.
-  systemd.services.restic-backups-usb = {
-    wantedBy = [ "dev-disk-by\\x2dlabel-backup.device" ];
-    unitConfig.RequiresMountsFor = "/mnt/backup";
-    unitConfig.OnSuccess = "eject@backup.service";
-    unitConfig.OnFailure = "eject@backup.service";
-    unitConfig.ConditionPathExists = [
-      "/dev/disk/by-label/backup"
-      "/etc/restic/password"
-    ];
-    # When the last one finished, for Settings > Backups. The drive is usually
-    # unplugged, so it cannot be asked.
-    serviceConfig = {
-      StateDirectory = "backup-usb";
-      ExecStartPost = "${stamp "backup-usb"}";
-    };
-  };
+  imports = [
+    # Backups on a USB drive kept somewhere other than the laptop bag. Restore
+    # works from the drive alone, unlike the snapshots on the same disk.
+    (usbBackup {
+      name = "usb";
+      label = "backup";
+      backup = {
+        paths = [
+          "/home/${username}"
+          "/etc/NetworkManager/system-connections"
+          "/etc/ssh"
+          "/var/lib/bluetooth"
+        ];
+        exclude = [
+          "/home/${username}/.cache"
+          "/home/${username}/.local/share/Trash"
+          "/home/${username}/.local/share/Steam"
+          "/home/${username}/.local/share/containers"
+          "/home/${username}/Downloads"
+          "/home/${username}/VMs/*/*.iso" # installers, which can be downloaded again
+        ];
+        timerConfig = { OnCalendar = "daily"; Persistent = true; RandomizedDelaySec = "1h"; };
+      };
+    })
+    # The same for an Android phone, on a drive of its own labelled "phone". Only
+    # the user can read a phone (it is mounted in their session), so this runs as
+    # the user. No timer: the phone must be unlocked by hand, see bin/phone.sh.
+    (usbBackup {
+      name = "phone";
+      label = "phone";
+      passwordName = "phone-password";
+      backup = {
+        user = username;
+        dynamicFilesFrom = "${phone} path";
+        backupCleanupCommand = "${phone} told || true";
+        exclude = [
+          "/run/user/*/gvfs/*/*/Android/data" # Android does not let anyone read these two
+          "/run/user/*/gvfs/*/*/Android/obb"
+          ".thumbnails"
+          ".trashed-*"
+        ];
+        extraBackupArgs = [ "--ignore-ctime" "--ignore-inode" ]; # both change each time a phone is plugged in
+        timerConfig = null;
+      };
+      service.environment.GIO_EXTRA_MODULES = "${config.services.gvfs.package}/lib/gio/modules"; # lets gio see phones
+    })
+  ];
 
   # Unmounts a backup drive, so it can be unplugged. Not from the backup itself:
   # stopping the mount cancels a backup that is still ending, and it reads as failed.
   systemd.services."eject@".serviceConfig = {
     Type = "oneshot";
     ExecStart = "${config.systemd.package}/bin/systemctl stop mnt-%i.mount";
-  };
-
-  # The same for an Android phone, on a drive of its own labelled "phone". Only
-  # the user can read a phone (it is mounted in their session), so this runs as
-  # the user. No timer: the phone must be unlocked by hand, see bin/phone.sh.
-  fileSystems."/mnt/phone" = {
-    device = "/dev/disk/by-label/phone";
-    fsType = "ext4";
-    options = [ "noauto" "x-systemd.device-timeout=10" ];
-  };
-  services.restic.backups.phone = {
-    user = username;
-    initialize = true;
-    repository = "/mnt/phone/restic";
-    progressFps = 0.5;
-    passwordFile = "/etc/restic/phone-password";
-    dynamicFilesFrom = "${phone} path";
-    backupCleanupCommand = "${phone} told || true";
-    exclude = [
-      "/run/user/*/gvfs/*/*/Android/data" # Android does not let anyone read these two
-      "/run/user/*/gvfs/*/*/Android/obb"
-      ".thumbnails"
-      ".trashed-*"
-    ];
-    extraBackupArgs = [ "--ignore-ctime" "--ignore-inode" ]; # both change each time a phone is plugged in
-    pruneOpts = [ "--keep-daily 7" "--keep-weekly 4" "--keep-monthly 6" ];
-    timerConfig = null;
-  };
-  systemd.services.restic-backups-phone = {
-    wantedBy = [ "dev-disk-by\\x2dlabel-phone.device" ];
-    unitConfig.RequiresMountsFor = "/mnt/phone";
-    unitConfig.OnSuccess = "eject@phone.service";
-    unitConfig.OnFailure = "eject@phone.service";
-    unitConfig.ConditionPathExists = [
-      "/dev/disk/by-label/phone"
-      "/etc/restic/phone-password"
-    ];
-    environment.GIO_EXTRA_MODULES = "${config.services.gvfs.package}/lib/gio/modules"; # lets gio see phones
-    serviceConfig = {
-      StateDirectory = "backup-phone";
-      ExecStartPost = "${stamp "backup-phone"}";
-    };
   };
 
   # Printer setup backend for the Settings panel (bin/settings.sh).

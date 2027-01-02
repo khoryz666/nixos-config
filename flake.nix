@@ -33,6 +33,7 @@
   outputs = { self, nixpkgs, home-manager, disko, nixos-hardware, luciole, ytcut, zotero-flathub, noctalia-plugins, ponytail, open-artifacts-agy, ... }:
     let
       username = "hongye";
+      pkgs = nixpkgs.legacyPackages.x86_64-linux; # for the outputs below, not the hosts
       github = "khoryz666/nixos-config"; # where this repository lives; yours, if you copied it
       # The desktop itself, and what the laptop or the VM adds to it.
       system = hostName: modules: nixpkgs.lib.nixosSystem {
@@ -72,13 +73,13 @@
       nixosConfigurations.vm = system "vm" [ ./modules/vm.nix ];
       packages.x86_64-linux.vm = self.nixosConfigurations.vm.config.system.build.vm;
 
-      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
+      formatter.x86_64-linux = pkgs.nixfmt-tree;
 
       # `nix run github:khoryz666/nixos-config` in the NixOS installer. FLAKE names
       # this very commit, so what is installed is what was downloaded.
-      packages.x86_64-linux.default = nixpkgs.legacyPackages.x86_64-linux.writeShellApplication {
+      packages.x86_64-linux.default = pkgs.writeShellApplication {
         name = "install";
-        runtimeInputs = with nixpkgs.legacyPackages.x86_64-linux; [ coreutils curl gnugrep gnused gum jq util-linux btrfs-progs nixos-install-tools ]
+        runtimeInputs = with pkgs; [ coreutils curl gnugrep gnused gum jq util-linux btrfs-progs nixos-install-tools ]
           ++ [ disko.packages.x86_64-linux.disko ];
         runtimeEnv = {
           SOURCE = "${self}";
